@@ -155,7 +155,10 @@ jobs:
           echo "$said"
           case "$said" in *"no canvas page"*) exit 1 ;; esac
       - name: Chromium
-        run: pnpm -C canvas exec playwright install --with-deps chromium
+        # The engine starts this browser with its sandbox, which Ubuntu allows only to one installed as a package.
+        run: |
+          pnpm -C canvas exec playwright install --with-deps chromium
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: The page of the assembled plugin, on its own engine
         env:
           DASHBOARD_CANVAS_ENGINE: ${{ github.workspace }}/out/plugin/scripts/dashboard-canvas-engine
