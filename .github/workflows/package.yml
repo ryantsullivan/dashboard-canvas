@@ -23,7 +23,7 @@ jobs:
       - name: Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup target add x86_64-unknown-linux-musl x86_64-pc-windows-gnu
+          rustup target add x86_64-unknown-linux-musl x86_64-pc-windows-gnu wasm32-unknown-unknown
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends gcc-mingw-w64-x86-64
       - uses: actions/cache@v4
