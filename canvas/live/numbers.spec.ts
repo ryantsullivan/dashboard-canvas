@@ -338,6 +338,25 @@ test('while the data is on its way the page says so, and shows no bare sentence'
   expect((await widget(page, 'revenue').boundingBox())!.y).toBe(top);
 });
 
+test('data that ends too early is said, and never half shown', async ({ page }) => {
+  await open(page);
+  await expect(number(page, 'revenue')).toBeVisible();
+  const { model, tables } = shops();
+  const about = tables.map((table) => ({ ...table, bytes: 4000 }));
+  const text = Buffer.from(JSON.stringify({ model, tables: about }));
+  const length = Buffer.alloc(4);
+  length.writeUInt32LE(text.length);
+  await page.route('**/api/dashboard/data?*', (route) =>
+    route.fulfill({
+      contentType: 'application/octet-stream',
+      body: Buffer.concat([length, text, Buffer.alloc(3999)]),
+    }),
+  );
+  await page.reload();
+  await expect(strip(page)).toHaveText('The numbers could not be loaded.');
+  await expect(number(page, 'revenue')).toHaveCount(0);
+});
+
 test('data that changed before the page first hears of it is loaded once more', async ({
   page,
 }) => {

@@ -3,10 +3,11 @@
 import {
   MetricsError,
   type MetricArrays,
+  type MetricLink,
   type MetricProblem,
   type PageMetrics,
 } from '@canvas/design/metrics';
-import { json, sending, type Memory } from './memory.ts';
+import { json, sending, type Answer, type Memory } from './memory.ts';
 import { SentenceError, type SentenceProblem, type Sentences } from './sentence.ts';
 
 export * from './sentence.ts';
@@ -16,6 +17,11 @@ export interface PageModule {
   /** Give it the model and the tables. The sentences know them from then on. */
   metrics: PageMetrics;
   sentences: Sentences;
+  /**
+   * Takes a table as the bytes that `metrics.load` makes, while they come. There are `length` of them. Ask nothing until it is
+   * done.
+   */
+  take: (length: number, parts: AsyncIterable<Uint8Array>) => Promise<MetricLink[]>;
 }
 
 interface Exports extends Memory {
@@ -29,12 +35,13 @@ export async function startPage(module: WebAssembly.Module): Promise<PageModule>
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports as unknown as Exports;
 
-  const send = sending(exports);
-  const counted = <T>(to: 'call' | 'load', parts: Uint8Array[]): T => {
-    const answer = send<T, MetricProblem>(exports[to], parts);
+  const { send, sendAll } = sending(exports);
+  const said = <T>(answer: Answer<T, MetricProblem>): T => {
     if ('error' in answer) throw new MetricsError(answer.error);
     return answer.ok;
   };
+  const counted = <T>(to: 'call' | 'load', parts: Uint8Array[]): T =>
+    said(send(exports[to], parts));
   const ask = <T>(request: object) => counted<T>('call', json(request));
   const say = <T>(request: object): T => {
     const answer = send<T, SentenceProblem>(exports.sentence, json(request));
@@ -68,6 +75,7 @@ export async function startPage(module: WebAssembly.Module): Promise<PageModule>
       draw: (text) => say({ op: 'draw', text }),
       list: () => say({ op: 'list' }),
     },
+    take: async (length, parts) => said(await sendAll(exports.load, length, parts)),
   };
 }
 

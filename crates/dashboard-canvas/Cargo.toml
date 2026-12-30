@@ -28,6 +28,7 @@ dash-model = { path = "../dash-model" }
 dash-sentence = { path = "../dash-sentence" }
 dash-totals = { path = "../dash-totals" }
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+http-body = "1"
 serde.workspace = true
 serde_json.workspace = true
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
