@@ -264,8 +264,11 @@ impl Totals {
                     canvas_metrics::read_field(field)
                         .is_ok_and(|field| !field.field.starts_with(&self.head.prefix))
                 };
-                let fields = said.fields.iter().filter(is_own).map(|field| self.named(field));
-                let fields = distinct(fields);
+                let many = &self.head.answers.many;
+                let many = many.get(&key(&own.is)).or_else(|| many.get(&by_name));
+                let many = many.into_iter().flatten().map(ToString::to_string);
+                let own_fields = said.fields.iter().filter(is_own).cloned();
+                let fields = distinct(own_fields.chain(many).map(|field| self.named(&field)));
                 let is = own.is.to_string();
                 let mut out = json!({ "name": own.name, "is": is, "uses": said.uses,
                     "tables": said.tables, "fields": fields });

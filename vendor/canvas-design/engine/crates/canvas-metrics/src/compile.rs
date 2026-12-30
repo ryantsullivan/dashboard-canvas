@@ -1017,14 +1017,16 @@ impl<'a> Compiler<'a> {
                 .iter()
                 .filter_map(|f| if let Field::Own(t, _) = f { Some(*t) } else { None })
                 .collect();
+            let mut several = None;
             for t in &tables {
                 // The one whose rows each belong to one row of every other.
                 let mut problem = None;
                 for other in &tables {
-                    problem = problem.or(self.schema.path(*t, *other).err());
+                    problem = problem.or(self.schema.single(*t, *other).err());
                 }
                 match problem {
                     None => table = Some(*t),
+                    Some(p) if p.code == Code::Several => several = Some(p),
                     Some(p) if p.code != Code::NoLink => return Err(p),
                     Some(_) => {}
                 }
@@ -1036,6 +1038,9 @@ impl<'a> Compiler<'a> {
                 );
             }
             if table.is_none() {
+                if let Some(problem) = several {
+                    return Err(problem);
+                }
                 return fail(
                     Code::NoLink,
                     format!("The fields in {word} are of tables that no link brings together."),
@@ -1071,7 +1076,7 @@ impl<'a> Compiler<'a> {
         let mut fields = Vec::new();
         for field in by {
             let field = self.schema.field(field)?;
-            self.reach(table, field)?;
+            self.one(table, field)?;
             fields.push(field);
         }
         let leaf = Leaf {
@@ -1126,15 +1131,23 @@ impl<'a> Compiler<'a> {
             self.reach(table, Field::Calendar(Part::Date))?;
         }
         if let Some(open) = &leaf.open {
-            self.reach(table, open.until)?;
+            self.one(table, open.until)?;
         }
         if let Some(reaching) = &leaf.reaching {
-            self.reach(table, reaching.field)?;
+            self.one(table, reaching.field)?;
         }
         self.leaves.push(leaf);
         Ok((Cell::Leaf(self.leaves.len() - 1), Some(sort)))
     }
 
+    /// Whether a row of a table has one value of a field, and not many.
+    pub fn one(&self, table: usize, field: Field) -> Result<()> {
+        self.reach(table, field)?;
+        let Field::Own(to, _) = field else { return Ok(()) };
+        self.schema.single(table, to).map(|_| ()).map_err(|p| p.field(self.schema.name(field)))
+    }
+
+    /// Whether a field can divide and filter a table.
     pub fn reach(&self, table: usize, field: Field) -> Result<()> {
         let to = match field {
             Field::Own(to, _) => to,

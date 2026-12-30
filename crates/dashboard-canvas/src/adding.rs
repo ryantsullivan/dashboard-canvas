@@ -251,6 +251,7 @@ fn link(near: &TableData, far: &TableData) -> Option<Line> {
             Line::Link(Link {
                 from: vec![field(near, &one.name)],
                 to: vec![field(far, &other.name)],
+                both: false,
             })
         })
     })

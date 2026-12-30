@@ -100,8 +100,10 @@ fn find(file: &ModelFile, word: &str) -> Result<String, String> {
 fn settled(field: &FieldName, model: &Model) -> FieldName {
     let (mut now, mut seen) = (field.clone(), BTreeSet::new());
     while seen.insert(low(&now)) {
-        let next =
-            model.links.iter().find(|one| one.from.len() == 1 && low(&one.from[0]) == low(&now));
+        let next = model
+            .links
+            .iter()
+            .find(|one| !one.both && one.from.len() == 1 && low(&one.from[0]) == low(&now));
         if let Some(link) = next {
             now = link.to[0].clone();
         }
@@ -122,13 +124,17 @@ fn mentions(file: &ModelFile, field: &FieldName) -> Vec<String> {
         .collect()
 }
 
-/// In how many ways each table leads to each other one. Two are enough to know.
+/// In how many ways each table leads to each other one. Two are enough to know. Links from many to many count only where no
+/// other link leads there, as in the metrics engine.
 fn ways(model: &Model) -> BTreeMap<(String, String), usize> {
     let side = |fields: &[FieldName]| {
         fields.iter().map(|one| one.table.to_lowercase()).find(|one| one != "calendar")
     };
-    let links: Vec<(String, String)> =
-        model.links.iter().filter_map(|one| Some((side(&one.from)?, side(&one.to)?))).collect();
+    let ends = |both: bool| -> Vec<(String, String)> {
+        let own = model.links.iter().filter(|one| one.both == both);
+        own.filter_map(|one| Some((side(&one.from)?, side(&one.to)?))).collect()
+    };
+    let (links, both) = (ends(false), ends(true));
     fn go(
         at: &str,
         links: &[(String, String)],
@@ -152,6 +158,42 @@ fn ways(model: &Model) -> BTreeMap<(String, String), usize> {
         let mut own = BTreeMap::new();
         go(&from, &links, &mut vec![from.clone()], &mut own);
         out.extend(own.into_iter().map(|(to, count)| ((from.clone(), to), count)));
+    }
+    if both.is_empty() {
+        return out;
+    }
+    fn count(at: &str, to: &str, all: &[(String, String)], path: &mut Vec<String>) -> usize {
+        if at == to {
+            return 1;
+        }
+        let mut found = 0;
+        for (_, next) in all.iter().filter(|(from, _)| from == at) {
+            if !path.contains(next) {
+                path.push(next.clone());
+                found += count(next, to, all, path);
+                path.pop();
+            }
+        }
+        found
+    }
+    let back = both.iter().map(|(from, to)| (to.clone(), from.clone()));
+    let all: Vec<_> = links.iter().chain(&both).cloned().chain(back).collect();
+    let tables: Vec<String> = model.tables.iter().map(|table| table.name.to_lowercase()).collect();
+    for from in &tables {
+        for to in tables.iter().filter(|to| *to != from) {
+            let pair = (from.clone(), to.clone());
+            // The link would have nothing to do beside the others that lead there.
+            let is_beside =
+                |(a, b): &(String, String)| (a, b) == (from, to) || (b, a) == (from, to);
+            if let Some(plain) = out.get_mut(&pair) {
+                *plain += usize::from(both.iter().any(is_beside));
+                continue;
+            }
+            let found = count(from, to, &all, &mut vec![from.clone()]);
+            if found > 0 {
+                out.insert(pair, found);
+            }
+        }
     }
     out
 }
@@ -521,6 +563,13 @@ fn report(
                     json!({ "link": one.link, "rows": one.rows, "withoutMatch": one.unmatched });
                 if one.unmatched > 0 {
                     said["examples"] = json!(one.examples);
+                }
+                if let (Some(several), Some(most)) = (one.several, one.most) {
+                    (said["matchSeveral"], said["mostMatches"]) = (json!(several), json!(most));
+                }
+                if let Some(back) = &one.back {
+                    said["otherWay"] = json!({ "rows": back.rows, "withoutMatch": back.unmatched,
+                        "matchSeveral": back.several, "mostMatches": back.most });
                 }
                 links.push(said);
             }

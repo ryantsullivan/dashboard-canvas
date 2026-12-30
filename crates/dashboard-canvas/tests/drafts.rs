@@ -1473,6 +1473,41 @@ async fn what_is_wrong_with_the_data_is_said_and_nothing_changes() {
 }
 
 #[tokio::test]
+async fn a_shop_with_two_tags_counts_under_both_and_once_in_the_total() {
+    let (claude, _) = sales_alone().await;
+    let tags = "Shop,Tag\nHarbor,Old\nHarbor,Large\nNowhere,Old\n";
+    std::fs::write(claude.root.path().join("tags.csv"), tags).unwrap();
+    let table = "table Tags from tags.csv";
+    // The refusal says how to write it.
+    let plain = json!({ "lines": [table, "link Sales[Shop] -> Tags[Shop]"] });
+    let why = claude.under(plain).await.unwrap_err();
+    assert!(why.contains("more than once") && why.contains("<->"), "{why}");
+
+    let made = claude
+        .under(json!({ "batch": "t", "lines": [table, "link Sales[Shop] <-> Tags[Shop]"] }))
+        .await
+        .unwrap();
+    let link = &made["links"][0];
+    assert_eq!(link["mostMatches"], 2, "{made}");
+    assert!(link["matchSeveral"].as_u64().unwrap() > 0, "{made}");
+    assert_eq!(link["otherWay"]["withoutMatch"], 1, "{made}");
+    let ask = json!({ "path": "page.dash",
+        "questions": [{ "metrics": ["revenue"], "by": ["Tags[Tag]"], "total": true }] });
+    let read = claude.call("read_numbers", ask).await.unwrap();
+    assert!(read.to_string().contains("count for more than one Tags[Tag]"), "{read}");
+
+    // Another link that leads there would leave two answers to one question.
+    std::fs::write(claude.root.path().join("shops.csv"), REGIONS).unwrap();
+    let shops = json!([
+        "table Shops from shops.csv",
+        "link Sales[Shop] -> Shops[Shop]",
+        "link Shops[Shop] <-> Tags[Shop]",
+    ]);
+    let why = claude.under(json!({ "lines": shops, "confirmed": true })).await.unwrap_err();
+    assert!(why.contains("two ways"), "{why}");
+}
+
+#[tokio::test]
 async fn data_that_is_there_changes_only_when_the_person_asked() {
     let (claude, _) = sales_alone().await;
     let own = json!({ "lines": ["table Places from places.csv", "link Sales[Shop] -> Places[Shop]",

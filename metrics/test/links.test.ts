@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MetricLink } from '@canvas/design/metrics';
-import { arranged, linkOf, linkProblem, shownOf, type LinkIn } from '../src/links.ts';
+import { arranged, linkOf, linkProblem, severalOf, shownOf, type LinkIn } from '../src/links.ts';
 
 const link = (from: string, to: string): LinkIn => ({
   key: `${from} ${to}`,
@@ -78,4 +78,26 @@ test('a card shows its first fields, and always those with a link', () => {
       .join('');
   assert.equal(names(false), 'abcdej');
   assert.equal(names(true), 'abcdefghij');
+});
+
+test('a row can match several, where that leaves one way for each number', () => {
+  const both = (from: string, to: string, links = SHOPS) => severalOf([from], [to], links);
+  const tags = { ...link('Sales[Customer]', 'Tags[Customer]'), both: true };
+  assert.deepEqual(both('Sales[Customer]', 'Tags[Customer]'), {
+    from: ['Sales[Customer]'],
+    to: ['Tags[Customer]'],
+    both: true,
+  });
+  const says = (made: ReturnType<typeof both>) => ('problem' in made ? made.problem : '');
+  assert.equal(says(both('Shops[Shop]', 'Sales[Shop]')), 'Shops and Sales are linked already.');
+  assert.match(says(both('Sales[Region]', 'Regions[Region]')), /Sales leads to Regions already/);
+  assert.match(says(both('Calendar[Weekday]', 'Tags[Day]')), /^The calendar has each day once/);
+  // From sales to tags directly, and by the shops.
+  assert.match(says(both('Shops[Shop]', 'Tags[Shop]', [...SHOPS, tags])), /in two ways/);
+  // A plain link can bring a second way too.
+  assert.match(
+    linkProblem([...SHOPS, tags], ['Shops[Tag]'], ['Tags[Tag]'])!,
+    /in two ways|leads to/,
+  );
+  assert.equal(linkProblem([...SHOPS, tags], ['Targets[Shop]'], ['Shops[Shop]']), null);
 });

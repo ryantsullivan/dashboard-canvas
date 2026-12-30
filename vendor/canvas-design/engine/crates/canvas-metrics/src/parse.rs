@@ -34,9 +34,9 @@ pub(crate) struct Tokens {
     brackets: (usize, usize),
 }
 
-const SIGNS: [&str; 19] = [
-    "<>", "!=", "<=", ">=", "->", "+", "-", "*", "/", "=", "<", ">", "(", ")", ",", ":", "%", "!",
-    ".",
+const SIGNS: [&str; 20] = [
+    "<->", "<>", "!=", "<=", ">=", "->", "+", "-", "*", "/", "=", "<", ">", "(", ")", ",", ":",
+    "%", "!", ".",
 ];
 
 fn at(message: impl Into<String>, place: usize) -> Problem {

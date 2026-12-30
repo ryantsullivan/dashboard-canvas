@@ -142,7 +142,8 @@ impl ModelFile {
         fields: &mut HashSet<String>,
         lines: &mut BTreeSet<String>,
     ) {
-        let links: Vec<(String, String, &Link)> = self
+        type Way<'a> = (String, String, &'a Link);
+        let (both, plain): (Vec<Way>, Vec<Way>) = self
             .entries()
             .filter_map(|placed| match placed.entry {
                 Entry::Metrics(Line::Link(link)) => {
@@ -150,12 +151,12 @@ impl ModelFile {
                 }
                 _ => None,
             })
-            .collect();
+            .partition(|(_, _, link)| link.both);
         let reach = |start: &BTreeSet<String>, forward: bool| {
             let mut all = start.clone();
             loop {
                 let before = all.len();
-                for (from, to, _) in &links {
+                for (from, to, _) in &plain {
                     let (from, to) = if forward { (from, to) } else { (to, from) };
                     if all.contains(from) {
                         all.insert(to.clone());
@@ -167,14 +168,26 @@ impl ModelFile {
             }
         };
         let (from_here, to_here) = (reach(tables, true), reach(tables, false));
-        for (from, to, link) in &links {
-            if from_here.contains(from) && to_here.contains(to) {
-                lines.insert(link.to_string());
-                for field in link.from.iter().chain(&link.to) {
-                    // A part of the calendar can be among them.
-                    tables.insert(field.table.to_lowercase());
-                    fields.insert(own_name(field));
+        let on_the_way = |(from, to, _): &&Way| from_here.contains(from) && to_here.contains(to);
+        let mut found: Vec<&Link> = plain.iter().filter(on_the_way).map(|way| way.2).collect();
+        // A link from many to many counts only between tables that no other link brings together, and a way over it
+        // never comes back to where it was.
+        if !both.is_empty() {
+            let back = both.iter().map(|(from, to, link)| (to.clone(), from.clone(), *link));
+            let all: Vec<Way> = plain.iter().chain(&both).cloned().chain(back).collect();
+            for from in tables.iter() {
+                let near = reach(&BTreeSet::from([from.clone()]), true);
+                for to in tables.iter().filter(|to| !near.contains(*to)) {
+                    between(from, to, &all, &mut vec![from.clone()], &mut Vec::new(), &mut found);
                 }
+            }
+        }
+        for link in found {
+            lines.insert(link.to_string());
+            for field in link.from.iter().chain(&link.to) {
+                // A part of the calendar can be among them.
+                tables.insert(field.table.to_lowercase());
+                fields.insert(own_name(field));
             }
         }
     }
@@ -216,5 +229,29 @@ impl ModelFile {
             }
         }
         out
+    }
+}
+
+/// Adds the links of every way from one table to another that goes through no table twice.
+fn between<'a>(
+    at: &str,
+    to: &str,
+    all: &[(String, String, &'a Link)],
+    seen: &mut Vec<String>,
+    path: &mut Vec<&'a Link>,
+    found: &mut Vec<&'a Link>,
+) {
+    if at == to {
+        found.extend(path.iter());
+        return;
+    }
+    for (_, next, link) in all.iter().filter(|(from, _, _)| from == at) {
+        if !seen.contains(next) {
+            seen.push(next.clone());
+            path.push(link);
+            between(next, to, all, seen, path, found);
+            path.pop();
+            seen.pop();
+        }
     }
 }

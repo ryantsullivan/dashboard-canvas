@@ -240,7 +240,8 @@ impl Names {
             kind: *kind,
             worked_out: false,
         };
-        let links = model.links.iter();
+        // Where a row can match several, the two fields are not one and the same.
+        let links = model.links.iter().filter(|link| !link.both);
         Names {
             metrics: metrics.chain(inputs).collect(),
             fields: PARTS.iter().map(part).chain(scenarios).collect(),

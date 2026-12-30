@@ -10,6 +10,7 @@ use crate::compile::{self, Around, Cell, Compiler, Condition, Leaf, Reaching, Ro
 use crate::each::{Place, Working, filled, picked};
 use crate::error::{Code, Problem, Result, fail};
 use crate::lines::{Metric, Model, Shown, is_currency};
+use crate::many::Group;
 use crate::ops;
 use crate::question::{
     Answer, Asked, Checked, Column, Filter, Lacks, Note, NoteCode, Question, Top, Unworkable, Value,
@@ -19,7 +20,7 @@ use crate::rows::{Coded, Kept, Reach, part_shown, part_value, work_out};
 use crate::scenarios::{INPUTS, SCENARIO, by_scenario, settle};
 use crate::schema::{CALENDAR, Field, LinkReport, PARTS, Part, Schema, same_field};
 use crate::seek::{Seek, Sought};
-use crate::syntax::{Aggregate, Expr, FieldName};
+use crate::syntax::{Aggregate, Expr, FieldName, Op};
 use crate::table::{Col, Data, Map, NO_DAY, NONE, Table, TableData, same_name};
 use crate::times::{Run, Times};
 
@@ -205,6 +206,8 @@ pub(crate) struct Found {
     pub unknown: Vec<u32>,
     /// How the leaf's own periods follow from those of all groups. `None` when they are the same.
     pub period_of: Option<Vec<u32>>,
+    /// The groups that share rows.
+    pub twice: Vec<usize>,
 }
 
 pub(crate) struct Asking<'a> {
@@ -223,6 +226,8 @@ pub(crate) struct Asking<'a> {
     from: Day,
     to: Day,
     grids: Vec<(String, Arc<Grid>)>,
+    /// For each view of a table the groups that it was made for.
+    views: Vec<(usize, Vec<usize>)>,
 }
 
 impl Engine {
@@ -512,6 +517,7 @@ impl Engine {
     }
 
     fn answered(&mut self, question: &Question, most: usize) -> Result<Answer> {
+        self.kept.tidy();
         let top = match &question.top {
             Some(top) => Some((top, self.ranked(question, top)?)),
             None => None,
@@ -852,7 +858,16 @@ impl Engine {
             let mut rows = vec![true; counts.len()];
             let ends_day = matches!(leaf.what, Aggregate::Last | Aggregate::First);
             let by_days = !leaf.steps.is_empty() || ends_day;
-            for condition in &leaf.conditions {
+            let (many, conditions) = split(schema, table, &leaf.conditions)?;
+            if !many.is_empty() {
+                let view = self.kept.spread(schema, table, &many, &[])?;
+                let mut own = vec![false; rows.len()];
+                for row in self.kept.view(schema, view).iter().flat_map(|view| view.rows.iter()) {
+                    own[*row as usize] = true;
+                }
+                rows = own;
+            }
+            for condition in &conditions {
                 // Days that are moved are looked at below.
                 if !by_days || !condition.is_span() || leaf.open.is_some() {
                     let mask = self.kept.mask(schema, table, condition)?;
@@ -877,6 +892,7 @@ impl Engine {
                     from: start(first),
                     to: calendar.end(calendar.end(last, Unit::Week), Unit::Year),
                     grids: Vec::new(),
+                    views: Vec::new(),
                 };
                 if leaf.open.is_some() {
                     let periods = asking.periods(Vec::new());
@@ -934,7 +950,7 @@ impl Engine {
         }
         let mut columns = Vec::new();
         for field in &fields {
-            compiler.reach(table, *field)?;
+            compiler.one(table, *field)?;
             columns.push(self.kept.column(schema, table, &Row::Field(*field))?);
         }
         let all = counts.iter().enumerate().filter(|(_, counts)| **counts).map(|(i, _)| i);
@@ -1017,6 +1033,7 @@ impl<'a> Asking<'a> {
             from,
             to,
             grids: Vec::new(),
+            views: Vec::new(),
         };
         asking.all = asking.periods(asking.parts(|_| true)).day;
         Ok(asking)
@@ -1109,6 +1126,13 @@ impl<'a> Asking<'a> {
         match (self.groups[group], &self.dimensions[group]) {
             (Field::Own(t, c), Some(dimension)) => {
                 let size = dimension.size();
+                let of_view = self.views.iter().find(|(view, _)| *view == table);
+                let at = of_view.and_then(|(_, own)| own.iter().position(|own| *own == group));
+                if let (Some(at), Some(view)) = (at, self.kept.view(self.schema, table)) {
+                    let size = size + if dimension.renamed.is_some() { 2 } else { 1 };
+                    grid.divide(view.codes[at].iter().copied(), size);
+                    return Ok(());
+                }
                 let renamed = dimension.renamed.clone();
                 let codes = self.kept.codes(self.schema, table, (t, c), cut)?;
                 let own = codes.codes.iter().map(|code| (*code).min(size as u32));
@@ -1133,6 +1157,50 @@ impl<'a> Asking<'a> {
             _ => {}
         }
         Ok(())
+    }
+
+    /// The table in which to add up a leaf. Where a row can be in many groups, that is a list in which it stands once for
+    /// each. The conditions that made the list are done with.
+    fn through(
+        &mut self,
+        table: usize,
+        conditions: &[Arc<Condition>],
+        steady: &[usize],
+        units: &[Cut],
+    ) -> Result<Option<(usize, Vec<Arc<Condition>>)>> {
+        let (many, rest) = split(self.schema, table, conditions)?;
+        let (mut own, mut groups) = (Vec::new(), Vec::new());
+        for i in steady {
+            if let (Field::Own(t, c), Some(dimension)) = (self.groups[*i], &self.dimensions[*i])
+                && self.schema.is_many(table, self.groups[*i])?
+            {
+                own.push(*i);
+                groups.push(Group {
+                    field: (t, c),
+                    cut: units[*i],
+                    size: dimension.size() as u32,
+                    renamed: dimension.renamed.clone(),
+                });
+            }
+        }
+        if many.is_empty() && own.is_empty() {
+            return Ok(None);
+        }
+        let view = self.kept.spread(self.schema, table, &many, &groups)?;
+        if !self.views.iter().any(|(known, _)| *known == view) {
+            self.views.push((view, own));
+        }
+        Ok(Some((view, rest)))
+    }
+
+    /// Which groups share rows that count.
+    fn twice(&self, table: usize, cells: &[u32]) -> Vec<usize> {
+        let own = self.views.iter().find(|(view, _)| *view == table);
+        let (Some((_, groups)), Some(view)) = (own, self.kept.view(self.schema, table)) else {
+            return Vec::new();
+        };
+        let twice = crate::many::twice(&view.rows, &view.codes, |i| cells[i] != OUT);
+        twice.into_iter().map(|at| groups[at]).collect()
     }
 
     /// Which groups divide a leaf and are no stretches of time.
@@ -1184,6 +1252,7 @@ impl<'a> Asking<'a> {
             found.why = found.why.or(one.why);
             found.cut |= one.cut;
             found.short |= one.short;
+            found.twice.extend(one.twice);
             found.unknown = one.unknown;
             found.period_of = one.period_of;
             for (mut key, value) in one.values {
@@ -1287,6 +1356,7 @@ impl<'a> Asking<'a> {
         for group in &own {
             self.dimension(&mut grid, table, *group, units[*group])?;
         }
+        found.twice = self.twice(table, &grid.cells);
         let Some((first, _)) = self.kept.ends(schema, table)? else { return Ok(()) };
         let part =
             |i: &usize| if let Field::Calendar(part) = self.groups[*i] { part } else { Part::Date };
@@ -1300,7 +1370,7 @@ impl<'a> Asking<'a> {
             }
         };
         let mut days: Vec<Day> = wanted.iter().map(|(_, _, day)| *day).collect();
-        days.sort_unstable();
+        sort_days(&mut days);
         days.dedup();
         let mut at_day: Vec<Vec<(u32, Vec<u32>)>> = vec![Vec::new(); days.len()];
         for (period, codes, day) in wanted {
@@ -1396,8 +1466,18 @@ impl<'a> Asking<'a> {
             return self.stages(leaf, reaching, units);
         }
         let schema = self.schema;
-        let table = leaf.table;
+        let steady = self.steady_groups(&leaf.keep);
         let mut found = Found::default();
+        let home = leaf;
+        let mut listed = None;
+        if let Some((table, conditions)) =
+            self.through(home.table, &home.conditions, &steady, units)?
+        {
+            found.why = self.kept.view(schema, table).and_then(|view| view.bad);
+            listed = Some(Leaf { table, conditions, ..home.clone() });
+        }
+        let leaf = listed.as_ref().unwrap_or(home);
+        let table = leaf.table;
         let parts = self.parts(|i| leaf.keep[i]);
         let all_parts = self.parts(|_| true);
         let periods = self.periods(parts);
@@ -1414,7 +1494,6 @@ impl<'a> Asking<'a> {
         }
         let ends_day = matches!(leaf.what, Aggregate::Last | Aggregate::First);
         let by_days = !leaf.steps.is_empty() || ends_day;
-        let steady = self.steady_groups(&leaf.keep);
 
         let mut conditions: Vec<&Arc<Condition>> = Vec::new();
         conditions.extend(leaf.conditions.iter().filter(|c| !by_days || !c.is_span()));
@@ -1430,7 +1509,7 @@ impl<'a> Asking<'a> {
         let grid = match self.grids.iter().find(|(own, _)| *own == key) {
             Some((_, grid)) => grid.clone(),
             None => {
-                let mut grid = Grid::start(schema.tables[table].rows);
+                let mut grid = Grid::start(self.kept.rows(schema, table));
                 for condition in &conditions {
                     grid.only(&self.kept.mask(schema, table, condition)?.rows);
                 }
@@ -1466,6 +1545,7 @@ impl<'a> Asking<'a> {
             }
         };
 
+        found.twice = self.twice(table, &grid.cells);
         let added = match &leaf.of {
             None => None,
             Some(of) => Some(self.add(leaf, of, &grid.cells, grid.rows.len())?),
@@ -1492,7 +1572,7 @@ impl<'a> Asking<'a> {
             .filter(|cell| grid.rows[*cell as usize] > 0)
             .map(|cell| (grid.codes(cell), cell))
             .collect();
-        order.sort_unstable();
+        ops::put_in_order(&mut order, |a, b| a.0.cmp(&b.0));
         let cells: Vec<u32> = order.iter().map(|(_, cell)| *cell).collect();
         let mut added = added;
         if let Some(added) = &mut added {
@@ -1522,7 +1602,7 @@ impl<'a> Asking<'a> {
                 }
             }
         }
-        let filled = if ends_day { Some(self.filled_days(leaf, &steady)?) } else { None };
+        let filled = if ends_day { Some(self.filled_days(home, &steady)?) } else { None };
         let groups = steady.len();
         // A weekday has a last day of its own. A shop has not.
         let timed: Vec<usize> = (0..groups).filter(|i| self.is_timed(steady[*i])).collect();
@@ -1632,14 +1712,15 @@ impl<'a> Asking<'a> {
     /// about time do not count here: the last day is the last day of the table, for every shop in it.
     fn filled_days(&mut self, leaf: &Leaf, steady: &[usize]) -> Result<Map<Vec<u32>, Vec<Day>>> {
         let schema = self.schema;
-        let table = leaf.table;
-        let mut grid = Grid::start(schema.tables[table].rows);
+        let through = self.through(leaf.table, &leaf.own, &[], &[])?;
+        let (table, own) = through.unwrap_or_else(|| (leaf.table, leaf.own.clone()));
+        let mut grid = Grid::start(self.kept.rows(schema, table));
         let of_time = |c: &&Arc<Condition>| {
             !c.is_span()
                 && !c.fields.is_empty()
                 && c.fields.iter().all(|f| matches!(f, Field::Calendar(_)))
         };
-        for condition in leaf.own.iter().chain(leaf.conditions.iter().filter(of_time)) {
+        for condition in own.iter().chain(leaf.conditions.iter().filter(of_time)) {
             grid.only(&self.kept.mask(schema, table, condition)?.rows);
         }
         if let Some(of) = &leaf.of {
@@ -1666,7 +1747,7 @@ impl<'a> Asking<'a> {
             let day = from + codes.pop().unwrap_or(0) as Day;
             out.entry(codes).or_default().push(day);
         }
-        out.values_mut().for_each(|days| days.sort_unstable());
+        out.values_mut().for_each(sort_days);
         Ok(out)
     }
 
@@ -1932,7 +2013,7 @@ impl<'a> Asking<'a> {
             let runs = self.runs_of(&around.conditions, Some(&periods));
             let mut heads: Vec<Vec<u32>> =
                 keys.iter().map(|key| key[..steady.len()].to_vec()).collect();
-            heads.sort_unstable();
+            ops::put_in_order(&mut heads, Ord::cmp);
             heads.dedup();
             for (period, runs) in runs.iter().enumerate() {
                 if runs.iter().any(|(from, to)| *from <= last && *to > first) {
@@ -2025,7 +2106,7 @@ impl<'a> Asking<'a> {
             };
             let mut note = |code, message: &str, until| {
                 let (metric, message) = (name.clone(), message.to_string());
-                notes.push(Note { code, metric, message, until, lacks: None });
+                notes.push(Note { code, metric, message, until, lacks: None, field: None });
             };
             let mut as_of = None;
             cell.leaves(&mut |i| as_of = as_of.or(leaves[i].as_of));
@@ -2122,9 +2203,72 @@ impl<'a> Asking<'a> {
                     notes.last_mut().unwrap().lacks = Some(lacks);
                 }
             }
+            for (group, table, again) in shared(cell, leaves, found, shown) {
+                let field = self.schema.name(self.groups[group]).to_string();
+                let of = &self.schema.tables[table].name;
+                let so = if again {
+                    "so this counts those rows more than once"
+                } else {
+                    "so the parts do not add up to the whole"
+                };
+                let message = format!("Some rows of {of} count for more than one {field}, {so}.");
+                notes.push(Note {
+                    code: NoteCode::Overlap,
+                    metric: name.clone(),
+                    message,
+                    until: None,
+                    lacks: None,
+                    field: Some(field),
+                });
+            }
         }
         Ok(Answer { columns, rows, total: None, more, notes })
     }
+}
+
+/// The conditions over a link from many to many, and the others.
+type Split = (Vec<Arc<Condition>>, Vec<Arc<Condition>>);
+
+fn split(schema: &Schema, table: usize, conditions: &[Arc<Condition>]) -> Result<Split> {
+    let (mut many, mut rest) = (Vec::new(), Vec::new());
+    for condition in conditions {
+        let mut is_many = false;
+        for field in &condition.fields {
+            is_many |= schema.is_many(table, *field)?;
+        }
+        if is_many { &mut many } else { &mut rest }.push(condition.clone());
+    }
+    Ok((many, rest))
+}
+
+/// The groups whose parts of a number share rows, so that they do not add up to the whole: with the table of the rows,
+/// and whether the number itself is a sum of such parts.
+fn shared(
+    cell: &Cell,
+    leaves: &[Leaf],
+    found: &[Found],
+    shown: usize,
+) -> Vec<(usize, usize, bool)> {
+    let mut all: Vec<(usize, usize)> = Vec::new();
+    cell.leaves(&mut |i| {
+        for group in &found[i].twice {
+            if !all.iter().any(|(own, _)| own == group) {
+                all.push((*group, leaves[i].table));
+            }
+        }
+    });
+    let mut sums = Vec::new();
+    cell.eaches(&mut |each| {
+        if each.what == Aggregate::Sum {
+            sums.extend(&each.by);
+        }
+    });
+    let of = |(group, table): (usize, usize)| {
+        let again = group >= shown;
+        let counts = if again { sums.contains(&group) } else { cell.adds(leaves, group) };
+        counts.then_some((group, table, again))
+    };
+    all.into_iter().filter_map(of).collect()
 }
 
 /// Whether a leaf takes from other days than those that somebody looks at.
@@ -2242,7 +2386,7 @@ fn reaches(
 ) -> Result<Map<usize, Reach>> {
     let mut out = Map::default();
     for leaf in leaves {
-        let looked_up = schema.ways.iter().any(|way| way.to == leaf.table);
+        let looked_up = schema.ways.iter().any(|way| way.to == leaf.table && way.several.is_none());
         let own = (leaf.needs_dates(groups) || !looked_up).then_some(leaf.table);
         let cuts =
             leaf.steps.iter().filter_map(|s| if let Step::UpTo(t) = s { Some(*t) } else { None });
@@ -2273,6 +2417,14 @@ fn common_end(leaves: &[Leaf], reaches: &Map<usize, Reach>) -> Option<(Day, usiz
     ends(true).or(ends(false))
 }
 
+/// With the sort that there is for exact numbers, as each kind of its own would add to the page.
+fn sort_days(days: &mut Vec<Day>) {
+    let mut own: Vec<i64> = days.iter().map(|day| i64::from(*day)).collect();
+    own.sort_unstable();
+    days.clear();
+    days.extend(own.into_iter().map(|day| day as Day));
+}
+
 /// The most rows that an answer has.
 const MOST_ROWS: usize = 50_000;
 
@@ -2301,6 +2453,39 @@ fn on_day(condition: &Condition, calendar: &crate::calendar::Calendar, day: Day)
 }
 
 impl Cell {
+    /// Whether the numbers of a group's values would add up to the whole, if none of them shared rows. Those of an average
+    /// or of a rate never do.
+    fn adds(&self, leaves: &[Leaf], group: usize) -> bool {
+        let own = |x: &Cell| x.adds(leaves, group);
+        let is_fixed = |x: &Cell| {
+            let mut fixed = true;
+            x.leaves(&mut |i| fixed &= !leaves[i].keep[group]);
+            fixed
+        };
+        match self {
+            Cell::Is(_) | Cell::Not(_) | Cell::In(..) => false,
+            Cell::Leaf(i) => {
+                leaves[*i].keep[group]
+                    && matches!(
+                        leaves[*i].what,
+                        Aggregate::Sum | Aggregate::Count | Aggregate::Last | Aggregate::First
+                    )
+            }
+            Cell::Minus(x) => own(x),
+            Cell::Two(Op::Div, a, b) | Cell::Both(Op::Div, a, b) => own(a) && is_fixed(b),
+            Cell::Two(Op::Mul, a, b) | Cell::Both(Op::Mul, a, b) => {
+                own(a) && is_fixed(b) || own(b) && is_fixed(a)
+            }
+            Cell::Two(Op::Add | Op::Sub, a, b) | Cell::Both(_, a, b) => own(a) || own(b),
+            Cell::Two(..) => false,
+            Cell::Call(_, args) => args.iter().any(own),
+            Cell::Each(each) => {
+                matches!(each.what, Aggregate::Sum | Aggregate::Count)
+                    && each.of.as_ref().is_none_or(|of| own(of) || each.what == Aggregate::Count)
+            }
+        }
+    }
+
     pub fn leaves(&self, each: &mut dyn FnMut(usize)) {
         match self {
             Cell::Is(_) => {}

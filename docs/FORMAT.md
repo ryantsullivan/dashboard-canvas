@@ -318,6 +318,10 @@ model, `query weekly_orders`. Both run elsewhere. Without a result, `GET data` s
 result whose rows and note don't belong together is read again, and is an error when that lasts. Nothing says that a result is up to
 date. `docs/MODEL.md` in canvas-design says where results are.
 
+A link of the model is `link Sales[Shop] -> Shops[Shop]`, from many rows to one, or `link Tags[Customer] <-> Customers[Customer]`, where a row
+of either table can match several of the other. `ModelView` has `both: true` for the second. Numbers by a field over it come with the note
+`overlap` when some row counts under more than one value. `docs/METRICS.md` in canvas-design has the rules.
+
 `person` is the name in the person's Git settings, for the comments they write. `drafts` is always there, as a list of
 `{ path, title }`. `suggestions` in `describe` gives for each open suggestion how each of its changes stands: `open`, `done` or `stale`. A
 draft that is not wanted is deleted like any file, with `POST home/delete`.

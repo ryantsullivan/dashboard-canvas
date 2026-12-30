@@ -11,6 +11,7 @@ import type {
 import type { ColumnLook } from './questions.ts';
 import type { Settings } from './settings.ts';
 import {
+  OVERLAP,
   dataTo,
   dayText,
   endsText,
@@ -305,6 +306,16 @@ export function chartOf(answer: MetricAnswer, given: ChartGiven): Charted {
   if (answer.more > 0)
     notes.unshift(`${answer.more.toLocaleString('en-US')} more are not in this chart.`);
 
+  const isPie = kind === 'pie' || kind === 'doughnut';
+  /** Whether a row can count under more than one value of a column, so that its parts are more than the whole. */
+  const isShared = (column: number) =>
+    column >= 0 &&
+    noted.some(
+      ({ code, field }) =>
+        code === 'overlap' &&
+        field?.toLowerCase() === columnField(answer.columns[column]).toLowerCase(),
+    );
+
   /** What people read for a value of a field. */
   const named = (column: number, value: MetricValue) =>
     nameText(value, columns[column]?.format, { ...(money && { money }) });
@@ -420,13 +431,16 @@ export function chartOf(answer: MetricAnswer, given: ChartGiven): Charted {
       data.categories.push({ name: 'Total', text: 'Total', total: true });
       steps.push(total);
       const sum = steps.slice(0, -1).reduce<number>((n, one) => n + (Number(one) || 0), 0);
-      if (Math.abs(sum - total) > 1e-6 * Math.max(1, Math.abs(total)))
+      if (!isShared(at.category) && Math.abs(sum - total) > 1e-6 * Math.max(1, Math.abs(total)))
         notes.unshift('The steps do not add up to the total, since this number is no sum.');
     }
 
     // The line of a Pareto ends at the whole, so all of it has to be there, and to be a sum.
     const isRunning = (own.running ?? base.running) === 'share';
     const unfit: Settings = {};
+    // A sum of parts that share rows would be wrong, so a chart that draws one goes without.
+    if (isShared(at.series)) unfit['labels.totals'] = false;
+    if (isShared(at.category)) unfit['pie.middle'] = 'none';
     if (isRunning && typeof total === 'number' && all[0]) {
       const sum = all[0].values.reduce<number>((n, one) => n + (Number(one) || 0), 0);
       if (Math.abs(sum - total) > 1e-6 * Math.max(1, Math.abs(total))) {
@@ -452,8 +466,7 @@ export function chartOf(answer: MetricAnswer, given: ChartGiven): Charted {
       named.forEach(({ value }, i) => (colors[`color.${settingName(value)}`] = found[i]));
     };
     if (data.seriesField) addColors(data.seriesField, series);
-    if ((kind === 'pie' || kind === 'doughnut') && data.categoryField)
-      addColors(data.categoryField, categories);
+    if (isPie && data.categoryField) addColors(data.categoryField, categories);
 
     return {
       kind,
@@ -464,7 +477,15 @@ export function chartOf(answer: MetricAnswer, given: ChartGiven): Charted {
   };
 
   const parts = columns.findIndex(({ role }) => role === 'each');
-  const said = () => [...new Set(notes), ...saysOf(noted)];
+  const percentages = 'The percentages are of all parts together.';
+  const said = () => [
+    ...new Set(notes),
+    ...saysOf(noted).map((one) =>
+      isPie && isShared(at.category) && typeof one !== 'string' && one.short === OVERLAP
+        ? { ...one, all: [...one.all, percentages] }
+        : one,
+    ),
+  ];
   const about = [at.category, at.group, parts].filter((column) => column >= 0);
   if (parts < 0) {
     const grid = gridOf();

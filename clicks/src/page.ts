@@ -51,12 +51,17 @@ export interface Ties {
  * Mon, so a link of a part of it is none here, and neither is one that `isAlike` denies.
  */
 export const tiesOf = (
-  model: { levels: MetricField[][]; links: { from: MetricField[]; to: MetricField[] }[] },
+  model: {
+    levels: MetricField[][];
+    links: { from: MetricField[]; to: MetricField[]; both?: boolean }[];
+  },
   dates: Record<string, MetricField>,
   isAlike: (from: MetricField, to: MetricField) => boolean = () => true,
 ): Ties => ({
   levels: model.levels,
-  links: model.links.flatMap(({ from, to }): [MetricField, MetricField][] =>
+  links: model.links.flatMap(({ from, to, both }): [MetricField, MetricField][] =>
+    // Where a row can match several, the two ends are not one and the same thing.
+    !both &&
     from.length === 1 &&
     to.length === 1 &&
     !fieldKey(from[0]!).startsWith('calendar[') &&

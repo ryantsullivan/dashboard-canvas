@@ -326,9 +326,10 @@ impl Added {
                     }
                     seen.iter().map(|bits| u64::from(bits.count_ones())).sum()
                 } else {
-                    // As `i32`, which is sorted elsewhere too. Only which are the same matters.
-                    let mut codes: Vec<i32> =
-                        own.flat_map(|cell| all[cell].iter().map(|code| *code as i32)).collect();
+                    // As `i64`, which is sorted elsewhere too. Only which are the same matters.
+                    let mut codes: Vec<i64> = own
+                        .flat_map(|cell| all[cell].iter().map(|code| i64::from(*code)))
+                        .collect();
                     codes.sort_unstable();
                     codes.dedup();
                     codes.len() as u64

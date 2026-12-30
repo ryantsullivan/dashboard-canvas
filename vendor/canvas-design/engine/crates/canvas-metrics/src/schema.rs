@@ -89,9 +89,30 @@ pub(crate) struct Way {
     /// `usize::MAX` is no column, but a part of the calendar.
     pub from_columns: Vec<usize>,
     pub to_columns: Vec<usize>,
-    /// For each row of `from` the row of `to`, or `NONE`.
+    /// For each row of `from` the row of `to`, or `NONE`. Empty when one can have more than one.
     pub rows: Arc<Vec<u32>>,
+    pub several: Option<Several>,
+    /// Of a link that goes both ways.
+    pub both: bool,
+    /// Against the direction in which it is written.
+    pub back: bool,
     pub report: LinkReport,
+}
+
+impl Way {
+    /// As it is written, from many rows to one.
+    fn is_down(&self) -> bool {
+        !self.back && self.several.is_none()
+    }
+}
+
+/// The rows of a table by what they are linked by.
+pub(crate) struct Several {
+    /// For each row of the first table what it is linked by, or `NONE`.
+    pub key: Vec<u32>,
+    /// Where the rows of each key begin in the list, and where the last ends.
+    pub start: Vec<u32>,
+    pub rows: Vec<u32>,
 }
 
 /// How well a link fits the rows.
@@ -104,6 +125,15 @@ pub struct LinkReport {
     pub unmatched: usize,
     /// Some of the values that have no match.
     pub examples: Vec<String>,
+    /// Of a link that goes both ways: how many rows of the first table match more than one of the second.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub several: Option<usize>,
+    /// The most rows that one of them matches.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub most: Option<usize>,
+    /// The same link from its second table to its first.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub back: Option<Box<LinkReport>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub problem: Option<Problem>,
 }
@@ -123,7 +153,7 @@ pub(crate) struct Schema {
     /// The tables of the model whose rows are not there, in lower case, and with them all links between tables. Nothing
     /// when all are there.
     absent: Vec<String>,
-    leads: Vec<(String, String)>,
+    leads: Vec<(String, String, bool)>,
     /// The inputs that the question of now moved.
     pub moved: Vec<(String, Number)>,
 }
@@ -136,6 +166,39 @@ struct Side {
     values: Vec<Arc<Col>>,
     /// The weekdays or months that short forms stand for.
     names: Vec<Option<&'static [&'static str]>>,
+}
+
+impl Side {
+    fn shown(&self, row: usize) -> String {
+        let one = |values: &Arc<Col>| match values.get(row) {
+            Value::Blank => "a blank".to_string(),
+            value => key_text(&value)[1..].to_string(),
+        };
+        self.values.iter().map(one).collect::<Vec<_>>().join(", ")
+    }
+}
+
+fn report(from: &Side, link: String, matched: &[bool]) -> LinkReport {
+    let mut examples: Vec<String> = Vec::new();
+    for (row, _) in matched.iter().enumerate().filter(|(_, matched)| !**matched) {
+        let text = from.shown(row);
+        if !examples.contains(&text) {
+            examples.push(text);
+            if examples.len() == 5 {
+                break;
+            }
+        }
+    }
+    LinkReport {
+        link,
+        rows: matched.len(),
+        unmatched: matched.iter().filter(|matched| !**matched).count(),
+        examples,
+        several: None,
+        most: None,
+        back: None,
+        problem: None,
+    }
 }
 
 impl Schema {
@@ -164,8 +227,8 @@ impl Schema {
                     continue;
                 }
                 match self.follow(link, i) {
-                    Ok(way) => {
-                        self.ways.push(way);
+                    Ok(ways) => {
+                        self.ways.extend(ways);
                         broken[i] = None;
                         more = true;
                     }
@@ -179,7 +242,7 @@ impl Schema {
                 more |= done;
                 !done
             });
-            let whole = waiting.is_empty() && self.ways.len() == links.len();
+            let whole = waiting.is_empty() && broken.iter().all(Option::is_none);
             // Dates can still need what was worked out just now.
             if !more || (whole && self.model.fields.is_empty()) {
                 break;
@@ -199,27 +262,38 @@ impl Schema {
             rows: 0,
             unmatched: 0,
             examples: Vec::new(),
+            several: None,
+            most: None,
+            back: None,
             problem: Some(problem),
         };
         let broken = self.model.links.iter().zip(broken).filter_map(|(l, p)| Some((l, p?)));
-        self.ways.iter().map(|way| way.report.clone()).chain(broken.map(report)).collect()
+        self.ways
+            .iter()
+            .filter(|way| !way.back)
+            .map(|way| way.report.clone())
+            .chain(broken.map(report))
+            .collect()
     }
 
     fn find_absent(&mut self) {
         let here = |name: &str| self.tables.iter().any(|t| same_name(&t.name, name));
         let lines = self.model.tables.iter().filter(|line| !here(&line.name));
         self.absent = lines.map(|line| line.name.to_lowercase()).collect();
-        let lead = |link: &Link| (link.from_table().to_lowercase(), link.to_table().to_lowercase());
-        self.leads = match self.absent.is_empty() {
-            true => Vec::new(),
-            false => self.model.links.iter().map(lead).collect(),
-        };
+        self.leads.clear();
+        for link in self.model.links.iter().filter(|_| !self.absent.is_empty()) {
+            let ends = (link.from_table().to_lowercase(), link.to_table().to_lowercase());
+            if link.both {
+                self.leads.push((ends.1.clone(), ends.0.clone(), true));
+            }
+            self.leads.push((ends.0, ends.1, link.both));
+        }
     }
 
     /// Says that rows are not there yet, when the links of a table lead to a table without them, and from there on to `to`
     /// where it is given. With those rows there could be a way, or a second one, so an answer without them would be a guess.
-    /// Looking for a date ends at a table that has one.
-    fn waits(&self, from: usize, to: Option<usize>) -> Option<Problem> {
+    /// Looking for a date ends at a table that has one. A `plain` way takes no link that goes both ways.
+    fn waits(&self, from: usize, to: Option<usize>, plain: bool) -> Option<Problem> {
         if self.absent.is_empty() || to == Some(from) {
             return None;
         }
@@ -237,7 +311,8 @@ impl Schema {
                 if to.is_none() && at > 1 && own_table.is_some_and(has_date) {
                     continue;
                 }
-                for (_, next) in self.leads.iter().filter(|(from, _)| *from == own) {
+                let next = |lead: &&(String, String, bool)| lead.0 == own && !(plain && lead.2);
+                for (_, next, _) in self.leads.iter().filter(next) {
                     if !all.contains(next) {
                         all.push(next.clone());
                     }
@@ -322,7 +397,7 @@ impl Schema {
         row.fields(&mut fields);
         for field in fields {
             match field {
-                Field::Own(to, _) => drop(self.path(table, to)?),
+                Field::Own(to, _) => drop(self.single(table, to)?),
                 Field::Calendar(_) => drop(self.dates[table].clone()?),
             }
         }
@@ -346,7 +421,7 @@ impl Schema {
         }
     }
 
-    fn follow(&self, link: &Link, line: usize) -> Result<Way> {
+    fn follow(&self, link: &Link, line: usize) -> Result<Vec<Way>> {
         let from = self.table(link.from_table())?;
         let to = self.table(link.to_table())?;
         if from == to {
@@ -372,10 +447,22 @@ impl Schema {
         if link.from.len() != link.to.len() {
             return fail(Code::Syntax, "A link has as many fields of one table as of the other.");
         }
-        Ok(self.match_rows(side(from, &link.from)?, side(to, &link.to)?, line, link.to_string()))
+        let (from, to) = (side(from, &link.from)?, side(to, &link.to)?);
+        let mut keys = self.keys(&from, &to);
+        if !link.both {
+            return Ok(vec![self.match_rows(from, to, &keys, line, link.to_string())]);
+        }
+        let there = self.match_many(&from, &to, &keys, line, link.to_string());
+        keys = (keys.1, keys.0);
+        let mut back = self.match_many(&to, &from, &keys, line, link.to_string());
+        back.back = true;
+        let mut there = there;
+        there.report.back = Some(Box::new(back.report.clone()));
+        Ok(vec![there, back])
     }
 
-    fn match_rows(&self, from: Side, to: Side, line: usize, link: String) -> Way {
+    /// What each row of both tables is linked by, as numbers that both share.
+    fn keys(&self, from: &Side, to: &Side) -> (Vec<u32>, Vec<u32>) {
         // Each different value gets one number that both tables share.
         let mut shared: HashMap<String, u32> = HashMap::new();
         let mut from_keys = Vec::new();
@@ -409,62 +496,104 @@ impl Schema {
             from_keys.push(keys(a));
             to_keys.push(keys(b));
         }
-        let key = |keys: &[Vec<u32>], row: usize| -> Option<Vec<u32>> {
-            keys.iter().map(|k| Some(k[row]).filter(|k| *k != NONE)).collect()
-        };
-        let shown = |side: &Side, row: usize| {
-            let one = |values: &Arc<Col>| match values.get(row) {
-                Value::Blank => "a blank".to_string(),
-                value => key_text(&value)[1..].to_string(),
+        // More than one field together get one number again.
+        let mut joined: Map<Vec<u32>, u32> = Map::default();
+        let mut join = |mut keys: Vec<Vec<u32>>, table: usize| -> Vec<u32> {
+            if keys.len() == 1 {
+                return keys.swap_remove(0);
+            }
+            let one = |row: usize| {
+                let own: Vec<u32> = keys.iter().map(|k| k[row]).collect();
+                let next = joined.len() as u32;
+                if own.contains(&NONE) { NONE } else { *joined.entry(own).or_insert(next) }
             };
-            side.values.iter().map(one).collect::<Vec<_>>().join(", ")
+            (0..self.tables[table].rows).map(one).collect()
         };
-        let mut problem = None;
-        let mut one: Vec<u32> = Vec::new();
-        let mut many: Map<Vec<u32>, u32> = Map::default();
-        let single = to_keys.len() == 1;
-        if single {
-            one = vec![NONE; shared.len()];
+        (join(from_keys, from.table), join(to_keys, to.table))
+    }
+
+    /// Which rows of the second table each row of the first belongs to, where that can be many.
+    fn match_many(
+        &self,
+        from: &Side,
+        to: &Side,
+        (key, to_keys): &(Vec<u32>, Vec<u32>),
+        line: usize,
+        link: String,
+    ) -> Way {
+        let last = key.iter().chain(to_keys).filter(|k| **k != NONE).max();
+        let mut start = vec![0u32; last.map_or(0, |k| *k as usize + 1) + 1];
+        for k in to_keys.iter().filter(|k| **k != NONE) {
+            start[*k as usize + 1] += 1;
         }
-        for row in 0..self.tables[to.table].rows {
-            let Some(key) = key(&to_keys, row) else { continue };
-            let slot =
-                if single { &mut one[key[0] as usize] } else { many.entry(key).or_insert(NONE) };
+        for i in 1..start.len() {
+            start[i] += start[i - 1];
+        }
+        let mut next = start.clone();
+        let mut rows = vec![0; start[start.len() - 1] as usize];
+        for (row, k) in (0..).zip(to_keys).filter(|(_, k)| **k != NONE) {
+            rows[next[*k as usize] as usize] = row;
+            next[*k as usize] += 1;
+        }
+        let count = |k: &u32| match *k {
+            NONE => 0,
+            k => (start[k as usize + 1] - start[k as usize]) as usize,
+        };
+        let several = key.iter().filter(|k| count(k) > 1).count();
+        let most = key.iter().map(count).max().unwrap_or(0);
+        let mut ones = Vec::new();
+        if several == 0 {
+            let one =
+                |k: &u32| if count(k) == 0 { NONE } else { rows[start[*k as usize] as usize] };
+            ones = key.iter().map(one).collect();
+        }
+        let matched: Vec<bool> = key.iter().map(|k| count(k) > 0).collect();
+        Way {
+            line,
+            from: from.table,
+            to: to.table,
+            from_columns: from.columns.clone(),
+            rows: Arc::new(ones),
+            several: (several > 0).then(|| Several { key: key.clone(), start, rows }),
+            both: true,
+            back: false,
+            report: LinkReport {
+                several: Some(several),
+                most: Some(most),
+                ..report(from, link, &matched)
+            },
+            to_columns: to.columns.clone(),
+        }
+    }
+
+    fn match_rows(
+        &self,
+        from: Side,
+        to: Side,
+        (from_keys, to_keys): &(Vec<u32>, Vec<u32>),
+        line: usize,
+        link: String,
+    ) -> Way {
+        let mut problem = None;
+        let last = to_keys.iter().filter(|k| **k != NONE).max();
+        let mut one = vec![NONE; last.map_or(0, |k| *k as usize + 1)];
+        for (row, k) in to_keys.iter().enumerate().filter(|(_, k)| **k != NONE) {
+            let slot = &mut one[*k as usize];
             if *slot != NONE && problem.is_none() {
                 let message = format!(
-                    "{} has “{}” more than once, so {} cannot tell which of them it belongs to.",
+                    "{} has “{}” more than once, so {} cannot tell which of them it belongs to. If a row can belong to all of them, write the link with “<->”.",
                     self.tables[to.table].name,
-                    shown(&to, row),
+                    to.shown(row),
                     self.tables[from.table].name,
                 );
                 problem = Some(Problem::new(Code::RepeatedKey, message));
             }
             *slot = row as u32;
         }
-        let rows: Vec<u32> = if single {
-            from_keys[0].iter().map(|k| one.get(*k as usize).copied().unwrap_or(NONE)).collect()
-        } else {
-            (0..self.tables[from.table].rows)
-                .map(|row| key(&from_keys, row).and_then(|k| many.get(&k)).copied().unwrap_or(NONE))
-                .collect()
-        };
-        let mut examples: Vec<String> = Vec::new();
-        for (row, _) in rows.iter().enumerate().filter(|(_, to)| **to == NONE) {
-            let text = shown(&from, row);
-            if !examples.contains(&text) {
-                examples.push(text);
-                if examples.len() == 5 {
-                    break;
-                }
-            }
-        }
-        let report = LinkReport {
-            link,
-            rows: rows.len(),
-            unmatched: rows.iter().filter(|to| **to == NONE).count(),
-            examples,
-            problem,
-        };
+        let rows: Vec<u32> =
+            from_keys.iter().map(|k| one.get(*k as usize).copied().unwrap_or(NONE)).collect();
+        let matched: Vec<bool> = rows.iter().map(|to| *to != NONE).collect();
+        let report = LinkReport { problem, ..report(&from, link, &matched) };
         Way {
             line,
             from: from.table,
@@ -472,6 +601,9 @@ impl Schema {
             from_columns: from.columns,
             to_columns: to.columns,
             rows: Arc::new(rows),
+            several: None,
+            both: false,
+            back: false,
             report,
         }
     }
@@ -571,24 +703,52 @@ impl Schema {
         self.names.get(&name.to_lowercase()).map(|i| &self.model.metrics[*i])
     }
 
-    /// The links that lead from one table to another, each to the one row that a row belongs to.
+    /// The links that lead from one table to another, where each row belongs to one row.
+    pub fn single(&self, from: usize, to: usize) -> Result<Vec<usize>> {
+        let path = self.path(from, to)?;
+        if path.iter().any(|way| self.ways[*way].several.is_some()) {
+            let (a, b) = (&self.tables[from].name, &self.tables[to].name);
+            let message = format!(
+                "A row of {a} can belong to more than one of {b}. So a field of {b} can divide and filter {a}, but it has no single value for a row."
+            );
+            return fail(Code::Several, message);
+        }
+        Ok(path)
+    }
+
+    /// The links that lead from one table to another. Those that lead to one row go first: a link that goes both ways
+    /// never changes a number that was there without it.
     pub fn path(&self, from: usize, to: usize) -> Result<Vec<usize>> {
-        fn go(s: &Schema, at: usize, to: usize, path: &mut Vec<usize>, all: &mut Vec<Vec<usize>>) {
+        fn go(
+            s: &Schema,
+            at: usize,
+            to: usize,
+            plain: bool,
+            path: &mut Vec<usize>,
+            all: &mut Vec<Vec<usize>>,
+        ) {
             if at == to {
                 all.push(path.clone());
                 return;
             }
             for (i, way) in s.ways.iter().enumerate() {
                 let seen = path.iter().any(|w| s.ways[*w].from == way.to);
-                if way.from == at && !seen && all.len() < 2 {
+                if way.from == at && !seen && !(plain && way.both) && all.len() < 2 {
                     path.push(i);
-                    go(s, way.to, to, path, all);
+                    go(s, way.to, to, plain, path, all);
                     path.pop();
                 }
             }
         }
         let mut all = Vec::new();
-        go(self, from, to, &mut Vec::new(), &mut all);
+        go(self, from, to, true, &mut Vec::new(), &mut all);
+        let plain = !all.is_empty();
+        if !plain {
+            if let Some(problem) = self.waits(from, Some(to), true) {
+                return Err(problem);
+            }
+            go(self, from, to, false, &mut Vec::new(), &mut all);
+        }
         let (a, b) = (&self.tables[from].name, &self.tables[to].name);
         if all.len() > 1 {
             return fail(
@@ -598,7 +758,7 @@ impl Schema {
                 ),
             );
         }
-        if let Some(problem) = self.waits(from, Some(to)) {
+        if let Some(problem) = self.waits(from, Some(to), plain) {
             return Err(problem);
         }
         let Some(path) = all.pop() else {
@@ -630,7 +790,7 @@ impl Schema {
             };
             return match found {
                 Field::Own(t, c) if is_date(t, c) => {
-                    self.path(table, t)?;
+                    self.single(table, t)?;
                     Ok((t, c))
                 }
                 _ => fail(Code::WrongType, format!("{date} is no date.")),
@@ -648,19 +808,19 @@ impl Schema {
             }
             _ => {}
         }
-        if let Some(problem) = self.waits(table, None) {
+        if let Some(problem) = self.waits(table, None, true) {
             return Err(problem);
         }
         // The lines of an order go by the date of the order.
         let mut found = Vec::new();
-        for way in self.ways.iter().filter(|w| w.from == table && depth < 8) {
+        for way in self.ways.iter().filter(|w| w.from == table && w.is_down() && depth < 8) {
             if let Ok(date) = self.find_date(way.to, depth + 1) {
                 found.push(date);
             }
         }
         match found[..] {
             [date] => {
-                self.path(table, date.0)?;
+                self.single(table, date.0)?;
                 Ok(date)
             }
             [] => fail(Code::NoDate, format!("{} has no date.", own.name)),
@@ -692,7 +852,10 @@ impl Schema {
             return Field::Calendar(Part::Date);
         }
         for _ in 0..self.ways.len() {
-            let next = self.ways.iter().find(|w| w.from == table && w.from_columns[..] == [column]);
+            let next = self
+                .ways
+                .iter()
+                .find(|w| w.from == table && !w.both && w.from_columns[..] == [column]);
             let Some(way) = next else { break };
             (table, column) = (way.to, way.to_columns[0]);
         }

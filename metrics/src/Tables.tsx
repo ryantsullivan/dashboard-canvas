@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { IconButton, PropertyGroup, PropertyRow, Select } from '@canvas/design';
 import { Link, Plus, Sigma, Table as TableSign, Trash2, X } from '@canvas/design/icons';
+import type { MetricLink } from '@canvas/design/metrics';
 import type { ModelEdit, ModelView } from '@canvas/design/model';
 import { numberText } from '@dashboard-canvas/widgets';
 import type { About } from './about.ts';
@@ -18,6 +19,7 @@ import {
   linkInKey,
   linkKeyOf,
   partsIn,
+  saysOnce,
   tableOfSide,
   type LinkIn,
 } from './links.ts';
@@ -279,19 +281,54 @@ export function ColumnPanel(props: TablesProps) {
 }
 
 /** How a link fits the rows, in a sentence. */
-export function fitText({ from, fits }: LinkIn): { says: string; isWrong: boolean } {
+export function fitText({ from, to, both, fits }: LinkIn): { says: string; isWrong: boolean } {
   if (!fits) return { says: 'One of the tables has no data yet.', isWrong: false };
-  if (fits.problem) return { says: fits.problem.message, isWrong: true };
-  const table = tableOfSide(from);
+  if (fits.problem) return { says: saysOnce(fits.problem.message), isWrong: true };
+  const own = fitOf(tableOfSide(from), fits);
+  const blank = 'They count under a blank.';
+  if (!both || !fits.back || own.isNone)
+    return {
+      says: own.isAll || own.isNone ? own.says : `${own.says} ${blank}`,
+      isWrong: !own.isAll,
+    };
+  // A customer without a tag is nothing wrong. Only a link that matches nothing is.
+  const other = fitOf(tableOfSide(to), fits.back);
+  const says = [own.says, other.says, ...(own.isAll && other.isAll ? [] : [blank])];
+  return { says: says.join(' '), isWrong: false };
+}
+
+function fitOf(table: string, fits: MetricLink): { says: string; isAll?: true; isNone?: true } {
   const rows = `${numberText(fits.rows)} ${fits.rows === 1 ? 'row' : 'rows'} of ${table}`;
-  if (!fits.unmatched) return { says: `All ${rows} have a match.`, isWrong: false };
+  if (!fits.unmatched) return { says: `All ${rows} have a match.`, isAll: true };
   const some = fits.examples.slice(0, 3).map((one) => (one === 'a blank' ? one : `“${one}”`));
   if (fits.unmatched === fits.rows)
-    return { says: `None of the ${rows} has a match, such as ${some.join(', ')}.`, isWrong: true };
+    return { says: `None of the ${rows} has a match, such as ${some.join(', ')}.`, isNone: true };
   return {
-    says: `${numberText(fits.unmatched)} of ${rows} have no match, such as ${some.join(', ')}. They count under a blank.`,
-    isWrong: true,
+    says: `${numberText(fits.unmatched)} of ${rows} have no match, such as ${some.join(', ')}.`,
   };
+}
+
+const oneText = (many: string, one: string) =>
+  `Many rows of ${many} belong to one of ${one}, so what ${one} holds can divide ${many}.`;
+
+/** What a link does to totals when a row matches several. */
+function severalText({ from, to, fits }: LinkIn): string {
+  const [a, b] = [tableOfSide(from), tableOfSide(to)];
+  const says = [
+    [a, b, fits],
+    [b, a, fits?.back],
+  ] as const;
+  const found = says.flatMap(([one, other, fit]) =>
+    fit?.several
+      ? [
+          `${numberText(fit.several)} of ${numberText(fit.rows)} rows of ${one} match more than one of ${other}, up to ${numberText(fit.most ?? 2)}.`,
+        ]
+      : [],
+  );
+  const end = found.length
+    ? 'Such a row counts under each of them, and once in the total.'
+    : 'No row matches more than one so far.';
+  return [...found, end].join(' ');
 }
 
 /** A link: the fields that mean the same, and how it fits the rows. It can be one that is not saved yet. */
@@ -302,11 +339,13 @@ export function LinkPanel(props: TablesProps & { onClose: () => void }) {
   if (!asked) return null;
   const saved = findLink(about.links, asked.from, asked.to);
   const { from, to } = saved ?? asked;
-  const missing = saved ? null : about.fitOf(from, to)?.problem?.message;
+  const problemOf = saved ? saved.fits?.problem : about.fitOf(from, to)?.problem;
+  const missing = saved ? undefined : problemOf?.message;
   if (!saved && !missing) return <p className="dm-says">This link is not here any more.</p>;
   const doing = doingWith(about, view, onEdit, onOpen);
   const [many, one] = [tableOfSide(from), tableOfSide(to)];
-  const take = (from: string[], to: string[]) => setProblem(doing.link(from, to, saved));
+  const take = (from: string[], to: string[]) =>
+    setProblem(saved?.both ? doing.several(from, to, saved) : doing.link(from, to, saved));
   const put = (all: string[], at: number, field: string) =>
     all.map((one, i) => (i === at ? field : one));
   const chip = (side: 'from' | 'to', at: number) => {
@@ -328,6 +367,9 @@ export function LinkPanel(props: TablesProps & { onClose: () => void }) {
       />
     );
   };
+  // One with a part of the calendar goes only from many rows to one.
+  const isPlain =
+    saved?.fits && !saved.fits.problem && !saved.both && !from.some((one) => ownIn(one, CALENDAR));
   const without = (all: string[], at: number) => all.filter((_, i) => i !== at);
   const fit = saved ? fitText(saved) : null;
   return (
@@ -371,13 +413,37 @@ export function LinkPanel(props: TablesProps & { onClose: () => void }) {
         <p className={fit.isWrong ? 'dm-problem' : 'dm-says'}>{fit.says}</p>
       ) : (
         <p className="dm-problem">
-          {missing} Add another field that both have, so that each row finds its own.
+          {missing && saysOnce(missing)} Add another field that both have, so that each row finds
+          its own.
         </p>
       )}
+      {editable && problemOf?.code === 'repeated_key' && (
+        <>
+          <p className="dm-says">
+            Or a row can belong to several, such as a customer with two tags.
+          </p>
+          <button
+            type="button"
+            className="dm-add"
+            onClick={() => setProblem(doing.several(from, to, saved))}
+          >
+            <Link size={14} aria-hidden="true" />
+            Let a row match several
+          </button>
+        </>
+      )}
       {saved?.fits && !saved.fits.problem && (
-        <p className="dm-says">
-          Many rows of {many} belong to one of {one}, so what {one} holds can divide {many}.
-        </p>
+        <p className="dm-says">{saved.both ? severalText(saved) : oneText(many, one)}</p>
+      )}
+      {editable && isPlain && (
+        <button
+          type="button"
+          className="dm-add"
+          onClick={() => setProblem(doing.several(from, to, saved))}
+        >
+          <Link size={14} aria-hidden="true" />
+          Divide {one} by {many} too
+        </button>
       )}
       {problem && (
         <p className="dm-problem" role="alert">

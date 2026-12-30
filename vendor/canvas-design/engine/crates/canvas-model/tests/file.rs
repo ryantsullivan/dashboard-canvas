@@ -302,6 +302,40 @@ fn fields_that_are_worked_out_go_by_their_names() {
 }
 
 #[test]
+fn a_link_from_many_to_many_is_a_line_like_others() {
+    let own = "link Tags[Shop] <-> Shops[Shop]\nnew_shops = SUM(Sales[Revenue] WHERE Tags[Tag] = \"New\")\n";
+    let file = ModelFile::read(&format!("{}\n{own}", shop().text()));
+    let view = serde_json::to_value(file.view()).unwrap();
+    let links = view["links"].as_array().unwrap();
+    assert_eq!(links.last().unwrap()["both"], true);
+    assert!(links[0].get("both").is_none());
+
+    // The words of the metric are those of the ways to its fields too, in either direction.
+    let verify = json!({ "op": "verify", "metric": "new_shops", "by": "Dana", "on": "2026-12-30" });
+    let sure = change(&file, verify);
+    let key = "link Tags[Shop] <-> Shops[Shop]";
+    let one = json!({ "op": "set", "key": key.to_lowercase(), "line": key.replace("<->", "->") });
+    assert!(sure.verified("new_shops").is_some());
+    assert!(change(&sure, one).verified("new_shops").is_none());
+    // A metric that needs nothing of the other table has nothing to do with the link.
+    let verify = json!({ "op": "verify", "metric": "revenue", "by": "Dana", "on": "2026-12-30" });
+    let sure = change(&shop(), verify);
+    let added = change(&sure, json!({ "op": "add", "line": "link Sales[Shop] <-> Tags[Shop]" }));
+    assert!(sure.verified("revenue").is_some() && added.verified("revenue").is_some());
+
+    let rename = json!({ "op": "rename", "what": "field", "name": "Tags[Shop]", "to": "Place" });
+    assert!(change(&file, rename).text().contains("link Tags[Place] <-> Shops[Shop]"));
+    // The parts that a menu sends back.
+    let line =
+        view["lines"].as_array().unwrap().iter().find(|line| line["sort"] == "link").unwrap();
+    let mut parts = line["parts"].clone();
+    parts["link"]["both"] = json!(true);
+    let set = json!({ "op": "set", "key": line["key"], "line": parts });
+    let after = change(&file, set);
+    assert!(after.text().contains("link Sales[Shop] <-> Shops[Shop]"), "{}", after.text());
+}
+
+#[test]
 fn verified_stands_for_the_exact_words() {
     let verify = |metric: &str| json!({ "op": "verify", "metric": metric, "by": "Dana", "on": "2026-12-30" });
     let file = change(&change(&shop(), verify("revenue")), verify("gap"));

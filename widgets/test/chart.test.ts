@@ -305,3 +305,44 @@ test('periods are counted one by one, so that a chart can say where it rose the 
   assert.deepEqual(steps(['2025-12-29', '2026-01-04'], ['2026-01-05', '2026-01-11']), [1]);
   assert.deepEqual(steps(['2026-02-28', '2026-02-28'], ['2026-03-01', '2026-03-01']), [1]);
 });
+
+const settingIn = ({ asked }: ReturnType<typeof chartOf>, group: string, name: string) =>
+  (asked.chart as Record<string, Record<string, unknown>>)[group]![name];
+
+test('parts that share rows have no sum in the chart, and a note says why', () => {
+  const note = {
+    code: 'overlap' as const,
+    metric: 'Revenue',
+    message:
+      'Some rows of Sales count for more than one Shops[Region], so the parts do not add up to the whole.',
+  };
+  const rows = [
+    ['North', 'A', 5],
+    ['South', 'A', 3],
+  ];
+  const of = (kind: string, column: number, own: Record<string, unknown>) => {
+    const plain = answer(rows, { total: [null, null, 6] });
+    const field = (plain.columns[column] as { field: { name: string } }).field.name;
+    return chartOf(
+      { ...plain, notes: [{ ...note, field }] },
+      { ...drawn, kind, own, columns: roles('category', 'series', 'value') },
+    );
+  };
+  const short = 'Parts overlap, so they do not add up to the total';
+  const stacked = of('column', 1, { 'labels.totals': true });
+  assert.equal(settingIn(stacked, 'labels', 'totals'), false);
+  assert.equal((stacked.notes[0] as { short: string }).short, short);
+  // The other field is the one whose values share rows, and each stack is a true sum.
+  const other = of('column', 0, { 'labels.totals': true });
+  assert.equal(settingIn(other, 'labels', 'totals'), true);
+  const middle = of('doughnut', 0, { 'pie.middle': 'total' });
+  assert.equal(settingIn(middle, 'pie', 'middle'), 'none');
+  assert.equal(
+    (middle.notes[0] as { all: string[] }).all.at(-1),
+    'The percentages are of all parts together.',
+  );
+  assert.deepEqual(
+    of('waterfall', 0, {}).notes.map((one) => (typeof one === 'string' ? one : one.short)),
+    [short],
+  );
+});

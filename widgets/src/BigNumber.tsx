@@ -7,7 +7,17 @@ import type { MetricAnswer, MetricFormat, MetricNote, MetricValue } from '@canva
 import { COMPARED, type Against, type Asked, type ColumnLook, type Moved } from './questions.ts';
 import { numbersOf, type Settings } from './settings.ts';
 import { holdsAnyway } from './rules.ts';
-import { ERRORS, dataTo, dayText, isError, numberText, shortText, type Numbers } from './text.ts';
+import {
+  ERRORS,
+  dataTo,
+  dayText,
+  isError,
+  numberText,
+  sharedShort,
+  sharedText,
+  shortText,
+  type Numbers,
+} from './text.ts';
 
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 const THAN = { last_year: 'on last year', previous_period: 'on the period before' };
@@ -86,6 +96,7 @@ function Shown({
       ) : (
         <Uneven answer={answer} />
       )}
+      <Shared answer={answer} />
       {moved && (
         <OwnChange
           moved={moved}
@@ -159,6 +170,20 @@ function Uneven({ answer }: { answer: MetricAnswer }) {
       <p className="db-change">
         {capital(shortOf(uneven))}
         <span className="dc-sr-only">. {uneven.message}</span>
+      </p>
+    </Tooltip>
+  );
+}
+
+/** That it counts some rows more than once, such as the sales of a customer with two tags. */
+function Shared({ answer }: { answer: MetricAnswer }) {
+  const note = answer.notes.find(({ code }) => code === 'overlap');
+  if (!note) return null;
+  return (
+    <Tooltip content={sharedText(note)}>
+      <p className="db-change">
+        {sharedShort(note)}
+        <span className="dc-sr-only">. {sharedText(note)}</span>
       </p>
     </Tooltip>
   );

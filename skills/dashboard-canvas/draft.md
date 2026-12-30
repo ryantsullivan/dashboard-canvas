@@ -55,7 +55,7 @@ table that comes from a copy. Keep the script there too, since it has to run aga
 - One header, one row for each thing, and one column for each fact. Columns for shops
   become one column `Shop` and one with the value.
 - Names are spelled in one way, and so are units. Codes get back the zeros that they lost.
-- A list in a cell, such as the crew of a call, becomes a second table with a row for each, linked to the first.
+- A list in a cell, such as the crew of a call, becomes a second table with a row for each, linked to the first. When both sides have a value more than once, link them with `<->`.
 - To say who did how much of what they could, make a row for each person and each thing since they joined, with a yes or no.
 - **Several files of one thing**, such as a file for each quarter, become one table. Compare what their columns mean and not only their names: one may
   count renewals in the loans and the other not. A jump just where one file ends and the next begins is mostly that.
@@ -189,6 +189,10 @@ scenario "Bold" price_rise 0.1
 - `link` goes from the many rows to the one. The far side has each value once. Two tables with the same shops but no list of
   shops cannot be linked to each other: compare them only by the calendar. Several columns go together like this:
   `link Meals[Date], Meals[School] -> Waste[Date], Waste[School]`. `Calendar[Weekday]` or another part of the calendar can stand before the arrow.
+- **Where a row can belong to several**, such as a customer with two tags or an employee in two teams, the arrow goes both ways:
+  `link Sales[Customer] <-> Tags[Customer]`. A sale then counts under each tag of its customer, and once in the total, so the parts come to more
+  than the total. With a list of customers it is `link Tags[Customer] <-> Customers[Customer]`, beside the plain link of the sales to that list. The page says so under the chart, and you say it too. Take it only when that is what the rows mean, and not to get rid of a
+  value that is in a list twice by mistake. Fields over such a link divide and filter numbers. They cannot stand in a formula for a row.
 - **Fields from broad to fine** are a hierarchy: `level Shops[Region] > Shops[Shop] "Places"`. A click on a region then opens its shops. Add one where the
   files have such fields. Dates need none.
 - `Table[New field] = formula` gives a table one more field, worked out for each row, and `column Table[Field] is …` says what a column

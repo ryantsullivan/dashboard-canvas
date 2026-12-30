@@ -119,7 +119,7 @@ Show Revenue and {target UP TO Sales} called "Target so far" as a big number
   `Calendar[Month]`. When a label or a column gets another name, the canvas reads its sentences with the old names and
   writes them with the new ones. B5 and the model's own menus have to do that, since the files hold the labels.
 - **A column's name is enough where it is clear.** A column that links to one of the same name, such as `Sales[Shop]` to
-  `Shops[Shop]`, is that one. The date that a table goes by is the calendar's. Where a name still means two things, the
+  `Shops[Shop]`, is that one, unless a row can match several there (`<->`). The date that a table goes by is the calendar's. Where a name still means two things, the
   sentence is refused, with both to choose from, and `Shops[Shop]` says which. Nothing is guessed.
 - **What reads back differently is written in full.** A label can hold any words, such as “Revenue by Month”. The writer
   reads what it wrote, and where that gives something else it takes the name: `'revenue'` or `Shops[Shop]`.

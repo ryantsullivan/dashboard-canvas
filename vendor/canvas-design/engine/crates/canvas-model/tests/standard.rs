@@ -187,6 +187,16 @@ fn what_the_model_works_out_stays_here() {
 }
 
 #[test]
+fn a_link_from_many_to_many_stays_in_our_words() {
+    let text = "table T from db.t\ntable S from db.s\nlink T[k] <-> S[k]\nall_t = SUM(T[n])\n";
+    let done = read(text).export("t", &[]).unwrap();
+    assert_eq!(done.document.get("relationships"), None);
+    assert!(done.notes[0].message.contains("no link from many to many"), "{:?}", done.notes);
+    let back = canvas_model::standard::import(&done.document.to_string()).unwrap();
+    assert!(back.file.text().contains("link T[k] <-> S[k]"), "{}", back.file.text());
+}
+
+#[test]
 fn a_change_from_elsewhere_counts() {
     let file = read(SHOP);
     let mut document = export(&file, &[]);

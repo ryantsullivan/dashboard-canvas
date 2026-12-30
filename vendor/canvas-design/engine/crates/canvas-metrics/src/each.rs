@@ -277,7 +277,7 @@ fn list(asking: &Asking, leaves: &[Leaf], found: &[Found], each: &Each) -> Liste
             }
         }
         // Always in one order, as sums of fractions can differ in their last digits.
-        values.values_mut().for_each(|all| all.sort_unstable());
+        values.values_mut().for_each(|all| ops::put_in_order(all, Ord::cmp));
         Source { around, period_of, values }
     };
     let sources = own.into_iter().map(source).collect();

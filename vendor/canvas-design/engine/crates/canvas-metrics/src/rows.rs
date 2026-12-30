@@ -7,6 +7,7 @@ use std::sync::Arc;
 use crate::calendar::{Calendar, Day, Unit, WEEKDAYS, civil, day_of, weekday};
 use crate::compile::{Condition, Row, is_in};
 use crate::error::Result;
+use crate::many::{Group, Spread, spread};
 use crate::number::{Number, ten};
 use crate::ops;
 use crate::question::{Unworkable, Value};
@@ -43,9 +44,23 @@ pub(crate) struct Reach {
 
 /// How much is kept. Each column of a million rows is a few megabytes.
 const MOST_KEPT: usize = 48;
+/// The rows of all views together.
+const MOST_VIEWED: usize = 40_000_000;
+
+/// The rows of a table that count, once for each group of another table that they are in. It is used as a table of its
+/// own, and its number comes after those of the tables.
+pub(crate) struct View {
+    key: String,
+    pub home: usize,
+    pub rows: Arc<Vec<u32>>,
+    /// The numbers of those groups.
+    pub codes: Vec<Arc<Vec<u32>>>,
+    pub bad: Option<Unworkable>,
+}
 
 #[derive(Default)]
 pub(crate) struct Kept {
+    views: Vec<Arc<View>>,
     ways: Map<(usize, usize), Arc<Vec<u32>>>,
     days: Map<usize, Arc<Vec<Day>>>,
     ends: Map<usize, Option<(Day, Day)>>,
@@ -144,13 +159,61 @@ pub(crate) fn work_out(row: &Row, calendar: &Calendar, field: &dyn Fn(Field) -> 
 }
 
 impl Kept {
+    /// The rows of a table with these filters, once for each group that they are in.
+    pub fn spread(
+        &mut self,
+        s: &Schema,
+        home: usize,
+        conditions: &[Arc<Condition>],
+        groups: &[Group],
+    ) -> Result<usize> {
+        let key = format!("{home} {conditions:?} {groups:?}");
+        let mut at = self.views.iter().position(|view| view.key == key);
+        if at.is_none() {
+            let Spread { rows, codes, bad } = spread(self, s, home, conditions, groups)?;
+            let codes = codes.into_iter().map(Arc::new).collect();
+            self.views.push(Arc::new(View { key, home, rows: Arc::new(rows), codes, bad }));
+            at = Some(self.views.len() - 1);
+        }
+        Ok(s.tables.len() + at.unwrap_or(0))
+    }
+
+    pub fn view(&self, s: &Schema, table: usize) -> Option<&Arc<View>> {
+        self.views.get(table.checked_sub(s.tables.len())?)
+    }
+
+    /// Forgets everything when there is too much of it. The numbers of the views are in all else that is kept.
+    pub fn tidy(&mut self) {
+        let size: usize = self.views.iter().map(|view| view.rows.len()).sum();
+        if self.views.len() > MOST_KEPT || size > MOST_VIEWED {
+            *self = Kept::default();
+        }
+    }
+
+    fn home(&self, s: &Schema, table: usize) -> usize {
+        self.view(s, table).map_or(table, |view| view.home)
+    }
+
+    pub fn rows(&self, s: &Schema, table: usize) -> usize {
+        self.view(s, table).map_or_else(|| s.tables[table].rows, |view| view.rows.len())
+    }
+
     /// For each row of a table the row of another that it belongs to.
     fn way(&mut self, s: &Schema, from: usize, to: usize) -> Result<Arc<Vec<u32>>> {
         if let Some(way) = self.ways.get(&(from, to)) {
             return Ok(way.clone());
         }
+        if let Some(view) = self.view(s, from).cloned() {
+            let mut rows = view.rows.clone();
+            if view.home != to {
+                let next = self.way(s, view.home, to)?;
+                rows = Arc::new(rows.iter().map(|row| next[*row as usize]).collect());
+            }
+            self.ways.insert((from, to), rows.clone());
+            return Ok(rows);
+        }
         let mut rows: Option<Arc<Vec<u32>>> = None;
-        for step in s.path(from, to)? {
+        for step in s.single(from, to)? {
             let next = &s.ways[step].rows;
             rows = Some(match rows {
                 None => next.clone(),
@@ -170,7 +233,7 @@ impl Kept {
         if let Some(days) = self.days.get(&table) {
             return Ok(days.clone());
         }
-        let (to, column) = s.dates[table].clone()?;
+        let (to, column) = s.dates[self.home(s, table)].clone()?;
         let own = s.tables[to].columns[column].2.days().unwrap_or_default();
         let days = if to == table {
             own
@@ -185,6 +248,7 @@ impl Kept {
 
     /// The first and the last day of a table that has any.
     pub fn ends(&mut self, s: &Schema, table: usize) -> Result<Option<(Day, Day)>> {
+        let table = self.home(s, table);
         if let Some(ends) = self.ends.get(&table) {
             return Ok(*ends);
         }
@@ -261,7 +325,7 @@ impl Kept {
     }
 
     fn one_by_one(&mut self, s: &Schema, table: usize, row: &Row) -> Result<Col> {
-        let count = s.tables[table].rows;
+        let count = self.rows(s, table);
         let mut values = Vec::with_capacity(count);
         self.each(s, table, row, |value| values.push(value))?;
         Col::from_values(values)
@@ -287,7 +351,7 @@ impl Kept {
                 Field::Calendar(_) => days = Some(self.days(s, table)?),
             }
         }
-        for i in 0..s.tables[table].rows {
+        for i in 0..self.rows(s, table) {
             take(work_out(row, calendar, &|field| match field {
                 Field::Calendar(part) => {
                     days.as_ref().map_or(Value::Blank, |d| part_value(calendar, part, d[i]))
@@ -392,7 +456,7 @@ impl Kept {
                 }
             }
         }
-        let mut rows = Vec::with_capacity(s.tables[table].rows);
+        let mut rows = Vec::with_capacity(self.rows(s, table));
         self.each(s, table, &condition.is, |value| rows.push(holds(value)))?;
         Ok(Mask { rows, bad })
     }

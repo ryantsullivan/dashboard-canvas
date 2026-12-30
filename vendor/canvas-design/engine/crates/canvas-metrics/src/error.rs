@@ -23,6 +23,8 @@ pub enum Code {
     TwoWays,
     /// A link's far side has the same key twice.
     RepeatedKey,
+    /// A row belongs to many rows of a table, so a field of that table has no single value for it.
+    Several,
     /// A table has no date, or several and none was chosen.
     NoDate,
     /// The rows of a table are not there, or do not fit together.

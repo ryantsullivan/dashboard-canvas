@@ -919,8 +919,10 @@ export class Numbers {
       fields.map(tableOf).find((table) => table !== 'calendar');
     // A set goes on with what is added meanwhile.
     for (const table of all)
-      for (const { from, to } of this.model!.view.links)
+      for (const { from, to, both } of this.model!.view.links) {
         if (tableIn(from) === table) all.add(tableIn(to) ?? table);
+        if (both && tableIn(to) === table) all.add(tableIn(from) ?? table);
+      }
     return names.filter((name) => all.has(name.toLowerCase()));
   }
 

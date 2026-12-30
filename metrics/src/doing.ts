@@ -3,7 +3,7 @@ import type { ModelEdit } from '@canvas/design/model';
 import type { About } from './about.ts';
 import { joinField, splitField, type Expr } from './formula.ts';
 import { fieldKeyOf } from './Field.tsx';
-import { linkKeyOf, linkOf, partsIn, type LinkIn, type TableIn } from './links.ts';
+import { linkKeyOf, linkOf, partsIn, severalOf, type LinkIn, type TableIn } from './links.ts';
 import { beginKeyOf, levelsKeyOf, levelsProblem, settled, type LevelsIn } from './levels.ts';
 import { keyOf } from './Metric.tsx';
 import { freeField, newMetric } from './naming.ts';
@@ -17,6 +17,8 @@ export interface Doing {
   field: (table: string, from: string) => void;
   /** Links two sides, in the order that fits the rows. `was` is the link that it takes the place of. */
   link: (one: string[], other: string[], was?: LinkIn) => string | null;
+  /** The same where a row of either can match several of the other. */
+  several: (one: string[], other: string[], was?: LinkIn) => string | null;
   /** Saves a hierarchy, or says why it cannot be. `was` is the one that it takes the place of. */
   levels: (next: Omit<LevelsIn, 'key'>, was?: LevelsIn) => string | null;
   /** One more hierarchy, which begins with this field. One that begins with it already opens. */
@@ -41,6 +43,13 @@ export function doingWith(
     }
   };
   const { known, links } = about;
+  const save = (next: Pick<LinkIn, 'from' | 'to' | 'both'>, was?: LinkIn) => {
+    const line = { link: next };
+    void edit([was ? { op: 'set', key: was.key, line } : { op: 'add', line }]).then(
+      (done) => done && onOpen(linkKeyOf(next)),
+    );
+    return null;
+  };
   return {
     edit,
     metric: (is) => {
@@ -64,11 +73,12 @@ export function doingWith(
         onOpen(linkKeyOf({ from: one, to: other }));
         return null;
       }
-      const line = { link: next };
-      void edit([was ? { op: 'set', key: was.key, line } : { op: 'add', line }]).then(
-        (done) => done && onOpen(linkKeyOf(next)),
-      );
-      return null;
+      return save(next, was);
+    },
+    several: (one, other, was) => {
+      const others = links.filter((link) => link !== was);
+      const next = severalOf(one, other, others);
+      return 'problem' in next ? next.problem : 'repeats' in next ? next.repeats : save(next, was);
     },
     levels: (next, was) => {
       const others = about.levels.filter((one) => one !== was);

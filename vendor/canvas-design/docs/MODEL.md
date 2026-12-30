@@ -196,6 +196,7 @@ into the flow names what to check, and does not claim that the flow has not run.
 | A filter by a field of a linked table                                           | The same                                                                      |
 | Calendar, stages, currency, levels, events, checks, inputs, scenarios           | The same                                                                      |
 | Fields that are worked out, clock times, what a column holds                    | The same. A metric or link that needs such a field is passed over too         |
+| Links from many to many, `<->`                                                  | The standard has none. They are in the file in our own words                  |
 | Formats                                                                         | The same. `good:up` is `desired_direction`                                    |
 | Comments, marks and suggestions                                                 | Stay here                                                                     |
 

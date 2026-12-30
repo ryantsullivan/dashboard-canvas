@@ -52,6 +52,8 @@ dashboard and has data, also when a new one is still empty. Do not build it widg
   as a table with its link, and metrics on it afterwards with the same `batch`. A new draft would replace the page and lose what somebody changed on it by hand, so
   draft only when there is no page yet or the person wants a new one.
   - Say how it fits: when `withoutMatch` of a link is more than 0, tell the person how many rows that is, with an example.
+  - A link with `<->` lets a row match several, such as a customer with two tags. When a note then says that rows count for more than one value, tell the
+    person that the parts add up to more than the total.
   - `confirmed: true` is only for what the person asked for. When a call is refused because numbers would change, tell them which, and ask.
   - Tables and columns of a file keep their names, and only a person verifies a metric.
 

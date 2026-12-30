@@ -42,6 +42,8 @@ page.answer(r#"{ "op": "ask", "question": … }"#);
   single amount, and only questions about whole ranges can be answered. `ranges.rs` turns a question about ranges into one about
   that column, and its answer back.
 - **A link that has a part of the calendar becomes a number,** so nobody can read from it who was on duty when.
+- **Tags of which a row can have several are never added up from totals.** Over a link with `<->` a sale counts under each tag, so a widget by
+  tag has saved answers. One that only follows a filter by tag has them for that filter, and totals for all else.
 - **What is not there is refused,** with the problem `no_data` and a sentence, and never guessed. `describe` leaves out
   the fields that a widget can't follow, so that `clicks/` shows its small mark.
 - **Every widget is asked twice before saving,** with the rows and without, also at both ends of each input. Should the two differ, it gets saved answers.

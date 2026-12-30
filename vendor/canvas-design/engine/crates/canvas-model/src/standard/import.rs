@@ -257,7 +257,8 @@ impl Importer {
         let done = link.and_then(|(from, to)| {
             // Ours always go from the many to the one.
             let turned = own["cardinality"] == "OneToMany";
-            let link = if turned { Link { from: to, to: from } } else { Link { from, to } };
+            let link = if turned { (to, from) } else { (from, to) };
+            let link = Link { from: link.0, to: link.1, both: false };
             if link.from.is_empty() || link.to.is_empty() {
                 return Err("it names no fields".to_string());
             }

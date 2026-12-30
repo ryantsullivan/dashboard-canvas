@@ -608,13 +608,22 @@ const drawn = (from: Spot, to: Spot) => {
   return `M ${x} ${from.y} L ${to.x} ${to.y}`;
 };
 
-/** “many” and “one” beside the ends of the lines, once where several lines meet. */
-function ends(lines: { pairs: ReturnType<typeof lineBetween>[] }[]) {
-  const all = lines.flatMap(({ pairs }) =>
+/** “many” and “one” beside the ends of the lines, once where several lines meet, and one under the other where both do. */
+function ends(lines: { link: LinkIn; pairs: ReturnType<typeof lineBetween>[] }[]) {
+  const all = lines.flatMap(({ link, pairs }) =>
     pairs.flatMap(({ ends: [from, to], middle }) => [
       { says: 'many', at: from, isLeft: from.x > middle.x },
-      { says: 'one', at: to, isLeft: to.x > middle.x },
+      { says: link.both ? 'many' : 'one', at: to, isLeft: to.x > middle.x },
     ]),
   );
-  return [...new Map(all.map((one) => [`${one.says} ${one.at.x} ${one.at.y}`, one])).values()];
+  const found = [
+    ...new Map(all.map((one) => [`${one.says} ${one.at.x} ${one.at.y}`, one])).values(),
+  ];
+  const isAt = (at: Spot) => (one: (typeof found)[number]) =>
+    one.says === 'one' && one.at.x === at.x && one.at.y === at.y;
+  return found.map((one) =>
+    one.says === 'many' && found.some(isAt(one.at))
+      ? { ...one, at: { x: one.at.x, y: one.at.y + 16 } }
+      : one,
+  );
 }

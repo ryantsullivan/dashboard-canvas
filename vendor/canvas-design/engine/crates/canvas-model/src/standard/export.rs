@@ -66,11 +66,14 @@ impl ModelFile {
         let (own_links, links): (Vec<&Link>, Vec<&Link>) =
             model.links.iter().partition(|link| self.is_own(link));
         for link in own_links {
+            let why = if link.both {
+                "the standard has no link from many to many"
+            } else {
+                "only a canvas knows all of its fields"
+            };
             notes.push(Note {
                 about: None,
-                message: format!(
-                    "Other tools cannot use “{link}”: only a canvas knows all of its fields."
-                ),
+                message: format!("Other tools cannot use “{link}”: {why}."),
                 left_out: false,
             });
         }
@@ -141,13 +144,14 @@ impl ModelFile {
         Ok(Exported { document, notes })
     }
 
-    /// Whether a link has a part of the calendar or a field that the model works out. The standard has neither.
+    /// Whether a link goes from many to many, or has a part of the calendar or a field that the model works out. The
+    /// standard has none of these.
     pub(super) fn is_own(&self, link: &Link) -> bool {
         let own = |f: &FieldName| {
             f.table.eq_ignore_ascii_case("Calendar")
                 || self.has(&format!("field {f}").to_lowercase())
         };
-        link.from.iter().chain(&link.to).any(own)
+        link.both || link.from.iter().chain(&link.to).any(own)
     }
 
     /// The lines that another canvas needs to have the same model.

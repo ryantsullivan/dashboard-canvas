@@ -173,7 +173,7 @@ pub fn specs() -> Vec<ToolSpec> {
                 json!({
                     "path": path(),
                     "batch": batch,
-                    "lines": ids("Whole lines, such as `table Shops from shops.csv`, `link Sales[Shop] -> Shops[Shop]`, `Sales[Profit] = Sales[Revenue] - Sales[Cost]`, `column Sales[Placed] is date, day first`, `calendar year:Feb`, `currency EUR` or `level Shops[Region] > Shops[Shop] \"Places\"`. One about the same thing as a line that is there takes its place, so write all that it says. read_data shows the lines of every model."),
+                    "lines": ids("Whole lines, such as `table Shops from shops.csv`, `link Sales[Shop] -> Shops[Shop]`, `link Sales[Customer] <-> Tags[Customer]` where a row can match several, `Sales[Profit] = Sales[Revenue] - Sales[Cost]`, `column Sales[Placed] is date, day first`, `calendar year:Feb`, `currency EUR` or `level Shops[Region] > Shops[Shop] \"Places\"`. One about the same thing as a line that is there takes its place, so write all that it says. read_data shows the lines of every model."),
                     "rename": { "type": "array", "description": "Worked out fields only: `Sales[Profit]` to `Gain`. Done first, so that `lines` and `remove` have the new names.", "items": object(json!({ "name": { "type": "string" }, "to": { "type": "string" } }), &["name", "to"]) },
                     "remove": ids("Whole lines, or the name of a table, a worked out field or a hierarchy. The links, fields and hierarchies of a table go with it."),
                     "confirmed": { "type": "boolean", "description": "Needed to change or remove what is there already, and when numbers that are there can change. Only when the person asked for that change." }

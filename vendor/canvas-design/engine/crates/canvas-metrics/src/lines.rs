@@ -27,11 +27,15 @@ pub struct TableLine {
     pub date: Option<String>,
 }
 
-/// `link Sales[Shop] -> Shops[Shop]`: each row of the first table belongs to one row of the second.
+/// `link Sales[Shop] -> Shops[Shop]`: each row of the first table belongs to one row of the second. With `<->` a row of
+/// either table can belong to many of the other.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Link {
     pub from: Vec<FieldName>,
     pub to: Vec<FieldName>,
+    /// Many to many.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub both: bool,
 }
 
 /// How a number is shown.
@@ -453,21 +457,28 @@ fn option(part: &str) -> Option<&str> {
 
 fn link(t: &mut Tokens) -> Result<Link> {
     let mut sides = [Vec::new(), Vec::new()];
+    let mut both = false;
     for (i, side) in sides.iter_mut().enumerate() {
         side.push(t.field()?);
         while t.sign(",") {
             side.push(t.field()?);
         }
         if i == 0 {
-            t.need_sign("->")?;
+            both = t.sign("<->");
+            if !both {
+                t.need_sign("->")?;
+            }
         }
     }
     t.end()?;
     let [from, to] = sides;
-    let link = Link { from, to };
+    let link = Link { from, to, both };
     let one = |side: &[FieldName], table: &str| {
         side.iter().all(|f| same_name(&f.table, table) || is_calendar(f))
     };
+    if both && link.from.iter().any(is_calendar) {
+        return fail(Code::Syntax, "A part of the calendar has no place in a link with “<->”.");
+    }
     if link.to.iter().any(is_calendar) {
         return fail(Code::Syntax, "The calendar can only stand before the arrow.");
     }
@@ -772,7 +783,8 @@ impl Display for Link {
         let side = |side: &[FieldName]| {
             side.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")
         };
-        write!(f, "link {} -> {}", side(&self.from), side(&self.to))
+        let sign = if self.both { "<->" } else { "->" };
+        write!(f, "link {} {sign} {}", side(&self.from), side(&self.to))
     }
 }
 
