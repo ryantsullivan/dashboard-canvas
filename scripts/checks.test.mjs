@@ -38,11 +38,11 @@ test('started by hand, everything runs', () => {
 
 test('a change counts for the checks that read the file', () => {
   assert.deepEqual(touchedBy('docs/FORMAT.md'), ['web']);
-  assert.deepEqual(touchedBy('README.md'), ['web', 'engine']);
-  assert.deepEqual(touchedBy('canvas/src/main.tsx'), ['web', 'engine']);
-  assert.deepEqual(touchedBy('crates/dashboard-canvas/src/lib.rs'), ['web', 'rust', 'engine']);
+  assert.deepEqual(touchedBy('README.md'), ['web', 'engine', 'package']);
+  assert.deepEqual(touchedBy('canvas/src/main.tsx'), ['web', 'engine', 'package']);
+  assert.deepEqual(touchedBy('crates/dashboard-canvas/src/lib.rs'), all);
   assert.deepEqual(touchedBy('.mcp.json'), all);
-  assert.deepEqual(touchedBy('.github/workflows/ci.yml'), ['web', 'rust', 'engine']);
+  assert.deepEqual(touchedBy('.github/workflows/ci.yml'), all);
 });
 
 test('every check has its job, its mark and its place in the last check', () => {
