@@ -1,5 +1,5 @@
 // The data model: the picture of the tables and their links, and that everything about the data is changed there.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -127,6 +127,13 @@ test('a shop with two tags counts under both, and the chart says so', async ({ p
   await link.getByRole('button', { name: 'Divide Shops by Tags too' }).click();
   await expect.poll(lines).toContain('link Tags[Shop] <-> Shops[Shop]');
   await expect(link).toContainText('1 of 12 rows of Shops match more than one of Tags, up to 2.');
+  // “Shop” alone means two fields from now on, so the widgets that had it say which.
+  const sentences = () => {
+    const at = join(engine.root, 'shops.dash/widgets');
+    return readdirSync(at).map((one) => readFileSync(join(at, one), 'utf8'));
+  };
+  await expect.poll(() => sentences().join()).toContain('by Shops[Shop]');
+  expect(sentences().filter((one) => /\bby Shop\b(?!s)/.test(one))).toEqual([]);
   await expect(link).toContainText('Such a row counts under each of them, and once in the total.');
   await expect(page.locator('.dm-end', { hasText: 'one' })).toHaveCount(1);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/several.png` });
