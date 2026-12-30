@@ -1,7 +1,7 @@
 //! The requests in `evals/` through Claude's own tools, from the files to a dashboard on disk. The metrics and the
 //! questions are those of `asked.json`, written by hand, so this says nothing of how well Claude writes them.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use canvas_engine::axum::body::{Body, to_bytes};
@@ -22,7 +22,7 @@ struct Claude {
 }
 
 fn evals() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../evals")
+    PathBuf::from("../../evals")
 }
 
 fn file(path: PathBuf) -> Value {
@@ -852,7 +852,7 @@ async fn a_table_from_a_flow_waits_for_its_result() {
 
     // The rows are there first, and count only with their note.
     let rows = "vendor/canvas-design/engine/crates/canvas-source/tests/files/types-none.parquet";
-    let rows = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(rows);
+    let rows = std::path::Path::new("../..").join(rows);
     std::fs::copy(rows, results.join("all-kinds.parquet")).unwrap();
     assert!(claude.missing().await.1.contains(waits));
     let mut note = canvas_model::ResultNote::new("2026-12-30T09:05:00Z");
@@ -887,7 +887,7 @@ async fn a_table_from_a_query_reads_rows_and_note_that_belong_together() {
     let results = root.join(".canvas-engine/results/page.model");
     std::fs::create_dir_all(&results).unwrap();
     let rows = "vendor/canvas-design/engine/crates/canvas-source/tests/files/result.parquet";
-    let rows = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(rows);
+    let rows = std::path::Path::new("../..").join(rows);
     std::fs::copy(rows, results.join("all-kinds.parquet")).unwrap();
     let mut note = canvas_model::ResultNote::new("2026-12-30T09:05:00Z");
     let mut write = |id: Option<&str>| {

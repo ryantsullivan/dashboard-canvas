@@ -37,9 +37,8 @@ impl Claude {
     /// With the example as [`PATH`].
     fn new() -> Self {
         let root = tempfile::tempdir().unwrap();
-        let example =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/harbour-shops.dash");
-        copy(&example, &root.path().join(PATH));
+        let example = Path::new("../../examples/harbour-shops.dash");
+        copy(example, &root.path().join(PATH));
         let mut config = EngineConfig::from_env("dashboard-canvas-test", "0.1.0", "test", 0);
         config.root = root.path().to_path_buf();
         config.state_dir = root.path().join(".dashboard-canvas");

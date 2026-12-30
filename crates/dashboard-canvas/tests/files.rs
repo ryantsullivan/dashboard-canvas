@@ -30,7 +30,7 @@ fn copy(from: &Path, to: &Path) {
 fn project() -> (tempfile::TempDir, PathBuf) {
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("shops.dash");
-    copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/harbour-shops.dash"), &folder);
+    copy(Path::new("../../examples/harbour-shops.dash"), &folder);
     (root, folder)
 }
 
