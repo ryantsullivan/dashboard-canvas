@@ -1,0 +1,268 @@
+{
+  "title": "Subscriptions",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-year",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Year",
+      "field": "Calendar[Year]",
+      "set": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "name": "2026"
+      }
+    },
+    {
+      "id": "filter-plan",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Plan",
+      "field": "Plans[Plan]"
+    },
+    {
+      "id": "monthly-revenue",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Monthly revenue",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "monthly_revenue",
+          "revenue_growth"
+        ]
+      },
+      "fields": {
+        "value": [
+          "monthly_revenue"
+        ],
+        "change": [
+          "revenue_growth"
+        ]
+      },
+      "group": "overview-numbers",
+      "asks": [
+        "Are we growing?"
+      ],
+      "why": "One number, and how it moved"
+    },
+    {
+      "id": "customers-lost",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Customers lost",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "loss_rate"
+        ]
+      },
+      "fields": {
+        "value": [
+          "loss_rate"
+        ]
+      },
+      "group": "overview-numbers",
+      "asks": [
+        "Are we losing them?"
+      ],
+      "why": "One number answers it"
+    },
+    {
+      "id": "monthly-revenue-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Monthly revenue by month",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "monthly_revenue"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "monthly_revenue"
+        ]
+      },
+      "chart": {
+        "marks": {
+          "best": "callout highest \"{month}: {value}\""
+        }
+      },
+      "asks": [
+        "Are we growing?"
+      ],
+      "why": "It shows how it goes over time"
+    },
+    {
+      "id": "joined-and-left-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 12,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Joined and left by month",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "joined",
+          "lost"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "joined",
+          "lost"
+        ]
+      },
+      "asks": [
+        "Are we losing customers?"
+      ],
+      "why": "It shows how it goes over time"
+    },
+    {
+      "id": "monthly-revenue-by-plan",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 28,
+        "w": 16,
+        "h": 16
+      },
+      "title": "Monthly revenue by plan",
+      "as": "doughnut",
+      "question": {
+        "metrics": [
+          "monthly_revenue"
+        ],
+        "by": [
+          "Plans[Plan]"
+        ],
+        "order": [
+          {
+            "by": "monthly_revenue",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Plans[Plan]"
+        ],
+        "value": [
+          "monthly_revenue"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all",
+          "say": [
+            "name",
+            "share"
+          ]
+        },
+        "pie": {
+          "middle": "total"
+        }
+      },
+      "asks": [
+        "Which plan matters?"
+      ],
+      "why": "A few parts of one whole"
+    },
+    {
+      "id": "customers-lost-by-month-and-plan",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 16,
+        "y": 28,
+        "w": 32,
+        "h": 16
+      },
+      "title": "Customers lost by month and plan",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "loss_rate"
+        ],
+        "by": [
+          "Calendar[Month]",
+          "Plans[Plan]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "series": [
+          "Plans[Plan]"
+        ],
+        "value": [
+          "loss_rate"
+        ]
+      },
+      "asks": [
+        "Which plan loses customers?"
+      ],
+      "why": "One line for each over time"
+    }
+  ]
+}

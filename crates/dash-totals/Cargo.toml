@@ -1,0 +1,25 @@
+[package]
+name = "dash-totals"
+description = "What the HTML file of a dashboard keeps in place of rows, and what somebody should know before saving it. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["pack"]
+# Compressing. The page has its own way to unpack, so the module in the file goes without this.
+pack = ["dep:flate2"]
+
+[dependencies]
+canvas-metrics = { path = "../../vendor/canvas-design/engine/crates/canvas-metrics" }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"], optional = true }
+serde.workspace = true
+serde_json.workspace = true
+
+[[example]]
+name = "both"
+crate-type = ["cdylib"]

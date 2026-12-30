@@ -1,0 +1,229 @@
+{
+  "title": "Where buyers leave",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-month",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Month",
+      "field": "Calendar[Month]"
+    },
+    {
+      "id": "filter-device",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Device",
+      "field": "Steps[Device]"
+    },
+    {
+      "id": "visits-that-end-in-a-purchase",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 19
+      },
+      "title": "Visits that end in a purchase",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "bought"
+        ]
+      },
+      "fields": {
+        "value": [
+          "bought"
+        ]
+      },
+      "asks": [
+        "How many buy?"
+      ],
+      "why": "One number answers it"
+    },
+    {
+      "id": "people-by-step",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 12,
+        "y": 4,
+        "w": 36,
+        "h": 19
+      },
+      "title": "People by step",
+      "as": "funnel",
+      "question": {
+        "metrics": [
+          "people"
+        ],
+        "by": [
+          "Steps[Step]"
+        ]
+      },
+      "fields": {
+        "category": [
+          "Steps[Step]"
+        ],
+        "value": [
+          "people"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all",
+          "say": [
+            "value",
+            "change"
+          ]
+        }
+      },
+      "asks": [
+        "Where do we lose them?"
+      ],
+      "why": "Fewer are left at each stage"
+    },
+    {
+      "id": "visits-that-end-in-a-purchase-by-device",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Visits that end in a purchase by device",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "bought"
+        ],
+        "by": [
+          "Steps[Device]"
+        ],
+        "order": [
+          {
+            "by": "bought",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Steps[Device]"
+        ],
+        "value": [
+          "bought"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Is it a phone thing?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "visits-that-end-in-a-purchase-by-week-and-device",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 23,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Visits that end in a purchase by week and device",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "bought"
+        ],
+        "by": [
+          "Calendar[Week]",
+          "Steps[Device]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Week]"
+        ],
+        "series": [
+          "Steps[Device]"
+        ],
+        "value": [
+          "bought"
+        ]
+      },
+      "asks": [
+        "Is it getting better?"
+      ],
+      "why": "One line for each over time"
+    },
+    {
+      "id": "people-by-step-and-device",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 39,
+        "w": 48,
+        "h": 16
+      },
+      "title": "People by step and device",
+      "as": "cross-tab",
+      "question": {
+        "metrics": [
+          "people"
+        ],
+        "by": [
+          "Steps[Step]",
+          "Steps[Device]"
+        ]
+      },
+      "fields": {
+        "category": [
+          "Steps[Step]"
+        ],
+        "series": [
+          "Steps[Device]"
+        ],
+        "value": [
+          "people"
+        ]
+      },
+      "asks": [
+        "Where does each device lose them?"
+      ],
+      "why": "The exact numbers, by two things"
+    }
+  ]
+}

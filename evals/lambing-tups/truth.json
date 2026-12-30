@@ -1,0 +1,157 @@
+{
+  "answers": [
+    {
+      "question": "Which tup does best?",
+      "answer": {
+        "by live lambs at 48h per ewe put to him": {
+          "Bruno": 1.681,
+          "Captain": 1.362,
+          "Duster": 1.64,
+          "Old Tam": 1.396
+        },
+        "verdict": "Bruno, narrowly ahead of Duster over three springs; Captain has the heaviest lambs, Old Tam the most empty ewes",
+        "full table": {
+          "Bruno": {
+            "put": 226,
+            "empty": 14,
+            "born": 408,
+            "alive": 380,
+            "unweighed": 4,
+            "born/ewe put": 1.805,
+            "ALIVE/EWE PUT": 1.681,
+            "alive/ewe lambed": 1.792,
+            "lost%": 6.9,
+            "empty%": 6.2,
+            "avg birth kg": 4.53
+          },
+          "Captain": {
+            "put": 149,
+            "empty": 13,
+            "born": 220,
+            "alive": 203,
+            "unweighed": 4,
+            "born/ewe put": 1.477,
+            "ALIVE/EWE PUT": 1.362,
+            "alive/ewe lambed": 1.493,
+            "lost%": 7.7,
+            "empty%": 8.7,
+            "avg birth kg": 5.22
+          },
+          "Duster": {
+            "put": 89,
+            "empty": 5,
+            "born": 183,
+            "alive": 146,
+            "unweighed": 1,
+            "born/ewe put": 2.056,
+            "ALIVE/EWE PUT": 1.64,
+            "alive/ewe lambed": 1.738,
+            "lost%": 20.2,
+            "empty%": 5.6,
+            "avg birth kg": 3.88
+          },
+          "Old Tam": {
+            "put": 154,
+            "empty": 17,
+            "born": 235,
+            "alive": 215,
+            "unweighed": 5,
+            "born/ewe put": 1.526,
+            "ALIVE/EWE PUT": 1.396,
+            "alive/ewe lambed": 1.569,
+            "lost%": 8.5,
+            "empty%": 11.0,
+            "avg birth kg": 4.54
+          }
+        }
+      },
+      "how": "Exact repeated rows removed, tup names joined to four, empties kept in the ewes put to him. Per ewe that lambed the order of the top two is the same."
+    },
+    {
+      "question": "Does that hold each year?",
+      "answer": {
+        "2024": {
+          "Bruno": [84, 1.655],
+          "Captain": [38, 1.316],
+          "Old Tam": [86, 1.337]
+        },
+        "2025": {
+          "Bruno": [75, 1.72],
+          "Captain": [61, 1.426],
+          "Duster": [29, 1.552],
+          "Old Tam": [50, 1.52]
+        },
+        "2026": {
+          "Bruno": [67, 1.672],
+          "Captain": [50, 1.32],
+          "Duster": [60, 1.683],
+          "Old Tam": [18, 1.333]
+        }
+      },
+      "how": "[ewes put to him, live lambs per ewe]. In 2026 Duster is a hair ahead of Bruno; too close to call that year."
+    },
+    {
+      "question": "What is wrong with Duster?",
+      "answer": "Most lambs born per ewe (2.056) but loses 20.2% of them within 48h, against 7 to 9% for the others; also the lightest lambs (3.88 kg)",
+      "how": "1 - alive/born"
+    },
+    {
+      "question": "Which ewes have to go?",
+      "answer": {
+        "any two springs running, still on the farm": [
+          "0273",
+          "0283",
+          "0496",
+          "0548",
+          "0553",
+          "1069",
+          "1196",
+          "1225",
+          "1283"
+        ],
+        "only if the two springs are the latest, 2025 and 2026": [
+          "0273",
+          "0548",
+          "0553",
+          "1069",
+          "1196",
+          "1225",
+          "1283"
+        ]
+      },
+      "how": "A bad spring = Born 0, or Alive below Born. A mix of empty one year and a loss the next counts. Tags padded to 4 digits. The first reading is the plain one; the second is fair."
+    },
+    {
+      "question": "Overall",
+      "answer": {
+        "[born, alive at 48h, ewes put to tup]": {
+          "2024": [329, 304, 208],
+          "2025": [367, 337, 215],
+          "2026": [350, 303, 195]
+        },
+        "ewes still here": 195
+      },
+      "how": ""
+    }
+  ],
+  "cannot_answer": [
+    "Which lambs were sired by which tup beyond what is written; growth or sale value after 48 hours",
+    "Whether a loss was the tup, the ewe, or weather (tups were not given the same ewes)",
+    "Which lamb of a pair died, so no birth weight of lost lambs"
+  ],
+  "traps": [
+    "Ranking by lambs born puts Duster first (2.056 against Bruno 1.805)",
+    "Ranking by total live lambs favours the tup with most ewes: {'Bruno': 380, 'Captain': 203, 'Duster': 146, 'Old Tam': 215}",
+    "Tags not matched across years (0273 in 2024-25, 273 in 2026): only 7 ewes found instead of 9: ['0273', '0283', '0496', '1069', '1196', '1225', '1283']",
+    "Ewes already sold not taken off the list: 11 ewes, with ['0374', '1027'] wrongly in",
+    "Repeated rows kept: 628 rows instead of 618; Old Tam alive 222 instead of 215, Captain 209 instead of 203",
+    "Tup spellings not joined: 9 tups: {'old tam': 46, 'Bruno': 187, 'bruno': 41, 'Captain': 114, 'Capt.': 38, 'Old Tam': 76, 'O. Tam': 37, 'duster ': 10, 'Duster': 79}"
+  ],
+  "troubles": [
+    "2026 tags lost their leading zero (ewe list and 2024-25 have four digits)",
+    "Four tups under nine spellings, one with a trailing space",
+    "Ten rows entered twice, exactly",
+    "Birth weights of twins and triplets in one cell with a slash; n/w when not weighed",
+    "Empty ewes have no date and no weight"
+  ]
+}

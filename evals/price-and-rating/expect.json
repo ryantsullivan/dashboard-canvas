@@ -1,0 +1,36 @@
+{
+  "answers": [
+    {
+      "asks": "Do people like expensive tours better?",
+      "metrics": ["price", "rating"],
+      "by": ["Tours[Tour]"],
+      "charts": ["scatter", "bubbles"],
+      "screen": "first"
+    },
+    {
+      "asks": "What does each kind get?",
+      "metrics": ["rating"],
+      "by": ["Tours[Kind]"],
+      "charts": ["bars", "columns"]
+    },
+    {
+      "asks": "What does each kind bring in?",
+      "metrics": ["taken"],
+      "by": ["Tours[Kind]"],
+      "charts": ["bars", "columns"]
+    },
+    {
+      "asks": "Which ones could go?",
+      "metrics": ["rating", "bookings", "price", "taken"],
+      "by": ["Tours[Tour]"],
+      "charts": ["table"],
+      "lowest_first": true,
+      "last": true
+    }
+  ],
+  "filters": {
+    "must": ["Tours[Kind]"],
+    "never": ["Calendar[Year]"]
+  },
+  "most": 7
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Subscriptions",
+  "model": [
+    "table Plans from subscriptions.csv date:Month",
+    "monthly_revenue = LAST(Plans[Monthly revenue]) \"Monthly revenue\" currency good:up",
+    "customers = LAST(Plans[Customers]) \"Customers\" good:up",
+    "joined = SUM(Plans[Joined]) \"Joined\" good:up",
+    "lost = SUM(Plans[Left]) \"Left\" good:down",
+    "revenue_growth = (monthly_revenue - (monthly_revenue AT LAST YEAR)) / (monthly_revenue AT LAST YEAR) \"Growth from last year\" percent good:up",
+    "loss_rate = LAST(Plans[Left]) / (customers + LAST(Plans[Left]) - LAST(Plans[Joined])) \"Customers lost\" percent1 good:down"
+  ],
+  "questions": [
+    {
+      "asks": "Are we growing?",
+      "question": {
+        "metrics": ["monthly_revenue", "revenue_growth"]
+      },
+      "for": "change"
+    },
+    {
+      "asks": "Are we losing them?",
+      "question": {
+        "metrics": ["loss_rate"]
+      }
+    },
+    {
+      "asks": "Are we growing?",
+      "question": {
+        "metrics": ["monthly_revenue"],
+        "by": ["Calendar[Month]"]
+      }
+    },
+    {
+      "asks": "Are we losing customers?",
+      "question": {
+        "metrics": ["joined", "lost"],
+        "by": ["Calendar[Month]"]
+      }
+    },
+    {
+      "asks": "Which plan matters?",
+      "question": {
+        "metrics": ["monthly_revenue"],
+        "by": ["Plans[Plan]"]
+      },
+      "for": "parts"
+    },
+    {
+      "asks": "Which plan loses customers?",
+      "question": {
+        "metrics": ["loss_rate"],
+        "by": ["Calendar[Month]", "Plans[Plan]"]
+      }
+    }
+  ]
+}

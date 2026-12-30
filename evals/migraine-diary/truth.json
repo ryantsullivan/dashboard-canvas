@@ -1,0 +1,134 @@
+{
+  "answers": [
+    {
+      "question": "Fewer attacks since 12 May 2026?",
+      "answer": {
+        "before (1 Jan 2025-11 May 2026)": {
+          "days": 496,
+          "attacks": 75,
+          "per30": 4.54,
+          "bad": 6.23,
+          "hours": 8.99,
+          "strong7": 29,
+          "painkiller": 47
+        },
+        "after (12 May-30 Nov 2026)": {
+          "days": 203,
+          "attacks": 14,
+          "per30": 2.07,
+          "bad": 5.86,
+          "hours": 6.79,
+          "strong7": 4,
+          "painkiller": 5
+        },
+        "same dates in 2025": {
+          "days": 203,
+          "attacks": 35,
+          "per30": 5.17,
+          "bad": 6.69,
+          "hours": 9.73,
+          "strong7": 19,
+          "painkiller": 24
+        }
+      },
+      "how": "Attacks per 30 days, since the periods differ in length. More than halved on either comparison. 12 May counted as after; nothing hangs on it unless an attack is dated that day."
+    },
+    {
+      "question": "Milder?",
+      "answer": "Slightly at most: average 6.23 before, 5.86 after; 7 or worse 29 of 75 before, 4 of 14 after. With 14 attacks after, too few to be sure.",
+      "how": "mean of the number before /10"
+    },
+    {
+      "question": "Shorter?",
+      "answer": "Yes, on average 8.99 h before, 6.79 h after (14 attacks, so with care)",
+      "how": "9h30 read as 9.5"
+    },
+    {
+      "question": "Do attacks follow nights under six hours?",
+      "answer": {
+        "days with an attack after night <6h / 6h+": {
+          "<6h": "43/148 = 29.1%",
+          "6h+": "37/504 = 7.3%"
+        },
+        "before tablets": {
+          "<6h": "34/99 = 34.3%",
+          "6h+": "33/364 = 9.1%"
+        },
+        "after tablets": {
+          "<6h": "9/49 = 18.4%",
+          "6h+": "4/140 = 2.9%"
+        },
+        "attacks 7 or worse": {
+          "<6h": "19/148 = 12.8%",
+          "6h+": "11/504 = 2.2%"
+        },
+        "average how bad after short / other": [6.56, 5.62]
+      },
+      "how": "Main sleep (asleep_seconds) that ended on the morning of the day; naps left out; 47 days have no night recorded and are left out, 9 of them attack days."
+    },
+    {
+      "question": "Can sleep explain the improvement?",
+      "answer": "No: share of short nights 21.4% before and 25.9% after, and attacks fell after both kinds of night",
+      "how": ""
+    },
+    {
+      "question": "Attacks by month and weekday",
+      "answer": {
+        "month (missing months had none)": {
+          "2025-01": 4,
+          "2025-02": 5,
+          "2025-03": 3,
+          "2025-04": 5,
+          "2025-05": 5,
+          "2025-06": 5,
+          "2025-07": 6,
+          "2025-08": 6,
+          "2025-09": 3,
+          "2025-10": 6,
+          "2025-11": 5,
+          "2025-12": 5,
+          "2026-01": 3,
+          "2026-02": 1,
+          "2026-03": 6,
+          "2026-04": 6,
+          "2026-05": 2,
+          "2026-06": 2,
+          "2026-07": 3,
+          "2026-08": 3,
+          "2026-10": 2,
+          "2026-11": 3
+        },
+        "weekday": {
+          "1Mon": 17,
+          "2Tue": 16,
+          "3Wed": 17,
+          "4Thu": 13,
+          "5Fri": 17,
+          "6Sat": 5,
+          "7Sun": 4
+        }
+      },
+      "how": "September 2026 has none and has to show as 0"
+    }
+  ],
+  "cannot_answer": [
+    "Whether the tablets caused the fall (no comparison; other things may have changed)",
+    "Whether a short night causes an attack or is an early sign of one",
+    "Triggers such as food, weather or stress; side effects; which painkiller or dose"
+  ],
+  "traps": [
+    "Raw counts compared, 75 against 14, over 496 and 203 days: looks like a fall of 81% instead of 54%",
+    "Night matched by the date it began: {'<6h': '6/91 = 6.6%', '6h+': '71/465 = 15.3%'} instead of {'<6h': '43/148 = 29.1%', '6h+': '37/504 = 7.3%'}, so the link turns round",
+    "Naps counted as nights: 188 short nights instead of 148",
+    "Time in bed instead of time asleep: {'<6h': '30/106 = 28.3%', '6h+': '50/546 = 9.2%'}",
+    "Counting only attack days: about half of attacks follow a long night, which seems to disprove the link; days without an attack are not in the diary and must come from the calendar",
+    "September 2026 left out of a monthly chart because it has no rows"
+  ],
+  "troubles": [
+    "Diary dates as 08.01.2025, times lasted as 13h30, how bad as 4/10",
+    "Only days with an attack are written down",
+    "Sleep in seconds, start and end with a time zone that changes with summer time; many nights begin after midnight",
+    "Naps in the same list as nights",
+    "47 nights without the watch"
+  ]
+}

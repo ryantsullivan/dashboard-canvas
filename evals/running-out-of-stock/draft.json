@@ -1,0 +1,175 @@
+{
+  "title": "What to order this week",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "headline",
+      "page": "overview",
+      "type": "words",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 4
+      },
+      "words": "What we have lasts {weeks_left} weeks on average, and some of it much less."
+    },
+    {
+      "id": "filter-group",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 40,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Group",
+      "field": "Products[Group]"
+    },
+    {
+      "id": "weeks-left-by-product-lowest-10",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 20
+      },
+      "title": "Weeks left by product, lowest 10",
+      "as": "bars",
+      "question": {
+        "metrics": [
+          "weeks_left"
+        ],
+        "by": [
+          "Products[Product]"
+        ],
+        "order": [
+          {
+            "by": "weeks_left"
+          }
+        ],
+        "top": {
+          "field": "Products[Product]",
+          "count": 10,
+          "by": "weeks_left",
+          "lowest": true
+        }
+      },
+      "fields": {
+        "category": [
+          "Products[Product]"
+        ],
+        "value": [
+          "weeks_left"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "What are we about to run out of?"
+      ],
+      "why": "The largest first, with room for the names"
+    },
+    {
+      "id": "in-stock-by-week-and-group",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 4,
+        "w": 24,
+        "h": 20
+      },
+      "title": "In stock by week and group",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "units"
+        ],
+        "by": [
+          "Calendar[Week]",
+          "Products[Group]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Week]"
+        ],
+        "series": [
+          "Products[Group]"
+        ],
+        "value": [
+          "units"
+        ]
+      },
+      "asks": [
+        "How did the stock go?"
+      ],
+      "why": "One line for each over time"
+    },
+    {
+      "id": "weeks-left-in-stock-and-sold-a-week-by-product",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 24,
+        "w": 48,
+        "h": 28
+      },
+      "title": "Weeks left, in stock and sold a week by product",
+      "as": "table",
+      "question": {
+        "metrics": [
+          "weeks_left",
+          "units",
+          "sold"
+        ],
+        "by": [
+          "Products[Product]"
+        ],
+        "order": [
+          {
+            "by": "weeks_left"
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Products[Product]"
+        ],
+        "value": [
+          "weeks_left",
+          "units",
+          "sold"
+        ]
+      },
+      "chart": {
+        "table": {
+          "totals": "rows"
+        }
+      },
+      "asks": [
+        "What do we have, and how fast does it go?"
+      ],
+      "why": "There are many numbers for each"
+    }
+  ]
+}

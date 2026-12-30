@@ -1,0 +1,809 @@
+/* The frame around a dashboard. Its parts bring their own looks from canvas-design; this says where they stand. */
+.dc-shell {
+  height: 100vh;
+  /* Where the bar of a browser comes and goes, what is left beside it. */
+  height: 100dvh;
+  min-height: 0;
+  font-family: var(--font-sans);
+}
+
+/* The content takes what the pages and the panel leave, and scrolls by itself. */
+.dc-shell > .dc-body {
+  display: flex;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+}
+.db-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: auto;
+  background: var(--color-canvas);
+}
+/* It takes the focus so that the keys work from the start, and is no control of its own. */
+.db-main:focus {
+  outline: none;
+}
+/* Over the empty page, which still takes what is dropped or pressed there. */
+.db-main > .dc-first-steps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.db-main > .dc-first-steps button {
+  pointer-events: auto;
+}
+
+/* The board takes all of it, and scrolls by itself. Its toolbar is no wider than it. */
+.db-main > .db,
+.db-here {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+}
+.db-here {
+  position: relative;
+}
+.db-beneath {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.db-beneath > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* One widget over the page that it stands on. */
+.db-large {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  overflow: auto;
+  background: var(--color-canvas);
+}
+/* The end of a page can be scrolled out from under what floats at the bottom, and so can that of a large widget. */
+.dc-shell:has(.dc-review-bar, .dc-panel-toggle) .db-view {
+  box-sizing: border-box;
+  padding-bottom: 4.5rem;
+}
+.dc-shell:has(.dc-review-bar, .dc-panel-toggle) .db-large {
+  padding-bottom: 4.5rem;
+}
+.db-large-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.db-large-control,
+.db-large-widget,
+.db-large-rows {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.db-large-control {
+  max-width: 100%;
+  max-height: 200px;
+}
+.db-large-widget {
+  flex: 1;
+  min-height: 180px;
+}
+/* A number needs little, and what it is made of can use the rest. */
+.db-large-widget[data-rows] {
+  flex: 0 0 220px;
+}
+.db-large-widget .db-big {
+  font-size: clamp(1.25rem, min(100cqw / (var(--letters) * 0.62), 46cqh), 7rem);
+}
+.db-large-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 180px;
+  padding: var(--space-3) var(--space-4);
+}
+.db-large-rows > h3 {
+  margin: 0;
+  font-size: var(--size-sm);
+  font-weight: 600;
+}
+.db-large-rows > .db-table {
+  flex: 1;
+  min-height: 0;
+}
+.db-large-formulas {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  margin: 0;
+  padding: 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+}
+.db-large-formulas > div {
+  display: flex;
+  gap: var(--space-2);
+}
+.db-large-formulas dt {
+  flex: none;
+  font-weight: 500;
+}
+.db-large-formulas dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.db-shown {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+  font-size: var(--size-sm);
+}
+.db-shown h2,
+.db-shown p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.db-shown h2,
+.db-writing[data-field='title'] {
+  font-size: var(--size-md);
+  font-weight: 600;
+}
+.db-words {
+  white-space: pre-wrap;
+}
+/* Words and controls stand on the page itself. What shows data has a card, and so has what lies over others or has a
+   suggestion, to be read and found. */
+:is(.db-widget, .db-placed):not([data-free], .db-outline):has(> .db-shown[data-plain]):not(
+    :has(.db-waits[data-suggested])
+  ) {
+  border-color: transparent;
+  background: none;
+}
+:is(.db-widget, .db-placed):not([data-free])
+  > .db-shown[data-plain]:not(:has(> .db-waits[data-suggested])) {
+  padding-inline: 0;
+}
+/* A number, a table or a filter takes the room that its title leaves. */
+.db-drawn {
+  display: flex;
+  flex-direction: column;
+}
+.db-drawn > :is(.db-number, .db-table, .db-filter, .db-fill) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* The number comes first, and its small line has what is left. */
+.db-drawn > .db-number:has(+ .db-trend) {
+  flex: 1 0 1.5rem;
+}
+.db-drawn[data-is='filter'] {
+  padding: var(--space-1) var(--space-3);
+}
+.db-fill {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.db-fill > :is(.db-table, .db-chart) {
+  flex: 1;
+  min-height: 0;
+}
+/* Beside the title, so that the rows stay where they are when one opens. */
+.db-path {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  display: flex;
+  background: var(--color-surface);
+}
+.db-shown:has(> .db-loose) .db-path {
+  right: calc(var(--space-3) + 20px);
+}
+/* A number that is on its way. What comes at once shows none of this. */
+.db-wait {
+  width: 55%;
+  height: 1.5em;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-active);
+  opacity: 0;
+  animation: db-wait var(--duration-base) 300ms forwards;
+}
+.db-loading {
+  opacity: 0;
+  animation: db-wait var(--duration-base) 600ms forwards;
+}
+@keyframes db-wait {
+  to {
+    opacity: 1;
+  }
+}
+.db-in-words {
+  font-weight: 600;
+}
+.db-loose {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--color-text-muted);
+}
+/* What the page is filtered by. */
+.db-top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3) 0;
+}
+.db-about {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  margin-right: var(--space-3);
+}
+.db-about .db-picker {
+  width: auto;
+  min-width: 0;
+}
+.db-open-picked {
+  flex: none;
+  margin-left: auto;
+}
+.db-open-picked ~ .db-open-picked {
+  margin-left: var(--space-1);
+}
+/* The sentence on the toolbar. What it is made of can be pressed. */
+.db-sentence {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  /* The buttons after it need the rest. */
+  max-width: min(720px, 100cqw - 150px);
+  padding-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+  white-space: pre;
+}
+.db-part.dc-bubble-button {
+  flex: none;
+  min-width: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
+  color: var(--color-text);
+}
+
+/* A text while it is changed looks as it does when it is read, on the same lines. */
+.db-writing {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  resize: none;
+  cursor: text;
+  user-select: text;
+}
+.db-writing::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* Over the page of an exploration or an earlier version: what it is, and the ways on. */
+.db-strip {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--size-sm);
+}
+.db-strip > p {
+  flex: 1;
+  margin: 0;
+}
+
+/* One panel at a time on the right, beside the content where there is room. `Frame.tsx` has the widths too. */
+.db-side {
+  flex: none;
+}
+@media (min-width: 1121px) {
+  /* The first name is there to win from the rule for a panel above the status bar. */
+  .dc-shell:has(> .dc-statusbar) .db-side.dc-side-panel[data-mode='panel'] {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    box-shadow: none;
+    animation: none;
+  }
+}
+
+/* The pages. In a narrow window they open over the content from the left. */
+.dc-shell .dc-rail-left {
+  flex: none;
+  box-sizing: border-box;
+  width: 208px;
+  padding: var(--space-3) var(--space-2);
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+}
+.db-side-left.dc-side-panel[data-mode='panel'] {
+  right: auto;
+  left: 0;
+  width: min(280px, 100vw);
+  border-right: 1px solid var(--color-border);
+  border-left: 0;
+}
+/* The bar for suggestions stands in the middle of what the panel leaves of the window. */
+.dc-shell:has(.db-side:not([hidden])) .dc-review-bar {
+  left: calc((100vw + var(--db-pages, 0px) - var(--dc-panel-width)) / 2);
+  max-width: calc(100vw - var(--db-pages, 0px) - var(--dc-panel-width) - 2 * var(--space-2));
+}
+.dc-shell .dc-review-bar {
+  left: calc((100vw + var(--db-pages, 0px)) / 2);
+}
+@media (min-width: 801px) {
+  .dc-shell:has(.dc-rail-left) {
+    --db-pages: 208px;
+  }
+}
+/* Where a panel lies over the content, an earlier version and the ways on stay beside it. */
+@media (min-width: 640px) and (max-width: 1120px) {
+  .dc-shell:has(.db-side:not([hidden])) :is(.db-earlier, .db-strip) {
+    padding-right: calc(var(--dc-panel-width) + var(--space-2));
+  }
+  .dc-shell:has(.db-side:not([hidden])) .db-earlier > .db-strip {
+    padding-right: var(--space-2);
+  }
+}
+.db-over,
+.db-toggle-left {
+  display: contents;
+}
+.db-toggle-left > .dc-panel-toggle {
+  right: auto;
+  left: var(--space-4);
+}
+.dc-shell:has(.dc-review-bar) .dc-panel-toggle {
+  bottom: calc(var(--space-6) + 4.5rem);
+}
+.db-pages ol {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.db-pages li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.db-page-open {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 32px 0 var(--space-3);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--size-sm);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.db-page-open:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+.db-page-open[aria-current] {
+  background: var(--color-surface-active);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.db-page-ai {
+  margin-left: var(--space-2);
+  color: var(--color-claude);
+  font-size: var(--size-xs);
+  font-weight: 500;
+}
+.db-page-more {
+  position: absolute;
+  right: 2px;
+  opacity: 0;
+}
+.db-pages li:is(:hover, :focus-within) > .db-page-more,
+.db-page-more[data-state='open'] {
+  opacity: 1;
+}
+.db-page-name {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 32px;
+}
+/* Where a page that is dragged would land. */
+.db-pages li[data-drop]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-accent);
+}
+.db-pages li[data-drop='before']::before {
+  top: -2px;
+}
+.db-pages li[data-drop='after']::before {
+  bottom: -2px;
+}
+
+.db-review,
+.db-review section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* One under the other, where the shared card is made to float beside a text. */
+.db-review .dc-suggestion-card {
+  position: static;
+  width: auto;
+}
+.db-review h3 {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  font-weight: 600;
+}
+.db-where {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+/* The shared card has no way yet to turn Accept off. */
+.db-review [data-stale] .dc-suggestion-accept {
+  display: none;
+}
+.db-quiet {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.db-try {
+  margin-top: var(--space-2);
+}
+.db-changes {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 var(--space-4);
+}
+
+/* Something in a place of the grid that the board knows nothing of. It goes by the measures of the board. */
+.db-placed {
+  --column: calc(100% / 48);
+  position: absolute;
+  top: calc(var(--y) * 16px + 6px);
+  left: calc(var(--x) * var(--column) + 6px);
+  box-sizing: border-box;
+  width: calc(var(--w) * var(--column) - 12px);
+  height: calc(var(--h) * 16px - 12px);
+  border-radius: var(--radius-lg);
+}
+/* What a suggestion would put there. */
+.db-outline {
+  z-index: 1;
+  border: 1px dashed var(--color-claude);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.db-outline[data-active] {
+  border-width: 2px;
+}
+.db-outline > .db-shown {
+  background: color-mix(in srgb, var(--color-claude-soft) 40%, transparent);
+  border-radius: inherit;
+}
+/* In a narrow window widgets are not where their places say. The review has them all. */
+.db-board[data-narrow] > .db-outline {
+  display: none;
+}
+
+/* What waits on a widget, over its corner. */
+.db-waits,
+.db-outline > .db-chip {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+}
+.db-waits {
+  display: flex;
+  gap: var(--space-1);
+}
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 24px;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--size-xs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.db-chip {
+  cursor: pointer;
+  pointer-events: auto;
+}
+button.db-chip:hover {
+  border-color: currentColor;
+}
+.db-chip > svg {
+  flex: none;
+}
+.db-chip[data-claude] {
+  color: var(--color-claude);
+}
+.db-widget:has(.db-waits[data-suggested]) {
+  border-color: var(--color-claude);
+}
+.db-widget:has(.db-waits[data-active]) {
+  box-shadow: inset 0 0 0 1px var(--color-claude);
+}
+/* Not found with `:has` from its mark: the browser would look through the widget again for all that changes in it. */
+.db-shown[data-goes] > :not(.db-waits) {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+:is(.db-shown, .db-changes) del {
+  background: var(--color-delete-soft);
+  color: var(--color-delete);
+}
+:is(.db-shown, .db-changes) ins {
+  background: var(--color-insert-soft);
+  color: var(--color-insert);
+  text-decoration: none;
+}
+
+/* An earlier version, where the page is. */
+.db-earlier {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.db-earlier-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.db-earlier-view:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.db-earlier-page {
+  position: relative;
+  /* Beside a panel in a narrow window it scrolls, since words in slivers cannot be read. */
+  min-width: 600px;
+  margin: 6px;
+}
+.db-earlier-page > .db-quiet {
+  padding: var(--space-4);
+}
+.db-earlier-widget {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.db-earlier-widget[data-since] {
+  border-color: var(--color-accent);
+}
+
+/* The version history and explorations. */
+.db-versions,
+.db-versions section,
+.db-versions form {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.db-versions {
+  gap: var(--space-4);
+}
+.db-versions h3,
+.db-versions ul,
+.db-versions p {
+  margin: 0;
+}
+.db-versions h3 {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  font-weight: 600;
+}
+.db-versions ul {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+.db-versions li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  font-size: var(--size-sm);
+}
+.db-version {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.db-version:hover {
+  background: var(--color-surface-hover);
+}
+.db-version[aria-pressed='true'] {
+  background: var(--color-surface-active);
+}
+.db-versions time {
+  color: var(--color-text-muted);
+}
+.db-versions form > .dc-button {
+  justify-self: start;
+}
+
+.db-unopened {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: var(--space-6);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  text-align: center;
+}
+.db-unopened h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--size-h2);
+  font-weight: 600;
+}
+.db-unopened p {
+  max-width: 32rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.db-unopened a {
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
+
+@media print {
+  .db-large {
+    position: static;
+    overflow: visible;
+  }
+  .db-beneath[inert],
+  .db-large-head > .dc-button {
+    display: none;
+  }
+  .dc-shell {
+    height: auto;
+  }
+  .db-main {
+    overflow: visible;
+  }
+}
+
+/* The metrics and fields under the pages, and where one that is dragged would go. */
+.dc-rail-left .dm-data,
+.db-side-left .dm-data {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.db-main[data-drop],
+.db-board > [data-widget][data-drop] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+/* The edge of a chart, where a field makes one small chart for each of its values. */
+.db-board > [data-widget]:is([data-drop='edge'], [data-drop='each'])::after {
+  content: 'One for each';
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 0 auto;
+  width: min(72px, 25%);
+  align-content: center;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-left: 1px dashed var(--color-focus);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--size-xs);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+.db-board > [data-widget][data-drop='each']::after {
+  background: var(--color-focus);
+  color: var(--color-surface);
+}
+.db-talk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* A rule and its colors can take two lines, so the rules stand further apart than those lines. */
+.db-colors {
+  gap: var(--space-4);
+}
+
+/* In place of the data model where it cannot be read. */
+.db-model-gone {
+  margin: auto;
+  padding: var(--space-6);
+}

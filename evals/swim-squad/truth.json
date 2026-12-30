@@ -1,0 +1,38 @@
+{
+  "answers": [
+    {
+      "question": "Who has improved the most since the summer?",
+      "answer": "Maren, 4.07% faster on average over 4 events. Then Petra 3.45%, Joss 3.38%, Kesh 2.82%, Renzo 2.61%. The largest single gain is Maren in the 400m Freestyle: 5:18.73 to 5:02.98, 4.94%.",
+      "how": "Per swimmer and event, best valid short course time from January to July against the best from September on, as a percentage of the first; then the plain average over the swimmer's events that have both."
+    },
+    {
+      "question": "Who is within a second of a county time but not there yet?",
+      "answer": "17 swims by 9 swimmers: Amadi 50m Freestyle (30.12 against 30.10, 0.02 s to go); Dax 50m Freestyle (29.00 against 28.90, 0.10 s to go); Amadi 100m Freestyle (1:05.91 against 1:05.80, 0.11 s to go); Finnick 400m Freestyle (4:38.45 against 4:38.30, 0.15 s to go); Finnick 50m Freestyle (28.17 against 28.00, 0.17 s to go); Finnick 200m Medley (2:32.23 against 2:32.00, 0.23 s to go); Kesh 100m Butterfly (1:15.79 against 1:15.50, 0.29 s to go); Renzo 100m Butterfly (1:19.91 against 1:19.60, 0.31 s to go); Renzo 50m Freestyle (32.06 against 31.70, 0.36 s to go); Renzo 100m Freestyle (1:09.74 against 1:09.30, 0.44 s to go); Kesh 100m Breaststroke (1:25.21 against 1:24.70, 0.51 s to go); Yuna 50m Freestyle (30.79 against 30.20, 0.59 s to go); Wren 50m Freestyle (29.92 against 29.30, 0.62 s to go); Joss 50m Freestyle (32.37 against 31.70, 0.67 s to go); Dax 100m Freestyle (1:03.89 against 1:03.20, 0.69 s to go); Dax 100m Breaststroke (1:22.17 against 1:21.30, 0.87 s to go); Lotte 50m Freestyle (32.32 against 31.40, 0.92 s to go).",
+      "how": "Best valid 25 m time of the year per swimmer and event against the county time for the category and the age on 31 December 2026 (2026 minus year of birth); gap above 0 and at most 1.00 s."
+    },
+    {
+      "question": "Who already has a county time?",
+      "answer": "6 swimmers in 19 events: Amadi (200m Freestyle, 400m Freestyle); Finnick (100m Backstroke); Ilo (100m Breaststroke, 100m Butterfly, 100m Freestyle, 200m Medley); Maren (100m Breaststroke, 100m Butterfly, 200m Freestyle, 400m Freestyle); Petra (100m Backstroke, 100m Breaststroke, 200m Freestyle, 200m Medley); Tobin (100m Freestyle, 200m Freestyle, 200m Medley, 50m Freestyle).",
+      "how": "The same comparison, with a gap of 0 or less."
+    },
+    {
+      "question": "Did anyone get slower?",
+      "answer": "Yes, on average: Orla -0.69%. 4 of the 60 swimmer-and-event pairs are slower than before the summer.",
+      "how": "The same percentages, below zero."
+    },
+    {
+      "question": "Of those who are close, who is closest for the length of the race?",
+      "answer": "Finnick 400m Freestyle 0.05%; Amadi 50m Freestyle 0.07%; Finnick 200m Medley 0.15%; Amadi 100m Freestyle 0.17%; Dax 50m Freestyle 0.35%.",
+      "how": "Gap as a percentage of the county time; the five smallest."
+    }
+  ],
+  "cannot": [],
+  "traps": [
+    "Mixing short course and long course. The same swimmer is on average 2.4% slower in the 50 m pool, so one line of times over the year shows a false dip in May, June and early November. The best times happen to stay the same here, because no long course swim is a best, but a page that mixes the two is still wrong for county times.",
+    "Using disqualified swims, which still have a time: 14 of them, and 2 short course ones would have been a swimmer's best. 5 did not start and have no time.",
+    "Times are text such as 1:05.32 and 32.10. Sorted or averaged as text they are wrong.",
+    "A lower time is better, so an improvement points down.",
+    "Matching county times by event only, without category and age on 31 December.",
+    "Comparing the first swim with the last one instead of best with best, as was asked."
+  ]
+}

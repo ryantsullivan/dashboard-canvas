@@ -1,0 +1,49 @@
+{
+  "title": "Where buyers leave",
+  "model": [
+    "table Steps from steps.csv date:Week",
+    "stages Steps[Step] \"Visit\" > \"Product\" > \"Cart\" > \"Address\" > \"Payment\"",
+    "people = SUM(Steps[People]) \"People\" good:up",
+    "visits = people WHERE Steps[Step] = \"Visit\" \"Visits\" good:up",
+    "buyers = people WHERE Steps[Step] = \"Payment\" \"Buyers\" good:up",
+    "bought = buyers / visits \"Visits that end in a purchase\" percent1 good:up"
+  ],
+  "questions": [
+    {
+      "asks": "How many buy?",
+      "question": {
+        "metrics": ["bought"]
+      }
+    },
+    {
+      "asks": "Where do we lose them?",
+      "question": {
+        "metrics": ["people"],
+        "by": ["Steps[Step]"]
+      },
+      "for": "stages"
+    },
+    {
+      "asks": "Is it a phone thing?",
+      "question": {
+        "metrics": ["bought"],
+        "by": ["Steps[Device]"]
+      }
+    },
+    {
+      "asks": "Is it getting better?",
+      "question": {
+        "metrics": ["bought"],
+        "by": ["Calendar[Week]", "Steps[Device]"]
+      }
+    },
+    {
+      "asks": "Where does each device lose them?",
+      "question": {
+        "metrics": ["people"],
+        "by": ["Steps[Step]", "Steps[Device]"]
+      },
+      "for": "exact"
+    }
+  ]
+}

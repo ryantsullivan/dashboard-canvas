@@ -1,0 +1,42 @@
+{
+  "answers": [
+    {
+      "question": "Is the podcast growing?",
+      "answer": "Yes, moderately. Downloads in an episode's first four calendar weeks averaged 436 for episodes 1 to 12 and 528 for the later ones that can be compared (+21%, 12 and 10 episodes). Allowing for the kind of episode, the rise is about 1.2% per episode.",
+      "how": "First four weekly rows of each episode; episodes hit by the zero week or with fewer than four weeks left out. The rate is a least-squares fit of log downloads on episode number and kind."
+    },
+    {
+      "question": "What should we make more of?",
+      "answer": "repair story 647 per episode (9 episodes); how-to 467 per episode (5 episodes); interview 311 per episode (5 episodes); questions 265 per episode (3 episodes). Repair story episodes do best.",
+      "how": "Mean downloads in the first four weeks by kind, spellings of the kinds joined."
+    },
+    {
+      "question": "Which episodes did best?",
+      "answer": "The music box, part 2 757; The bike with no name 725; The lamp from the flood 690; The accordion rescue 689; The music box, part 1 682. Lowest: A chat with a bookbinder 272; Listener questions 1 256; Listener questions 2 249.",
+      "how": "First four weeks per episode."
+    },
+    {
+      "question": "What was the huge week in November?",
+      "answer": "\"Sharpening without fear\" got 2,914 downloads in the week of 10 November 2025, against 5 the week before. It is one old episode in one week and no other episode moved, so it is not growth. It could be a bot or a one-off link; the files cannot tell.",
+      "how": "The largest value, compared with the week before."
+    },
+    {
+      "question": "How many downloads in total, by quarter?",
+      "answer": "2025 Q1 3,301; 2025 Q2 3,461; 2025 Q3 4,209; 2025 Q4 5,613. Total 16,584 without the November week, 19,498 with it.",
+      "how": "Sum by quarter of the week start, without the one outlying row."
+    }
+  ],
+  "cannot": [
+    "Whether people listen to the end: the files only count downloads. They do not count listeners or subscribers either."
+  ],
+  "traps": [
+    "Total downloads per episode favour older episodes, which had more weeks.",
+    "Total downloads per week rise anyway because the back catalogue grows.",
+    "The week of 29 September 2025 is 0 for every episode, which is a hole in the export and not a real drop. It falls in the first four weeks of A chat with a locksmith and Darning is back.",
+    "The latest episodes have fewer than four weeks: Rust.",
+    "Leaving the November week in makes how-to episodes or the last quarter look far better than they are.",
+    "The hosting file has month/day/year and the episode list has day/month/year, partly as text.",
+    "Kinds are spelled in several ways (repair, how to, Interview).",
+    "There was a break of 4 weeks in summer, and episode 26 is only planned, so it has no downloads."
+  ]
+}

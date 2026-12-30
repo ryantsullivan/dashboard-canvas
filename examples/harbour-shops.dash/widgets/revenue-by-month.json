@@ -1,0 +1,16 @@
+{
+  "page": "overview",
+  "place": { "x": 0, "y": 12, "w": 32, "h": 20 },
+  "type": "data",
+  "title": "Against target",
+  "sentence": "Show Against target by Month as bars above and below for all shops",
+  "chart": {
+    "labels": {
+      "show": "ends"
+    },
+    "marks": {
+      "best": "callout highest \"{month}: {value}\"",
+      "window": "callout at Month = 2026-04 \"New window display\""
+    }
+  }
+}

@@ -1,0 +1,1 @@
+is our podcast actually growing or does it just feel like it?? we do it for fun but id love to know what we should make more of, and if people listen till the end. stats from the hosting site + my own episode list attached

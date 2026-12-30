@@ -1,0 +1,60 @@
+{
+  "answers": [
+    {
+      "asks": "How many are piling up?",
+      "metrics": ["still_open"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "How long do people wait?",
+      "metrics": ["wait"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "Is it getting worse?",
+      "metrics": ["opened", "still_open"],
+      "by": ["Calendar[Month]"],
+      "charts": ["line", "columns", "combo"],
+      "screen": "first"
+    },
+    {
+      "asks": "Is the wait getting worse?",
+      "metrics": ["wait", "long_wait"],
+      "by": ["Calendar[Week]"],
+      "charts": ["line"]
+    },
+    {
+      "asks": "Where do they come from?",
+      "metrics": ["opened"],
+      "by": ["Tickets[Topic]"],
+      "charts": ["bars"]
+    },
+    {
+      "asks": "Which topics stay open?",
+      "metrics": ["still_open"],
+      "by": ["Tickets[Topic]"],
+      "charts": ["bars"]
+    },
+    {
+      "asks": "How long does each team take?",
+      "metrics": ["wait", "long_wait"],
+      "by": ["Tickets[Team]"],
+      "charts": ["bars", "columns", "table"]
+    },
+    {
+      "asks": "Where do they come in?",
+      "metrics": ["opened"],
+      "by": ["Tickets[Channel]"],
+      "charts": ["doughnut", "pie", "bars"]
+    }
+  ],
+  "filters": {
+    "must": ["Tickets[Team]"],
+    "never": ["Tickets[Ticket]"]
+  },
+  "most": 12
+}

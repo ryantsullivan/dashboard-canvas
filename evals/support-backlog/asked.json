@@ -1,0 +1,68 @@
+{
+  "title": "Support tickets",
+  "model": [
+    "table Tickets from tickets.csv date:Opened",
+    "opened = COUNT(Tickets) \"Tickets opened\"",
+    "still_open = COUNT(Tickets WHERE Tickets[Closed] IS BLANK) \"Still open\" good:down",
+    "wait = MEDIAN(Tickets[Hours to first answer]) \"Usual wait in hours\" good:down",
+    "long_wait = PERCENTILE(Tickets[Hours to first answer], 0.9) \"Longest wait of nine in ten\" good:down"
+  ],
+  "filters": ["Tickets[Team]"],
+  "questions": [
+    {
+      "asks": "How many are piling up?",
+      "question": {
+        "metrics": ["still_open"]
+      }
+    },
+    {
+      "asks": "How long do people wait?",
+      "question": {
+        "metrics": ["wait"]
+      }
+    },
+    {
+      "asks": "Is it getting worse?",
+      "question": {
+        "metrics": ["opened", "still_open"],
+        "by": ["Calendar[Month]"]
+      }
+    },
+    {
+      "asks": "Is the wait getting worse?",
+      "question": {
+        "metrics": ["wait", "long_wait"],
+        "by": ["Calendar[Week]"]
+      }
+    },
+    {
+      "asks": "Where do they come from?",
+      "question": {
+        "metrics": ["opened"],
+        "by": ["Tickets[Topic]"]
+      }
+    },
+    {
+      "asks": "Which topics stay open?",
+      "question": {
+        "metrics": ["still_open"],
+        "by": ["Tickets[Topic]"]
+      }
+    },
+    {
+      "asks": "How long does each team take?",
+      "question": {
+        "metrics": ["wait", "long_wait"],
+        "by": ["Tickets[Team]"]
+      }
+    },
+    {
+      "asks": "Where do they come in?",
+      "question": {
+        "metrics": ["opened"],
+        "by": ["Tickets[Channel]"]
+      },
+      "for": "parts"
+    }
+  ]
+}

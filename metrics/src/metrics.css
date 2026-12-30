@@ -1,0 +1,878 @@
+/* The menus of a metric, and the list of metrics and fields. Names begin with `dm-`; everything else is from the
+   shared design system. */
+
+.dm-metric {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--size-sm);
+}
+.dm-metric > .dc-property-group {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.dm-name {
+  box-sizing: border-box;
+  width: calc(100% + var(--space-2));
+  max-width: none;
+  margin: 0 0 0 calc(-1 * var(--space-2));
+  font-size: var(--size-md);
+  font-weight: 600;
+}
+.dm-number-now {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: calc(-1 * var(--space-3));
+}
+.dm-now {
+  margin: 0;
+  font-size: var(--size-h3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.dm-number-now[data-waiting] > .dm-now {
+  color: var(--color-text-muted);
+}
+.dm-says,
+.dm-problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+  line-height: var(--leading-snug);
+}
+.dm-problem {
+  color: var(--color-danger);
+}
+
+/* A formula: a line for what it begins with, and one for each step. */
+.dm-formula {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.dm-formula[data-inside] {
+  flex: 0 1 auto;
+}
+/* One with steps of its own is a block inside. */
+.dm-formula[data-inside]:has(> [data-step]) {
+  flex: 1 1 100%;
+  padding-left: var(--space-3);
+}
+.dm-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.dm-line > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dm-formula[data-inside] > .dm-line:first-child > :first-child {
+  flex: 0 1 auto;
+}
+.dm-words,
+.dm-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.dm-words > .dm-conditions {
+  flex: 1 1 100%;
+}
+.dm-word {
+  color: var(--color-text-muted);
+  line-height: 28px;
+}
+.dm-together,
+.dm-if {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.dm-if {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  align-items: start;
+}
+.dm-if > .dm-chip {
+  justify-self: start;
+}
+.dm-conditions {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  min-width: 0;
+}
+.dm-condition {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.dm-condition > :first-child {
+  flex: 1;
+}
+.dm-condition > .dm-conditions {
+  padding-left: var(--space-3);
+}
+
+/* An amount in groups: where each ends, and what it is called. */
+.dm-groups {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+.dm-group {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 28px;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+}
+.dm-group > .dm-words {
+  flex-wrap: nowrap;
+}
+.dm-group:is(:hover, :focus-within) > .dm-remove {
+  opacity: 1;
+}
+/* What a worked out field holds, and in how many rows. */
+.dm-holds {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+}
+.dm-holds > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* A word that can be changed. */
+.dm-chip {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--size-sm);
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+.dm-chip:is(:hover, [data-state='open']):not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+}
+.dm-chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.dm-chip[data-open-end] {
+  border: 1px dashed var(--color-accent);
+  color: var(--color-text);
+}
+.dm-chip:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.dm-add {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--size-sm);
+  cursor: pointer;
+}
+.dm-add:is(:hover, [data-state='open']) {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+:is(.dm-chip, .dm-add, .dm-answer, .dm-item, .dm-data h2 > button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+/* They come with the pointer or the keys, so that the words read as a sentence. */
+.dm-remove,
+.dm-more {
+  flex: none;
+  opacity: 0;
+}
+.dm-line:is(:hover, :focus-within) > .dm-remove,
+.dm-line:is(:hover, :focus-within) > .dm-anchor > .dm-more,
+.dm-condition:is(:hover, :focus-within) > .dm-remove,
+.dm-more[data-state='open'] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .dm-remove,
+  .dm-more {
+    opacity: 1;
+  }
+}
+.dm-used,
+.dm-usual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.dm-text {
+  height: auto;
+  min-height: 28px;
+  padding: var(--space-1) var(--space-2);
+  field-sizing: content;
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: var(--size-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* What opens where a menu cannot list the values. */
+.dm-panel {
+  box-sizing: border-box;
+  width: 240px;
+  font-family: var(--font-sans);
+  font-size: var(--size-sm);
+}
+.dm-panel .dc-menu-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-md);
+  text-align: left;
+}
+.dm-panel .dc-menu-item:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface-raised));
+}
+.dm-panel .dc-menu-item:disabled {
+  background: none;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+.dm-panel hr {
+  border: 0;
+}
+.dm-built {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+.dm-built > .dm-formula {
+  width: 100%;
+}
+.dm-combine {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-2);
+}
+.dm-combine .dm-number-now {
+  margin: 0;
+}
+.dm-list,
+.dm-number {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+}
+.dm-number {
+  gap: var(--space-2);
+  padding: var(--space-1);
+}
+.dm-choices {
+  max-height: 260px;
+  overflow: hidden auto;
+}
+.dm-choices > .dc-check {
+  min-height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-md);
+}
+.dm-choices > .dc-check:hover {
+  background: var(--color-surface-hover);
+}
+.dm-choices > .dm-says {
+  padding: var(--space-2);
+}
+.dm-title {
+  margin: 0;
+  padding: var(--space-2) var(--space-2) 2px;
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  font-weight: 600;
+}
+.dm-anchor {
+  display: inline-flex;
+  flex: none;
+  justify-self: start;
+}
+.dm-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.dm-stepper > .dc-field {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dm-days {
+  padding: var(--space-1);
+}
+.dm-month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: var(--space-1);
+  text-align: center;
+}
+.dm-month > span {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  line-height: 24px;
+}
+.dm-month > button {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.dm-month > button[data-aside] {
+  color: var(--color-text-muted);
+}
+.dm-month > button:hover {
+  background: var(--color-surface-hover);
+}
+.dm-month > button[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+.dm-month > button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Where the numbers come from. */
+.dm-files {
+  display: grid;
+  justify-items: start;
+}
+.dm-alone {
+  padding: var(--space-2);
+}
+.dm-sources {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-sources:empty {
+  display: none;
+}
+.dm-sources > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 28px;
+}
+.dm-sources > li > span {
+  display: grid;
+  min-width: 0;
+  padding-top: 4px;
+  overflow-wrap: anywhere;
+}
+.dm-sources small {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+
+:is(.dm-kind, .dm-sources small).dm-wrong {
+  color: var(--color-danger);
+}
+
+/* What somebody has to say about a column. */
+.dm-questions {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  font-size: var(--size-sm);
+  list-style: none;
+}
+.dm-questions > li {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.dm-questions strong {
+  font-weight: 500;
+}
+.dm-questions p {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+}
+.dm-answer {
+  display: grid;
+  gap: 2px;
+  min-height: 32px;
+  align-content: center;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dm-answer:hover {
+  background: var(--color-surface-hover);
+}
+.dm-answer small {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+
+/* The list on the left. */
+.dm-data {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  font-family: var(--font-sans);
+}
+.dm-data header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 0 2px 0 0;
+}
+.dm-data h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  font-weight: 600;
+}
+.dm-data h2 > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.dm-data h2 > button:hover {
+  color: var(--color-text);
+}
+.dm-data ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-data li > ul {
+  margin-top: 2px;
+  padding-left: var(--space-3);
+}
+.dm-data li.dm-says {
+  padding: var(--space-1) var(--space-3);
+}
+.dm-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.dm-item > span:not(.dm-kind) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-item > svg {
+  flex: none;
+}
+/* A name without an icon stands where the pages above it do. */
+.dm-item > span:first-child:not(.dm-kind) {
+  padding-left: var(--space-1);
+}
+.dm-item:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+.dm-item[data-over] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.dm-item[aria-current] {
+  background: var(--color-surface-active);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.dm-kind {
+  flex: none;
+  width: 26px;
+  font-size: 10px;
+  text-align: center;
+}
+.dm-kind > svg {
+  display: block;
+  margin: 0 auto;
+}
+.dm-make {
+  opacity: 0;
+}
+.dm-item:is(:hover, :focus-visible) > .dm-make {
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  .dm-item[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* The button at the end of a line of the list, which goes to where the thing is changed. */
+.dm-data li:has(> .dm-goes) {
+  position: relative;
+}
+.dm-data li > .dm-goes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+}
+.dm-data li:is(:hover, :focus-within) > .dm-goes {
+  opacity: 1;
+}
+.dm-data li:has(> .dm-goes):is(:hover, :focus-within) > .dm-item {
+  padding-right: 32px;
+}
+@media (hover: none) {
+  .dm-data li > .dm-goes {
+    opacity: 1;
+  }
+}
+
+/* The heading of a table or a field in its panel. */
+.dm-named {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.dm-named > h3 {
+  margin: 0;
+  font-size: var(--size-md);
+  font-weight: 600;
+}
+.dm-pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.dm-pairs > strong {
+  font-weight: 600;
+}
+.dm-pairs > [role='group'] {
+  display: contents;
+}
+.dm-pairs .dm-chip {
+  justify-content: center;
+}
+
+/* The picture of the data. */
+.dm-model {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  font-family: var(--font-sans);
+  font-size: var(--size-sm);
+}
+.dm-model-top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+}
+.dm-model-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.dm-model-area {
+  position: relative;
+  flex: none;
+}
+.dm-model-area > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.dm-model-area > svg path {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+.dm-model-area > svg path.dm-near {
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+.dm-model-area > svg g:hover > path:not(.dm-near) {
+  stroke: var(--color-text);
+}
+.dm-model-area > svg [data-wrong] path:not(.dm-near) {
+  stroke: var(--color-danger);
+  stroke-dasharray: 6 4;
+}
+.dm-model-area > svg [data-open] path:not(.dm-near),
+.dm-model-area > svg path.dm-drawn {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+.dm-table {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.dm-table[data-open] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+.dm-table[data-moves] {
+  z-index: 3;
+  box-shadow: var(--shadow-lg);
+}
+.dm-table-name {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 43px;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--size-md);
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+}
+[data-moves] > .dm-table-name {
+  cursor: grabbing;
+}
+.dm-table-name:hover {
+  background: var(--color-surface-hover);
+}
+.dm-table > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-table .dm-item {
+  padding: 0 var(--space-3);
+  border-radius: 0;
+  color: var(--color-text);
+  user-select: none;
+}
+.dm-table .dm-item > .dm-kind {
+  color: var(--color-text-muted);
+}
+.dm-table > .dm-item {
+  color: var(--color-text-muted);
+}
+.dm-table > .dm-says {
+  height: 28px;
+  padding: 0 var(--space-4);
+}
+.dm-item > .dm-kind:last-child {
+  width: 12px;
+  font-size: var(--size-sm);
+}
+.dm-joint {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.dm-joint:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+.dm-joint[data-wrong] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.dm-joint[aria-current] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+:is(.dm-joint, .dm-table-name):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+/* Which side has many rows for one of the other. */
+.dm-end {
+  position: absolute;
+  padding: 0 2px;
+  background: var(--color-canvas);
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  line-height: 16px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.dm-end[data-left] {
+  transform: translate(-100%, -50%);
+}
+.dm-model-empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  font-size: var(--size-md);
+}
+.dm-model-empty > p {
+  margin: 0;
+}
+@media (forced-colors: active) {
+  .dm-table[data-open],
+  .dm-joint[aria-current] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* The levels of a hierarchy, each a step further in. */
+.dm-levels {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-levels > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.dm-levels > li > .dm-item {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+}
+.dm-levels > li[draggable='true'] > .dm-item {
+  cursor: grab;
+}
+.dm-levels .dm-item > .dm-count {
+  flex: none;
+  color: var(--color-text-muted);
+}
+.dm-levels > li[data-drop]::before {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-accent);
+  content: '';
+}
+.dm-levels > li[data-drop='before']::before {
+  top: -2px;
+}
+.dm-levels > li[data-drop='after']::before {
+  bottom: -2px;
+}
+.dm-table .dm-item[data-level] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}

@@ -1,0 +1,207 @@
+{
+  "title": "Electricity use",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-building",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Building",
+      "field": "Meter[Building]"
+    },
+    {
+      "id": "used-from-18-to-6",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 20
+      },
+      "title": "Used from 18 to 6",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "night_share"
+        ]
+      },
+      "fields": {
+        "value": [
+          "night_share"
+        ]
+      },
+      "asks": [
+        "Is something left on at night?"
+      ],
+      "why": "One number answers it"
+    },
+    {
+      "id": "electricity-used-in-kwh-by-hours-and-weekday",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 12,
+        "y": 4,
+        "w": 36,
+        "h": 20
+      },
+      "title": "Electricity used in kWh by hours and weekday",
+      "as": "heat-table",
+      "question": {
+        "metrics": [
+          "used"
+        ],
+        "by": [
+          "Meter[Hours]",
+          "Calendar[Weekday]"
+        ]
+      },
+      "fields": {
+        "series": [
+          "Meter[Hours]"
+        ],
+        "category": [
+          "Calendar[Weekday]"
+        ],
+        "value": [
+          "used"
+        ]
+      },
+      "asks": [
+        "When do we use the most?"
+      ],
+      "why": "Many numbers by two things, so the color shows where it is high"
+    },
+    {
+      "id": "used-from-18-to-6-by-building",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Used from 18 to 6 by building",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "night_share"
+        ],
+        "by": [
+          "Meter[Building]"
+        ],
+        "order": [
+          {
+            "by": "night_share",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Meter[Building]"
+        ],
+        "value": [
+          "night_share"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Which building leaves something on at night?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "electricity-used-in-kwh-by-hours-and-building",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 24,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Electricity used in kWh by hours and building",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "used"
+        ],
+        "by": [
+          "Meter[Hours]",
+          "Meter[Building]"
+        ]
+      },
+      "fields": {
+        "category": [
+          "Meter[Hours]"
+        ],
+        "series": [
+          "Meter[Building]"
+        ],
+        "value": [
+          "used"
+        ]
+      },
+      "asks": [
+        "What does each building use at which hour?"
+      ],
+      "why": "A few groups side by side"
+    },
+    {
+      "id": "electricity-used-in-kwh-by-date",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 40,
+        "w": 48,
+        "h": 16
+      },
+      "title": "Electricity used in kWh by date",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "used"
+        ],
+        "by": [
+          "Calendar[Date]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Date]"
+        ],
+        "value": [
+          "used"
+        ]
+      },
+      "asks": [
+        "Is it going up?"
+      ],
+      "why": "It shows how it goes over time"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "answers": [
+    {
+      "asks": "What did it go on?",
+      "metrics": ["spent"],
+      "by": ["Spending[Category]"],
+      "charts": ["pie"],
+      "screen": "first",
+      "at_most_parts": 6
+    },
+    {
+      "asks": "How was it month by month?",
+      "metrics": ["spent"],
+      "by": ["Calendar[Month]"],
+      "charts": ["columns", "line"]
+    },
+    {
+      "asks": "Who got the most?",
+      "metrics": ["spent", "payments", "largest"],
+      "by": ["Spending[Paid to]"],
+      "charts": ["table"],
+      "last": true
+    }
+  ],
+  "filters": {
+    "must": ["Calendar[Month]"],
+    "never": ["Calendar[Year]"]
+  },
+  "most": 7
+}

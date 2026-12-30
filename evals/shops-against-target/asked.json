@@ -1,0 +1,67 @@
+{
+  "title": "Shops this year",
+  "model": [
+    "table Sales from sales.csv date:Date",
+    "table Targets from targets.csv date:Month",
+    "table Shops from shops.csv",
+    "link Sales[Shop] -> Shops[Shop]",
+    "link Targets[Shop] -> Shops[Shop]",
+    "revenue = SUM(Sales[Revenue]) \"Revenue\" currency good:up",
+    "target = SUM(Targets[Target]) UP TO Sales \"Target\" currency",
+    "growth = (revenue - (revenue AT LAST YEAR)) / (revenue AT LAST YEAR) \"Growth from last year\" percent good:up",
+    "orders = SUM(Sales[Orders]) \"Orders\" good:up",
+    "average_order = revenue / orders \"Average order\" currency2 good:up"
+  ],
+  "questions": [
+    {
+      "asks": "Are we on target?",
+      "question": {
+        "metrics": ["revenue", "target"],
+        "where": ["Calendar[Year] = 2026"]
+      },
+      "for": "target"
+    },
+    {
+      "asks": "How is this year against last year?",
+      "question": {
+        "metrics": ["revenue", "growth"],
+        "where": ["Calendar[Year] = 2026"]
+      },
+      "for": "change"
+    },
+    {
+      "asks": "Are we on target?",
+      "question": {
+        "metrics": ["revenue", "target"],
+        "by": ["Calendar[Month]"],
+        "where": ["Calendar[Year] = 2026"]
+      },
+      "for": "target"
+    },
+    {
+      "asks": "Which shop is behind?",
+      "question": {
+        "metrics": ["revenue", "target"],
+        "by": ["Shops[Shop]"],
+        "where": ["Calendar[Year] = 2026"]
+      },
+      "for": "target"
+    },
+    {
+      "asks": "What sells?",
+      "question": {
+        "metrics": ["revenue"],
+        "by": ["Sales[Line]"],
+        "where": ["Calendar[Year] = 2026"]
+      }
+    },
+    {
+      "asks": "Which shop is behind last year?",
+      "question": {
+        "metrics": ["growth"],
+        "by": ["Shops[Shop]"],
+        "where": ["Calendar[Year] = 2026"]
+      }
+    }
+  ]
+}

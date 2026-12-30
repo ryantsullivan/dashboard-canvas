@@ -1,0 +1,236 @@
+{
+  "title": "Our donations",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-year",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Year",
+      "field": "Calendar[Year]",
+      "set": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "name": "2026"
+      }
+    },
+    {
+      "id": "filter-how",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "How",
+      "field": "Donations[How]"
+    },
+    {
+      "id": "given",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Given",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "given",
+          "growth"
+        ]
+      },
+      "fields": {
+        "value": [
+          "given"
+        ],
+        "change": [
+          "growth"
+        ]
+      },
+      "group": "overview-numbers",
+      "asks": [
+        "How much was given?"
+      ],
+      "why": "One number, and how it moved"
+    },
+    {
+      "id": "people-who-gave",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "title": "People who gave",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "donors",
+          "more_donors"
+        ]
+      },
+      "fields": {
+        "value": [
+          "donors"
+        ],
+        "change": [
+          "more_donors"
+        ]
+      },
+      "group": "overview-numbers",
+      "asks": [
+        "By how many people?"
+      ],
+      "why": "One number, and how it moved"
+    },
+    {
+      "id": "given-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 12,
+        "w": 48,
+        "h": 16
+      },
+      "title": "Given by month",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "given"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "given"
+        ]
+      },
+      "chart": {
+        "marks": {
+          "best": "callout highest \"{month}: {value}\""
+        }
+      },
+      "asks": [
+        "When was it given?"
+      ],
+      "why": "It shows how it goes over time"
+    },
+    {
+      "id": "given-by-how",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 28,
+        "w": 16,
+        "h": 16
+      },
+      "title": "Given by how",
+      "as": "doughnut",
+      "question": {
+        "metrics": [
+          "given"
+        ],
+        "by": [
+          "Donations[How]"
+        ],
+        "order": [
+          {
+            "by": "given",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Donations[How]"
+        ],
+        "value": [
+          "given"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all",
+          "say": [
+            "name",
+            "share"
+          ]
+        },
+        "pie": {
+          "middle": "total"
+        }
+      },
+      "asks": [
+        "How do people give?"
+      ],
+      "why": "A few parts of one whole"
+    },
+    {
+      "id": "people-who-gave-by-month-and-how",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 16,
+        "y": 28,
+        "w": 32,
+        "h": 16
+      },
+      "title": "People who gave by month and how",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "donors"
+        ],
+        "by": [
+          "Calendar[Month]",
+          "Donations[How]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "series": [
+          "Donations[How]"
+        ],
+        "value": [
+          "donors"
+        ]
+      },
+      "asks": [
+        "Do more people give?"
+      ],
+      "why": "One line for each over time"
+    }
+  ]
+}

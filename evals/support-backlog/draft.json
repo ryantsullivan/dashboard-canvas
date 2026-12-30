@@ -1,0 +1,366 @@
+{
+  "title": "Support tickets",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-month",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Month",
+      "field": "Calendar[Month]"
+    },
+    {
+      "id": "filter-team",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Team",
+      "field": "Tickets[Team]"
+    },
+    {
+      "id": "filter-topic",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Topic",
+      "field": "Tickets[Topic]"
+    },
+    {
+      "id": "still-open",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Still open",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "still_open"
+        ]
+      },
+      "fields": {
+        "value": [
+          "still_open"
+        ]
+      },
+      "group": "overview-numbers",
+      "asks": [
+        "How many are piling up?"
+      ],
+      "why": "One number answers it"
+    },
+    {
+      "id": "usual-wait-in-hours",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Usual wait in hours",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "wait"
+        ]
+      },
+      "fields": {
+        "value": [
+          "wait"
+        ]
+      },
+      "group": "overview-numbers",
+      "asks": [
+        "How long do people wait?"
+      ],
+      "why": "One number answers it"
+    },
+    {
+      "id": "tickets-opened-and-still-open-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Tickets opened and still open by month",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "opened",
+          "still_open"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "opened",
+          "still_open"
+        ]
+      },
+      "asks": [
+        "Is it getting worse?"
+      ],
+      "why": "It shows how it goes over time"
+    },
+    {
+      "id": "is-the-wait-getting-worse",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 12,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Is the wait getting worse?",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "wait",
+          "long_wait"
+        ],
+        "by": [
+          "Calendar[Week]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Week]"
+        ],
+        "value": [
+          "wait",
+          "long_wait"
+        ]
+      },
+      "asks": [
+        "Is the wait getting worse?"
+      ],
+      "why": "It shows how it goes over time"
+    },
+    {
+      "id": "tickets-opened-by-topic",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 18
+      },
+      "title": "Tickets opened by topic",
+      "as": "bars",
+      "question": {
+        "metrics": [
+          "opened"
+        ],
+        "by": [
+          "Tickets[Topic]"
+        ],
+        "order": [
+          {
+            "by": "opened",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Tickets[Topic]"
+        ],
+        "value": [
+          "opened"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Where do they come from?"
+      ],
+      "why": "The largest first, with room for the names"
+    },
+    {
+      "id": "still-open-by-topic",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 28,
+        "w": 24,
+        "h": 18
+      },
+      "title": "Still open by topic",
+      "as": "bars",
+      "question": {
+        "metrics": [
+          "still_open"
+        ],
+        "by": [
+          "Tickets[Topic]"
+        ],
+        "order": [
+          {
+            "by": "still_open",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Tickets[Topic]"
+        ],
+        "value": [
+          "still_open"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Which topics stay open?"
+      ],
+      "why": "The largest first, with room for the names"
+    },
+    {
+      "id": "how-long-does-each-team-take",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 16
+      },
+      "title": "How long does each team take?",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "wait",
+          "long_wait"
+        ],
+        "by": [
+          "Tickets[Team]"
+        ],
+        "order": [
+          {
+            "by": "wait",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Tickets[Team]"
+        ],
+        "value": [
+          "wait",
+          "long_wait"
+        ]
+      },
+      "asks": [
+        "How long does each team take?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "tickets-opened-by-channel",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 46,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Tickets opened by channel",
+      "as": "doughnut",
+      "question": {
+        "metrics": [
+          "opened"
+        ],
+        "by": [
+          "Tickets[Channel]"
+        ],
+        "order": [
+          {
+            "by": "opened",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Tickets[Channel]"
+        ],
+        "value": [
+          "opened"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all",
+          "say": [
+            "name",
+            "share"
+          ]
+        },
+        "pie": {
+          "middle": "total"
+        }
+      },
+      "asks": [
+        "Where do they come in?"
+      ],
+      "why": "A few parts of one whole"
+    }
+  ]
+}

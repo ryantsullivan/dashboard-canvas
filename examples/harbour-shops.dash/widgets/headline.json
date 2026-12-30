@@ -1,0 +1,6 @@
+{
+  "page": "overview",
+  "place": { "x": 0, "y": 0, "w": 40, "h": 4 },
+  "type": "words",
+  "words": "Revenue is {gap} against target so far."
+}

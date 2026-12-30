@@ -1,0 +1,42 @@
+{
+  "answers": [
+    {
+      "question": "Which stops do least for the time the van is there?",
+      "answer": "Hollin Edge 15.2 loans an hour (1049 loans, 46 visits of 90 min); Cotter's Mill 18.4 loans an hour (1034 loans, 45 visits of 75 min); Kiln Road 18.5 loans an hour (1358 loans, 44 visits of 100 min); Reedham Cross 19.8 loans an hour (455 loans, 46 visits of 30 min); Sandpit Estate 24.8 loans an hour (1141 loans, 46 visits of 60 min); Ferry Lane 27.3 loans an hour (922 loans, 45 visits of 45 min); Birchen End 27.8 loans an hour (1426 loans, 44 visits of 70 min); St Bride's Hall 29.8 loans an hour (1309 loans, 44 visits of 60 min); Nether Wick 34.2 loans an hour (1154 loans, 45 visits of 45 min); Quarry Cottages 35.4 loans an hour (797 loans, 45 visits of 30 min); Market Square 36.9 loans an hour (2980 loans, 44 visits of 110 min); Upper Tarn 42.0 loans an hour (967 loans, 46 visits of 30 min); Linden Court 46.3 loans an hour (1420 loans, 46 visits of 40 min); Oakfield School 49.8 loans an hour (1844 loans, 37 visits of 60 min).",
+      "how": "New loans without renewals / hours at the stop, only visits that took place. Lowest first."
+    },
+    {
+      "question": "Which two stops should go?",
+      "answer": "Hollin Edge and Cotter's Mill: the lowest loans an hour (15.2 and 18.4) among stops that are not growing by 20% or more over the year. Their loans were 5.9% and 5.8% of the total, and they take 90 and 75 minutes a week. By total loans alone the two lowest are Reedham Cross and Quarry Cottages, both stops of 30 minutes; Quarry Cottages makes 35.4 loans an hour. This is a judgement, and driving time is not in the files.",
+      "how": "Loans an hour together with the change from Q1 to Q4."
+    },
+    {
+      "question": "Is any stop going up or down?",
+      "answer": "Sandpit Estate +75% (18.6, 22.9, 26.8, 32.5); Kiln Road +8% (17.8, 18.0, 19.2, 19.2); Upper Tarn +7% (40.2, 42.3, 43.0, 42.9); Reedham Cross +7% (17.8, 21.7, 20.4, 19.0); St Bride's Hall +4% (28.7, 29.9, 30.3, 30.0); Nether Wick +4% (33.5, 34.3, 34.2, 34.9); Hollin Edge +3% (15.1, 15.3, 14.8, 15.6); Linden Court +3% (46.4, 45.5, 45.8, 47.9); Quarry Cottages -0% (35.8, 33.8, 36.4, 35.8); Oakfield School -0% (50.0, 49.8, 49.7, 49.8); Market Square -1% (37.1, 36.7, 37.3, 36.5); Birchen End -8% (28.5, 28.9, 27.4, 26.1); Ferry Lane -10% (27.9, 27.3, 28.5, 25.0); Cotter's Mill -24% (20.4, 19.1, 17.8, 15.6).",
+      "how": "Change in loans an hour from Q1 to Q4, with the four quarters in brackets, renewals taken out of Q3 and Q4."
+    },
+    {
+      "question": "How many people come, and who joins?",
+      "answer": "Hollin Edge 8.5 visitors an hour, 5 new members; Kiln Road 10.1 visitors an hour, 7 new members; Cotter's Mill 10.3 visitors an hour, 4 new members; Reedham Cross 10.6 visitors an hour, 8 new members; Sandpit Estate 13.8 visitors an hour, 25 new members; Birchen End 15.2 visitors an hour, 10 new members; Ferry Lane 15.3 visitors an hour, 2 new members; St Bride's Hall 16.1 visitors an hour, 3 new members; Nether Wick 18.3 visitors an hour, 7 new members; Quarry Cottages 19.3 visitors an hour, 2 new members; Market Square 20.2 visitors an hour, 3 new members; Upper Tarn 23.2 visitors an hour, 10 new members; Linden Court 25.5 visitors an hour, 10 new members; Oakfield School 27.1 visitors an hour, 3 new members.",
+      "how": "Visitors / hours at the stop; sum of new members."
+    },
+    {
+      "question": "How did the whole van do over the year?",
+      "answer": "17,856 loans without renewals in 623 visits. Loans an hour by quarter: Q1 28.6; Q2 28.3; Q3 28.5; Q4 29.1.",
+      "how": "Sum of loans / sum of hours."
+    }
+  ],
+  "cannot": [
+    "How many people at each stop could walk to another library: there are no addresses, distances or locations of libraries.",
+    "What dropping a stop saves in driving time: the files only have the time at the stop."
+  ],
+  "traps": [
+    "Q3 and Q4 count renewals in the loans (issues_incl_renewals), Q1 and Q2 do not. Taken as they are, loans seem to go from 4,821 in Q2 to 5,844 in Q3; without renewals it is 4,821 and 4,420.",
+    "Total loans favour long stops.",
+    "28 visits in November were written as zeros while the van did not go out, and 12 in the first half say \"no service\". Neither is a visit without loans.",
+    "Month total lines sit between the visits in Q1 and Q2.",
+    "4 stops are spelled in two ways.",
+    "Oakfield School has no visits in the school holidays, so its yearly total is low.",
+    "Sandpit Estate looks weak over the year but is growing fast."
+  ]
+}

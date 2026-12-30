@@ -1,0 +1,336 @@
+{
+  "title": "Hiring",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-month",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Month",
+      "field": "Calendar[Month]"
+    },
+    {
+      "id": "filter-source",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Source",
+      "field": "People[Source]"
+    },
+    {
+      "id": "filter-job",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Job",
+      "field": "People[Job]"
+    },
+    {
+      "id": "days-in-the-process",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 16
+      },
+      "title": "Days in the process",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "days"
+        ]
+      },
+      "fields": {
+        "value": [
+          "days"
+        ]
+      },
+      "asks": [
+        "How long does it take?"
+      ],
+      "why": "One number answers it"
+    },
+    {
+      "id": "where-candidates-stop",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 12,
+        "y": 4,
+        "w": 36,
+        "h": 16
+      },
+      "title": "Where candidates stop",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "candidates"
+        ],
+        "by": [
+          "People[Reached]"
+        ]
+      },
+      "fields": {
+        "category": [
+          "People[Reached]"
+        ],
+        "value": [
+          "candidates"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Where do candidates get stuck?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "days-in-the-process-by-job",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Days in the process by job",
+      "as": "bars",
+      "question": {
+        "metrics": [
+          "days"
+        ],
+        "by": [
+          "People[Job]"
+        ],
+        "order": [
+          {
+            "by": "days",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "People[Job]"
+        ],
+        "value": [
+          "days"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "How long does it take per job?"
+      ],
+      "why": "The largest first, with room for the names"
+    },
+    {
+      "id": "candidates-who-are-hired-by-source",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 20,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Candidates who are hired by source",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "hit_rate"
+        ],
+        "by": [
+          "People[Source]"
+        ],
+        "order": [
+          {
+            "by": "hit_rate",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "People[Source]"
+        ],
+        "value": [
+          "hit_rate"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Which source is worth paying for?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "candidates-by-job-and-reached",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 36,
+        "w": 48,
+        "h": 16
+      },
+      "title": "Candidates by job and reached",
+      "as": "stacked-share",
+      "question": {
+        "metrics": [
+          "candidates"
+        ],
+        "by": [
+          "People[Job]",
+          "People[Reached]"
+        ]
+      },
+      "fields": {
+        "series": [
+          "People[Job]"
+        ],
+        "category": [
+          "People[Reached]"
+        ],
+        "value": [
+          "candidates"
+        ]
+      },
+      "asks": [
+        "Where does each job get stuck?"
+      ],
+      "why": "It shows how the mix differs"
+    },
+    {
+      "id": "candidates-by-week",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Candidates by week",
+      "as": "line",
+      "question": {
+        "metrics": [
+          "candidates"
+        ],
+        "by": [
+          "Calendar[Week]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Week]"
+        ],
+        "value": [
+          "candidates"
+        ]
+      },
+      "asks": [
+        "Are more people applying?"
+      ],
+      "why": "It shows how it goes over time"
+    },
+    {
+      "id": "which-source-is-worth-paying-for",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 52,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Which source is worth paying for?",
+      "as": "table",
+      "question": {
+        "metrics": [
+          "candidates",
+          "hired",
+          "hit_rate"
+        ],
+        "by": [
+          "People[Source]"
+        ],
+        "order": [
+          {
+            "by": "candidates",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "People[Source]"
+        ],
+        "value": [
+          "candidates",
+          "hired",
+          "hit_rate"
+        ]
+      },
+      "chart": {
+        "table": {
+          "totals": "rows"
+        },
+        "cells": {
+          "Candidates": "bar"
+        }
+      },
+      "asks": [
+        "Which source is worth paying for?"
+      ],
+      "why": "The numbers have different units"
+    }
+  ]
+}

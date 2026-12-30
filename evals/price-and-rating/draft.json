@@ -1,0 +1,206 @@
+{
+  "title": "Price and rating of our tours",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-kind",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Kind",
+      "field": "Tours[Kind]"
+    },
+    {
+      "id": "price-and-rating-of-each-tour",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 48,
+        "h": 18
+      },
+      "title": "Price and rating of each tour",
+      "as": "scatter",
+      "question": {
+        "metrics": [
+          "price",
+          "rating"
+        ],
+        "by": [
+          "Tours[Tour]"
+        ]
+      },
+      "fields": {
+        "label": [
+          "Tours[Tour]"
+        ],
+        "across": [
+          "price"
+        ],
+        "up": [
+          "rating"
+        ]
+      },
+      "asks": [
+        "Do people like expensive tours better?"
+      ],
+      "why": "It shows whether two numbers go together"
+    },
+    {
+      "id": "rating-by-kind",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Rating by kind",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "rating"
+        ],
+        "by": [
+          "Tours[Kind]"
+        ],
+        "order": [
+          {
+            "by": "rating",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Tours[Kind]"
+        ],
+        "value": [
+          "rating"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "What does each kind get?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "taken-in-by-kind",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 22,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Taken in by kind",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "taken"
+        ],
+        "by": [
+          "Tours[Kind]"
+        ],
+        "order": [
+          {
+            "by": "taken",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Tours[Kind]"
+        ],
+        "value": [
+          "taken"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "What does each kind bring in?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "rating-bookings-price-and-taken-in-by-tour",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 38,
+        "w": 48,
+        "h": 28
+      },
+      "title": "Rating, bookings, price and taken in by tour",
+      "as": "table",
+      "question": {
+        "metrics": [
+          "rating",
+          "bookings",
+          "price",
+          "taken"
+        ],
+        "by": [
+          "Tours[Tour]"
+        ],
+        "order": [
+          {
+            "by": "rating"
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Tours[Tour]"
+        ],
+        "value": [
+          "rating",
+          "bookings",
+          "price",
+          "taken"
+        ]
+      },
+      "chart": {
+        "table": {
+          "totals": "rows"
+        }
+      },
+      "asks": [
+        "Which ones could go?"
+      ],
+      "why": "The numbers have different units"
+    }
+  ]
+}

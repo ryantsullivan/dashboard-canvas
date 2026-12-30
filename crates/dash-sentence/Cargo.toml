@@ -1,0 +1,12 @@
+[package]
+name = "dash-sentence"
+description = "The one line that says what a widget shows: reading it, writing it, changing one part of it, and the question it asks. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+canvas-metrics = { path = "../../vendor/canvas-design/engine/crates/canvas-metrics" }
+serde.workspace = true
+serde_json.workspace = true

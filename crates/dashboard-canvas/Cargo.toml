@@ -1,0 +1,38 @@
+[package]
+name = "dashboard-canvas"
+description = "The dashboard module of the canvas engine (MCP tools, persistence) and the dashboard-canvas engine binary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "dashboard-canvas-engine"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+calamine = { version = "0.40", default-features = false }
+base64 = "0.22"
+canvas-chart-file = { path = "../../vendor/canvas-design/engine/crates/canvas-chart-file" }
+canvas-data = { path = "../../vendor/canvas-design/engine/crates/canvas-data" }
+canvas-engine = { path = "../../vendor/canvas-design/engine/crates/canvas-engine" }
+canvas-model = { path = "../../vendor/canvas-design/engine/crates/canvas-model", features = ["disk"] }
+canvas-browser = { path = "../../vendor/canvas-design/engine/crates/canvas-browser" }
+canvas-source = { path = "../../vendor/canvas-design/engine/crates/canvas-source" }
+canvas-tables = { path = "../../vendor/canvas-design/engine/crates/canvas-tables" }
+canvas-talk = { path = "../../vendor/canvas-design/engine/crates/canvas-talk" }
+canvas-values = { path = "../../vendor/canvas-design/engine/crates/canvas-values" }
+dash-draft = { path = "../dash-draft" }
+dash-model = { path = "../dash-model" }
+dash-sentence = { path = "../dash-sentence" }
+dash-totals = { path = "../dash-totals" }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[dev-dependencies]
+canvas-engine = { path = "../../vendor/canvas-design/engine/crates/canvas-engine", features = ["testing"] }
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

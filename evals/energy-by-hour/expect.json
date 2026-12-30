@@ -1,0 +1,41 @@
+{
+  "answers": [
+    {
+      "asks": "Is something left on at night?",
+      "metrics": ["night_share"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "When do we use the most?",
+      "metrics": ["used"],
+      "by": ["Meter[Hours]", "Calendar[Weekday]"],
+      "charts": ["heat-table"],
+      "screen": "first"
+    },
+    {
+      "asks": "Which building leaves something on at night?",
+      "metrics": ["night_share"],
+      "by": ["Meter[Building]"],
+      "charts": ["bars", "columns"]
+    },
+    {
+      "asks": "What does each building use at which hour?",
+      "metrics": ["used"],
+      "by": ["Meter[Hours]", "Meter[Building]"],
+      "charts": ["columns", "stacked", "line", "heat-table"]
+    },
+    {
+      "asks": "Is it going up?",
+      "metrics": ["used"],
+      "by": ["Calendar[Date]"],
+      "charts": ["line", "area"]
+    }
+  ],
+  "filters": {
+    "must": ["Meter[Building]"],
+    "never": ["Calendar[Year]"]
+  },
+  "most": 8
+}

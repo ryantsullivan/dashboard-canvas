@@ -1,0 +1,33 @@
+{
+  "title": "What we spent at home",
+  "model": [
+    "table Spending from spending.csv date:Date",
+    "spent = SUM(Spending[Amount]) \"Spent\" currency good:down",
+    "payments = COUNT(Spending) \"Payments\"",
+    "largest = MAX(Spending[Amount]) \"Largest payment\" currency"
+  ],
+  "questions": [
+    {
+      "asks": "What did it go on?",
+      "question": {
+        "metrics": ["spent"],
+        "by": ["Spending[Category]"]
+      },
+      "as": "pie"
+    },
+    {
+      "asks": "How was it month by month?",
+      "question": {
+        "metrics": ["spent"],
+        "by": ["Calendar[Month]"]
+      }
+    },
+    {
+      "asks": "Who got the most?",
+      "question": {
+        "metrics": ["spent", "payments", "largest"],
+        "by": ["Spending[Paid to]"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Year 10 physics mock is marked, spreadsheet attached, one tab per class. I need to know which topics to reteach before the real thing and which pupils have to come to the Thursday revision sessions, that's anyone under 40%. Mr D's class always looks bad, is it really the class or just a couple of questions? The head has also asked whether boys did better than girls.

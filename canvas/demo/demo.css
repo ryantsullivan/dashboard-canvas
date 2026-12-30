@@ -1,0 +1,24 @@
+/* Boxes in place of widgets, for trying the frame. */
+.demo-page {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+.demo-widget > button {
+  width: 260px;
+  height: 160px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.demo-widget[data-picked='true'] > button {
+  outline: 2px solid var(--selection-mark);
+}
+.demo-model {
+  padding: var(--space-6);
+}

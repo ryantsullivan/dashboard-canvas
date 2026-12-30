@@ -1,0 +1,10 @@
+packages:
+  - canvas
+  - board
+  - clicks
+  - widgets
+  - metrics
+  - crates/dash-page
+  - vendor/canvas-design
+onlyBuiltDependencies:
+  - esbuild

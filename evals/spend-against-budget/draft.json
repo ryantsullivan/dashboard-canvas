@@ -1,0 +1,256 @@
+{
+  "title": "Spend against budget",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-month",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Month",
+      "field": "Calendar[Month]"
+    },
+    {
+      "id": "filter-department",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Department",
+      "field": "Spend[Department]"
+    },
+    {
+      "id": "spent",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 18
+      },
+      "title": "Spent",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "spent",
+          "budget"
+        ]
+      },
+      "fields": {
+        "value": [
+          "spent"
+        ],
+        "target": [
+          "budget"
+        ]
+      },
+      "asks": [
+        "Did we keep to the budget?"
+      ],
+      "why": "One number beside its target"
+    },
+    {
+      "id": "over-budget-by-department",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 12,
+        "y": 4,
+        "w": 36,
+        "h": 18
+      },
+      "title": "Over budget by department",
+      "as": "waterfall",
+      "question": {
+        "metrics": [
+          "overspend"
+        ],
+        "by": [
+          "Spend[Department]"
+        ],
+        "order": [
+          {
+            "by": "overspend",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Spend[Department]"
+        ],
+        "value": [
+          "overspend"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "good": {
+          "*": "down"
+        }
+      },
+      "asks": [
+        "How did we get from the budget to what we spent?"
+      ],
+      "why": "The steps add up to the whole difference"
+    },
+    {
+      "id": "spent-against-budget-by-department",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Spent against budget by department",
+      "as": "target",
+      "question": {
+        "metrics": [
+          "spent",
+          "budget"
+        ],
+        "by": [
+          "Spend[Department]"
+        ],
+        "order": [
+          {
+            "by": "spent",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Spend[Department]"
+        ],
+        "value": [
+          "spent"
+        ],
+        "target": [
+          "budget"
+        ]
+      },
+      "asks": [
+        "Which department went over?"
+      ],
+      "why": "Each has a target to reach"
+    },
+    {
+      "id": "over-budget-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 22,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Over budget by month",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "overspend"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "overspend"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "When did it happen?"
+      ],
+      "why": "A few amounts over time"
+    },
+    {
+      "id": "all-numbers-by-department",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 38,
+        "w": 48,
+        "h": 21
+      },
+      "title": "All numbers by department",
+      "as": "table",
+      "question": {
+        "metrics": [
+          "budget",
+          "spent",
+          "overspend",
+          "over_share"
+        ],
+        "by": [
+          "Spend[Department]"
+        ],
+        "order": [
+          {
+            "by": "budget",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Spend[Department]"
+        ],
+        "value": [
+          "budget",
+          "spent",
+          "overspend",
+          "over_share"
+        ]
+      },
+      "chart": {
+        "table": {
+          "totals": "rows"
+        },
+        "cells": {
+          "Budget": "bar"
+        }
+      },
+      "asks": [
+        "What are the exact numbers?"
+      ],
+      "why": "The numbers have different units"
+    }
+  ]
+}

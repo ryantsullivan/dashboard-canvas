@@ -1,0 +1,46 @@
+{
+  "answers": [
+    {
+      "question": "How long are vehicles on site?",
+      "answer": "28.5 minutes on average, median 25, 90th percentile 44, over 1619 visits with a usable time out. 145 visits (9.0%) took more than 45 minutes.",
+      "how": "Time out minus time in, without voids, reprints, blank times out and times out before the time in."
+    },
+    {
+      "question": "Which hours are worst?",
+      "answer": "07:00 20.3 min (109 visits); 08:00 19.9 min (148 visits); 09:00 27.3 min (199 visits); 10:00 36.2 min (276 visits); 11:00 39.4 min (296 visits); 12:00 32.2 min (145 visits); 13:00 20.6 min (107 visits); 14:00 20.2 min (149 visits); 15:00 21.2 min (111 visits); 16:00 20.3 min (79 visits). Worst is 11:00.",
+      "how": "Mean time on site by the hour of the time in."
+    },
+    {
+      "question": "Which days are worst?",
+      "answer": "Monday 33.9 min (364 visits); Tuesday 27.6 min (290 visits); Wednesday 27.5 min (260 visits); Thursday 27.1 min (282 visits); Friday 27.4 min (295 visits); Saturday 23.0 min (128 visits). The worst combinations with at least 10 visits: Monday 11:00 49.8 min; Monday 10:00 48.7 min; Monday 12:00 41.6 min.",
+      "how": "Mean time on site by weekday, then by weekday and hour."
+    },
+    {
+      "question": "Is it a couple of the big hauliers or everybody?",
+      "answer": "Mostly everybody at the same hours, with one haulier clearly slower. Pellmoor Waste averages 42.9 min; the rest range from 23.2 to 28.6. Pellmoor makes 9.6% of visits and 35.2% of those over 45 minutes. Without Pellmoor the 11:00 hour still averages 38.2 min against 18.7 at 08:00. All: Pellmoor Waste 42.9 min, 155 visits, 51 over 45 min; Sorrel Recycling 28.6 min, 114 visits, 7 over 45 min; Hesk Demolition 28.5 min, 122 visits, 9 over 45 min; Tolland & Fenn Haulage 27.7 min, 307 visits, 18 over 45 min; Brackwater Skips 27.5 min, 257 visits, 23 over 45 min; Fernhythe Gardens 26.9 min, 142 visits, 10 over 45 min; Orrin Vale District Council 26.9 min, 287 visits, 19 over 45 min; Marl Road Builders 25.1 min, 89 visits, 5 over 45 min; Askerby Clearances 23.5 min, 51 visits, 2 over 45 min; Cash account 23.2 min, 95 visits, 1 over 45 min.",
+      "how": "Mean by account, with 1052 joined to 1011 as the account list says they are one firm."
+    },
+    {
+      "question": "How much does each haulier bring in?",
+      "answer": "Orrin Vale District Council 2,228.6 t; Tolland & Fenn Haulage 2,067.3 t; Brackwater Skips 1,824.5 t; Pellmoor Waste 1,769.1 t; Marl Road Builders 1,026.5 t; Hesk Demolition 908.1 t; Sorrel Recycling 830.9 t; Fernhythe Gardens 695.5 t; Cash account 695.3 t; Askerby Clearances 333.1 t. Total 12,378.9 t.",
+      "how": "Sum of net kg / 1000, voids and reprints left out; tickets without a time out count."
+    },
+    {
+      "question": "Is it getting worse over the months?",
+      "answer": "2025-02 28.9 min; 2025-03 28.8 min; 2025-04 28.2 min; 2025-05 27.5 min; 2025-06 29.0 min.",
+      "how": "Mean time on site by month."
+    }
+  ],
+  "cannot": [
+    "How long vehicles queue outside the gate before weighing in: the export starts at the weigh-in."
+  ],
+  "traps": [
+    "44 reprints repeat a ticket and 34 tickets are void; both must be left out of 1736 lines.",
+    "5 vehicles stayed overnight, so time out minus time in is negative; 34 tickets have no time out.",
+    "Weights use a dot for thousands: 21.940 is 21,940 kg and not 21.94 kg.",
+    "Dates are day.month.year.",
+    "Tolland & Fenn has two accounts (1011 and 1052).",
+    "Blaming the hauliers with most visits: visit count is not the same as time on site.",
+    "Saying the gate queue was measured, or using time on site as if it were the queue."
+  ]
+}

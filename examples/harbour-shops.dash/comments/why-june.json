@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "anchor": { "widget": "revenue-by-month", "point": { "Month": "2026-06" } },
+  "status": "open",
+  "comments": [
+    {
+      "id": "c-1",
+      "author": { "kind": "person", "name": "Dana" },
+      "body": "Why did June recover?",
+      "createdAt": "2026-07-02T09:00:00Z",
+      "toClaude": true
+    }
+  ]
+}

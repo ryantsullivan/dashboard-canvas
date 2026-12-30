@@ -1,0 +1,124 @@
+/* The page of a saved file. What is on it has the looks of the canvas, and this says where it stands. */
+.db-file-says {
+  margin: 20vh auto 0;
+  max-width: 32rem;
+  padding: 0 var(--space-4);
+  font-family: var(--font-sans);
+  text-align: center;
+  text-wrap: balance;
+}
+.dc-shell.db-file {
+  display: flex;
+  flex-direction: column;
+}
+.db-file > .dc-body {
+  flex: 1;
+}
+.db-file-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--size-sm);
+}
+/* As high with the buttons of Rearrange as without. */
+.db-file-acts {
+  min-height: 32px;
+}
+.db-file-head h1 {
+  margin: 0;
+  font-size: var(--size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.db-file-head nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.db-file-head a {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.db-file-head a:hover {
+  background: var(--color-surface-hover);
+}
+.db-file-head a[aria-current] {
+  background: var(--color-surface-active);
+  color: var(--color-text);
+}
+.db-file-head > p {
+  margin: 0 0 0 auto;
+  color: var(--color-text-muted);
+}
+.db-file-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.db-file-field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+.db-file-field > .dc-field {
+  font-weight: 400;
+}
+.db-file-view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+}
+.db-file-page {
+  position: relative;
+  margin: 6px;
+}
+.db-file-page > .db-quiet {
+  padding: var(--space-4);
+}
+.db-file-widget {
+  contain: layout paint style;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+/* Its place is kept free, so that nothing moves when it shows. */
+.db-enlarge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--color-surface);
+  opacity: 0;
+}
+.db-file-widget:is(:hover, :focus-within) > .db-enlarge {
+  opacity: 1;
+}
+@media (hover: none) {
+  .db-enlarge {
+    opacity: 1;
+  }
+}
+.db-file-widget:has(> .db-enlarge) .db-loose {
+  right: 40px;
+}
+.db-file-widget:has(> .db-enlarge) .db-path {
+  right: 38px;
+}
+.db-file-widget:has(> .db-enlarge) .db-shown:has(> .db-loose) .db-path {
+  right: 60px;
+}
+
+@media print {
+  .db-enlarge {
+    display: none;
+  }
+  .db-file-view {
+    overflow: visible;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "dashboard-canvas-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r --filter \"!@canvas/design\" --if-present run typecheck",
+    "test": "node --test scripts/*.test.mjs && pnpm -C board test && pnpm -C clicks test && pnpm -C widgets test && pnpm -C metrics test",
+    "canvas": "pnpm -C crates/dash-page build && pnpm -C canvas build",
+    "plugin": "cargo build --locked --release --target x86_64-unknown-linux-musl -p dashboard-canvas --bins && pnpm canvas && node scripts/plugin.mjs assemble --out out/plugin --engine target/x86_64-unknown-linux-musl/release/dashboard-canvas-engine --web canvas/dist --require-built",
+    "test:live": "pnpm -C canvas test:live",
+    "test:board": "pnpm -C board test:live",
+    "test:clicks": "pnpm -C clicks test:engine",
+    "test:widgets": "pnpm -C widgets test:live",
+    "test:metrics": "pnpm -C metrics test:live",
+    "test:totals": "cargo build --release -p dash-totals --example both --target wasm32-unknown-unknown && node --test crates/dash-totals/tests/clicks.test.ts",
+    "test:page": "pnpm -C crates/dash-page test:live",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "design:sync": "node scripts/design-sync.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

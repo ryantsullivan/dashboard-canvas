@@ -1,0 +1,31 @@
+week,day,option,dish
+A,Mon,Main,Sausage and mash
+A,Mon,Veggie,Tomato pasta
+A,Tue,Main,Chicken pie
+A,Tue,Veggie,Bean burger
+A,Wed,Main,Roast chicken
+A,Wed,Veggie,Lentil bake
+A,Thu,Main,Beef lasagne
+A,Thu,Veggie,Veggie lasagne
+A,Fri,Main,Fish fingers
+A,Fri,Veggie,Cheese pizza
+B,Mon,Main,Meatballs
+B,Mon,Veggie,Macaroni cheese
+B,Tue,Main,Fish curry
+B,Tue,Veggie,Chickpea curry
+B,Wed,Main,Roast pork
+B,Wed,Veggie,Stuffed pepper
+B,Thu,Main,Cottage pie
+B,Thu,Veggie,Bean chilli
+B,Fri,Main,Fish fingers
+B,Fri,Veggie,Cheese pizza
+C,Mon,Main,Chicken curry
+C,Mon,Veggie,Tomato pasta
+C,Tue,Main,Tuna bake
+C,Tue,Veggie,Cheese omelette
+C,Wed,Main,Roast chicken
+C,Wed,Veggie,Vegetable pie
+C,Thu,Main,Beef burger
+C,Thu,Veggie,Bean burger
+C,Fri,Main,Battered fish
+C,Fri,Veggie,Quiche

@@ -1,0 +1,42 @@
+{
+  "answers": [
+    {
+      "asks": "Did we keep to the budget?",
+      "metrics": ["spent", "budget"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "How did we get there?",
+      "metrics": ["overspend"],
+      "by": ["Spend[Department]"],
+      "charts": ["waterfall"],
+      "screen": "first"
+    },
+    {
+      "asks": "Which department went over?",
+      "metrics": ["spent", "budget"],
+      "by": ["Spend[Department]"],
+      "charts": ["target"]
+    },
+    {
+      "asks": "When did it happen?",
+      "metrics": ["overspend"],
+      "by": ["Calendar[Month]"],
+      "charts": ["columns"]
+    },
+    {
+      "asks": "What are the exact numbers?",
+      "metrics": ["budget", "spent", "overspend", "over_share"],
+      "by": ["Spend[Department]"],
+      "charts": ["table"],
+      "last": true
+    }
+  ],
+  "filters": {
+    "must": ["Spend[Department]"],
+    "never": ["Calendar[Year]"]
+  },
+  "most": 9
+}

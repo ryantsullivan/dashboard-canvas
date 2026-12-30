@@ -1,0 +1,41 @@
+{
+  "answers": [
+    {
+      "asks": "Are we growing?",
+      "metrics": ["monthly_revenue", "revenue_growth"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "Are we growing?",
+      "metrics": ["monthly_revenue"],
+      "by": ["Calendar[Month]"],
+      "charts": ["line", "area"],
+      "screen": "first"
+    },
+    {
+      "asks": "Are we losing customers?",
+      "metrics": ["joined", "lost"],
+      "by": ["Calendar[Month]"],
+      "charts": ["line", "columns"]
+    },
+    {
+      "asks": "Which plan matters?",
+      "metrics": ["monthly_revenue"],
+      "by": ["Plans[Plan]"],
+      "charts": ["doughnut", "pie", "bars"]
+    },
+    {
+      "asks": "Which plan loses customers?",
+      "metrics": ["loss_rate"],
+      "by": ["Calendar[Month]", "Plans[Plan]"],
+      "charts": ["line"]
+    }
+  ],
+  "filters": {
+    "must": ["Plans[Plan]"],
+    "never": []
+  },
+  "most": 9
+}

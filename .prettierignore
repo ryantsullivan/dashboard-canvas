@@ -1,0 +1,11 @@
+vendor/
+target/
+out/
+dist/
+Cargo.lock
+pnpm-lock.yaml
+playwright-report/
+test-results/
+evals/*/input.json
+evals/*/draft.json
+evals/*/files/

@@ -1,0 +1,38 @@
+{
+  "name": "@dashboard-canvas/canvas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The canvas page of a dashboard.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --config vite.file.config.ts",
+    "alone": "vite build --config alone/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:live": "playwright test"
+  },
+  "dependencies": {
+    "@canvas/design": "workspace:*",
+    "@dashboard-canvas/board": "workspace:*",
+    "@dashboard-canvas/clicks": "workspace:*",
+    "@dashboard-canvas/dash-page": "workspace:*",
+    "@dashboard-canvas/metrics": "workspace:*",
+    "@dashboard-canvas/widgets": "workspace:*",
+    "lib0": "0.2.121",
+    "radix-ui": "1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "y-protocols": "1.0.7",
+    "y-websocket": "3.1.0",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

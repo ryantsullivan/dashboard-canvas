@@ -1,0 +1,49 @@
+{
+  "title": "Spend against budget",
+  "model": [
+    "table Spend from spend.csv date:Month",
+    "spent = SUM(Spend[Actual]) \"Spent\" currency good:down",
+    "budget = SUM(Spend[Budget]) \"Budget\" currency",
+    "overspend = spent - budget \"Over budget\" currency good:down",
+    "over_share = overspend / budget \"Over budget in percent\" percent1 good:down"
+  ],
+  "questions": [
+    {
+      "asks": "Did we keep to the budget?",
+      "question": {
+        "metrics": ["spent", "budget"]
+      },
+      "for": "target"
+    },
+    {
+      "asks": "How did we get from the budget to what we spent?",
+      "question": {
+        "metrics": ["overspend"],
+        "by": ["Spend[Department]"]
+      },
+      "for": "steps"
+    },
+    {
+      "asks": "Which department went over?",
+      "question": {
+        "metrics": ["spent", "budget"],
+        "by": ["Spend[Department]"]
+      },
+      "for": "target"
+    },
+    {
+      "asks": "When did it happen?",
+      "question": {
+        "metrics": ["overspend"],
+        "by": ["Calendar[Month]"]
+      }
+    },
+    {
+      "asks": "What are the exact numbers?",
+      "question": {
+        "metrics": ["budget", "spent", "overspend", "over_share"],
+        "by": ["Spend[Department]"]
+      }
+    }
+  ]
+}

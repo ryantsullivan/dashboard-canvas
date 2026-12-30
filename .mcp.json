@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "engine": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+      "args": [],
+      "env": {
+        "DASHBOARD_CANVAS_ROOT": "${CLAUDE_PROJECT_DIR}",
+        "DASHBOARD_CANVAS_DATA": "${CLAUDE_PLUGIN_DATA}",
+        "DASHBOARD_CANVAS_WEB": "${CLAUDE_PLUGIN_ROOT}/web"
+      }
+    }
+  }
+}

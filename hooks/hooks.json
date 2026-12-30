@@ -1,0 +1,97 @@
+{
+  "description": "Tells Claude Code of comments that wait in the canvas, and wakes it for a new one.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "session-start"],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "listen"],
+            "asyncRewake": true,
+            "timeout": 1728000
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "prompt-submit"],
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "listen"],
+            "asyncRewake": true,
+            "timeout": 1728000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__plugin_dashboard-canvas_engine__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "listen"],
+            "asyncRewake": true,
+            "timeout": 1728000
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "listen"],
+            "asyncRewake": true,
+            "timeout": 1728000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "listen"],
+            "asyncRewake": true,
+            "timeout": 1728000
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/dashboard-canvas-engine",
+            "args": ["hook", "listen"],
+            "asyncRewake": true,
+            "timeout": 1728000
+          }
+        ]
+      }
+    ]
+  }
+}

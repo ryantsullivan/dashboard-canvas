@@ -1,0 +1,48 @@
+{
+  "title": "Our donations",
+  "model": [
+    "table Donations from donations.csv date:Date",
+    "given = SUM(Donations[Amount]) \"Given\" currency good:up",
+    "donors = COUNTUNIQUE(Donations[Donor]) \"People who gave\" good:up",
+    "growth = (given - (given AT LAST YEAR)) / (given AT LAST YEAR) \"Growth from last year\" percent good:up",
+    "more_donors = (donors - (donors AT LAST YEAR)) / (donors AT LAST YEAR) \"More people than last year\" percent good:up"
+  ],
+  "questions": [
+    {
+      "asks": "How much was given?",
+      "question": {
+        "metrics": ["given", "growth"]
+      },
+      "for": "change"
+    },
+    {
+      "asks": "By how many people?",
+      "question": {
+        "metrics": ["donors", "more_donors"]
+      },
+      "for": "change"
+    },
+    {
+      "asks": "When was it given?",
+      "question": {
+        "metrics": ["given"],
+        "by": ["Calendar[Month]"]
+      }
+    },
+    {
+      "asks": "How do people give?",
+      "question": {
+        "metrics": ["given"],
+        "by": ["Donations[How]"]
+      },
+      "for": "parts"
+    },
+    {
+      "asks": "Do more people give?",
+      "question": {
+        "metrics": ["donors"],
+        "by": ["Calendar[Month]", "Donations[How]"]
+      }
+    }
+  ]
+}

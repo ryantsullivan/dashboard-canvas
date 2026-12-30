@@ -1,0 +1,46 @@
+{
+  "title": "Price and rating of our tours",
+  "model": [
+    "table Tours from tours.csv",
+    "price = AVERAGE(Tours[Price]) \"Price\" currency",
+    "rating = AVERAGE(Tours[Rating]) \"Rating\" number1 good:up",
+    "bookings = SUM(Tours[Bookings]) \"Bookings\" good:up",
+    "taken = SUM(Tours[Price] * Tours[Bookings]) \"Taken in\" currency good:up"
+  ],
+  "questions": [
+    {
+      "asks": "Do people like expensive tours better?",
+      "question": {
+        "metrics": ["price", "rating"],
+        "by": ["Tours[Tour]"]
+      },
+      "for": "together"
+    },
+    {
+      "asks": "What does each kind get?",
+      "question": {
+        "metrics": ["rating"],
+        "by": ["Tours[Kind]"]
+      }
+    },
+    {
+      "asks": "What does each kind bring in?",
+      "question": {
+        "metrics": ["taken"],
+        "by": ["Tours[Kind]"]
+      }
+    },
+    {
+      "asks": "Which ones could go?",
+      "question": {
+        "metrics": ["rating", "bookings", "price", "taken"],
+        "by": ["Tours[Tour]"],
+        "order": [
+          {
+            "by": "rating"
+          }
+        ]
+      }
+    }
+  ]
+}

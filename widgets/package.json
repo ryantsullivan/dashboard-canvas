@@ -1,0 +1,36 @@
+{
+  "name": "@dashboard-canvas/widgets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "How big numbers, tables, filters and dates look and work.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/widgets.css"
+  },
+  "scripts": {
+    "metrics": "node scripts/metrics.mjs",
+    "demo": "vite demo --config vite.config.ts",
+    "build:demo": "vite build demo --config vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --no-warnings=ExperimentalWarning --test test/*.test.ts",
+    "test:live": "pnpm metrics && pnpm build:demo && playwright test"
+  },
+  "dependencies": {
+    "@canvas/design": "workspace:*",
+    "radix-ui": "1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@dashboard-canvas/board": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

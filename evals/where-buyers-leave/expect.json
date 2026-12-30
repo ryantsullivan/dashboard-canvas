@@ -1,0 +1,41 @@
+{
+  "answers": [
+    {
+      "asks": "How many buy?",
+      "metrics": ["bought"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "Where do we lose them?",
+      "metrics": ["people"],
+      "by": ["Steps[Step]"],
+      "charts": ["funnel"],
+      "screen": "first"
+    },
+    {
+      "asks": "Is it a phone thing?",
+      "metrics": ["bought"],
+      "by": ["Steps[Device]"],
+      "charts": ["columns", "bars"]
+    },
+    {
+      "asks": "Is it getting better?",
+      "metrics": ["bought"],
+      "by": ["Calendar[Week]", "Steps[Device]"],
+      "charts": ["line"]
+    },
+    {
+      "asks": "Where does each device lose them?",
+      "metrics": ["people"],
+      "by": ["Steps[Step]", "Steps[Device]"],
+      "charts": ["cross-tab", "heat-table"]
+    }
+  ],
+  "filters": {
+    "must": ["Steps[Device]"],
+    "never": ["Steps[Step]", "Steps[No]"]
+  },
+  "most": 9
+}

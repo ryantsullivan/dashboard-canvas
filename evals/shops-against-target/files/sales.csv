@@ -1,0 +1,937 @@
+Date,Shop,Line,Revenue,Orders
+2025-01-05,Old Mill,Kayaks,2170.18,26
+2025-01-05,Old Mill,Paddles,482.54,6
+2025-01-05,Old Mill,Clothing,956.95,11
+2025-01-05,Harbor,Kayaks,1894.31,22
+2025-01-05,Harbor,Paddles,550.16,6
+2025-01-05,Harbor,Clothing,664.37,8
+2025-01-05,Station,Kayaks,1162.23,14
+2025-01-05,Station,Paddles,352.98,4
+2025-01-05,Station,Clothing,494.55,6
+2025-01-05,Lakeside,Kayaks,1046.68,12
+2025-01-05,Lakeside,Paddles,250.28,3
+2025-01-05,Lakeside,Clothing,398.67,5
+2025-01-12,Old Mill,Kayaks,1766.94,21
+2025-01-12,Old Mill,Paddles,579.16,7
+2025-01-12,Old Mill,Clothing,850.96,10
+2025-01-12,Harbor,Kayaks,1369.07,16
+2025-01-12,Harbor,Paddles,461.34,5
+2025-01-12,Harbor,Clothing,602.12,7
+2025-01-12,Station,Kayaks,1065.16,13
+2025-01-12,Station,Paddles,359.00,4
+2025-01-12,Station,Clothing,466.03,5
+2025-01-12,Lakeside,Kayaks,765.70,9
+2025-01-12,Lakeside,Paddles,208.23,2
+2025-01-12,Lakeside,Clothing,388.83,5
+2025-01-19,Old Mill,Kayaks,2139.87,25
+2025-01-19,Old Mill,Paddles,674.32,8
+2025-01-19,Old Mill,Clothing,868.89,10
+2025-01-19,Harbor,Kayaks,1401.46,16
+2025-01-19,Harbor,Paddles,492.66,6
+2025-01-19,Harbor,Clothing,741.54,9
+2025-01-19,Station,Kayaks,1226.99,14
+2025-01-19,Station,Paddles,284.49,3
+2025-01-19,Station,Clothing,554.73,7
+2025-01-19,Lakeside,Kayaks,857.71,10
+2025-01-19,Lakeside,Paddles,282.41,3
+2025-01-19,Lakeside,Clothing,479.68,6
+2025-01-26,Old Mill,Kayaks,1849.88,22
+2025-01-26,Old Mill,Paddles,664.27,8
+2025-01-26,Old Mill,Clothing,815.27,10
+2025-01-26,Harbor,Kayaks,1476.36,17
+2025-01-26,Harbor,Paddles,447.26,5
+2025-01-26,Harbor,Clothing,655.08,8
+2025-01-26,Station,Kayaks,957.28,11
+2025-01-26,Station,Paddles,353.68,4
+2025-01-26,Station,Clothing,525.25,6
+2025-01-26,Lakeside,Kayaks,743.45,9
+2025-01-26,Lakeside,Paddles,230.85,3
+2025-01-26,Lakeside,Clothing,328.18,4
+2025-02-02,Old Mill,Kayaks,2166.17,25
+2025-02-02,Old Mill,Paddles,690.48,8
+2025-02-02,Old Mill,Clothing,847.54,10
+2025-02-02,Harbor,Kayaks,1899.60,22
+2025-02-02,Harbor,Paddles,503.81,6
+2025-02-02,Harbor,Clothing,699.66,8
+2025-02-02,Station,Kayaks,1024.13,12
+2025-02-02,Station,Paddles,347.34,4
+2025-02-02,Station,Clothing,601.96,7
+2025-02-02,Lakeside,Kayaks,1021.70,12
+2025-02-02,Lakeside,Paddles,274.49,3
+2025-02-02,Lakeside,Clothing,467.56,6
+2025-02-09,Old Mill,Kayaks,2341.47,28
+2025-02-09,Old Mill,Paddles,706.88,8
+2025-02-09,Old Mill,Clothing,800.71,9
+2025-02-09,Harbor,Kayaks,1295.97,15
+2025-02-09,Harbor,Paddles,531.68,6
+2025-02-09,Harbor,Clothing,668.26,8
+2025-02-09,Station,Kayaks,1281.61,15
+2025-02-09,Station,Paddles,325.65,4
+2025-02-09,Station,Clothing,598.55,7
+2025-02-09,Lakeside,Kayaks,945.18,11
+2025-02-09,Lakeside,Paddles,220.82,3
+2025-02-09,Lakeside,Clothing,428.79,5
+2025-02-16,Old Mill,Kayaks,2436.02,29
+2025-02-16,Old Mill,Paddles,513.67,6
+2025-02-16,Old Mill,Clothing,1127.49,13
+2025-02-16,Harbor,Kayaks,1374.48,16
+2025-02-16,Harbor,Paddles,442.66,5
+2025-02-16,Harbor,Clothing,616.74,7
+2025-02-16,Station,Kayaks,1068.11,13
+2025-02-16,Station,Paddles,301.55,4
+2025-02-16,Station,Clothing,541.80,6
+2025-02-16,Lakeside,Kayaks,876.91,10
+2025-02-16,Lakeside,Paddles,258.06,3
+2025-02-16,Lakeside,Clothing,332.56,4
+2025-02-23,Old Mill,Kayaks,2319.64,27
+2025-02-23,Old Mill,Paddles,687.70,8
+2025-02-23,Old Mill,Clothing,860.53,10
+2025-02-23,Harbor,Kayaks,1375.28,16
+2025-02-23,Harbor,Paddles,426.88,5
+2025-02-23,Harbor,Clothing,842.86,10
+2025-02-23,Station,Kayaks,1018.60,12
+2025-02-23,Station,Paddles,278.12,3
+2025-02-23,Station,Clothing,541.20,6
+2025-02-23,Lakeside,Kayaks,890.89,10
+2025-02-23,Lakeside,Paddles,236.96,3
+2025-02-23,Lakeside,Clothing,339.62,4
+2025-03-02,Old Mill,Kayaks,2011.01,24
+2025-03-02,Old Mill,Paddles,566.30,7
+2025-03-02,Old Mill,Clothing,990.36,12
+2025-03-02,Harbor,Kayaks,1932.89,23
+2025-03-02,Harbor,Paddles,558.67,7
+2025-03-02,Harbor,Clothing,700.90,8
+2025-03-02,Station,Kayaks,1268.35,15
+2025-03-02,Station,Paddles,372.16,4
+2025-03-02,Station,Clothing,512.65,6
+2025-03-02,Lakeside,Kayaks,1109.41,13
+2025-03-02,Lakeside,Paddles,261.02,3
+2025-03-02,Lakeside,Clothing,544.80,6
+2025-03-09,Old Mill,Kayaks,2774.21,33
+2025-03-09,Old Mill,Paddles,786.14,9
+2025-03-09,Old Mill,Clothing,862.47,10
+2025-03-09,Harbor,Kayaks,1577.00,19
+2025-03-09,Harbor,Paddles,427.38,5
+2025-03-09,Harbor,Clothing,988.10,12
+2025-03-09,Station,Kayaks,1178.11,14
+2025-03-09,Station,Paddles,401.28,5
+2025-03-09,Station,Clothing,664.13,8
+2025-03-09,Lakeside,Kayaks,831.94,10
+2025-03-09,Lakeside,Paddles,260.82,3
+2025-03-09,Lakeside,Clothing,522.61,6
+2025-03-16,Old Mill,Kayaks,2625.09,31
+2025-03-16,Old Mill,Paddles,764.72,9
+2025-03-16,Old Mill,Clothing,955.92,11
+2025-03-16,Harbor,Kayaks,1514.37,18
+2025-03-16,Harbor,Paddles,452.83,5
+2025-03-16,Harbor,Clothing,797.52,9
+2025-03-16,Station,Kayaks,1285.74,15
+2025-03-16,Station,Paddles,337.36,4
+2025-03-16,Station,Clothing,668.56,8
+2025-03-16,Lakeside,Kayaks,918.70,11
+2025-03-16,Lakeside,Paddles,337.13,4
+2025-03-16,Lakeside,Clothing,521.15,6
+2025-03-23,Old Mill,Kayaks,2472.72,29
+2025-03-23,Old Mill,Paddles,731.10,9
+2025-03-23,Old Mill,Clothing,961.84,11
+2025-03-23,Harbor,Kayaks,1721.98,20
+2025-03-23,Harbor,Paddles,486.20,6
+2025-03-23,Harbor,Clothing,729.96,9
+2025-03-23,Station,Kayaks,1145.35,13
+2025-03-23,Station,Paddles,432.30,5
+2025-03-23,Station,Clothing,687.50,8
+2025-03-23,Lakeside,Kayaks,858.17,10
+2025-03-23,Lakeside,Paddles,269.98,3
+2025-03-23,Lakeside,Clothing,378.18,4
+2025-03-30,Old Mill,Kayaks,1912.64,23
+2025-03-30,Old Mill,Paddles,762.48,9
+2025-03-30,Old Mill,Clothing,1027.52,12
+2025-03-30,Harbor,Kayaks,1620.90,19
+2025-03-30,Harbor,Paddles,452.68,5
+2025-03-30,Harbor,Clothing,934.11,11
+2025-03-30,Station,Kayaks,1167.10,14
+2025-03-30,Station,Paddles,426.61,5
+2025-03-30,Station,Clothing,585.43,7
+2025-03-30,Lakeside,Kayaks,964.64,11
+2025-03-30,Lakeside,Paddles,311.32,4
+2025-03-30,Lakeside,Clothing,427.01,5
+2025-04-06,Old Mill,Kayaks,2548.25,30
+2025-04-06,Old Mill,Paddles,839.50,10
+2025-04-06,Old Mill,Clothing,1436.96,17
+2025-04-06,Harbor,Kayaks,2439.56,29
+2025-04-06,Harbor,Paddles,522.15,6
+2025-04-06,Harbor,Clothing,883.76,10
+2025-04-06,Station,Kayaks,1608.31,19
+2025-04-06,Station,Paddles,471.63,6
+2025-04-06,Station,Clothing,568.58,7
+2025-04-06,Lakeside,Kayaks,1117.01,13
+2025-04-06,Lakeside,Paddles,340.20,4
+2025-04-06,Lakeside,Clothing,631.98,7
+2025-04-13,Old Mill,Kayaks,3006.27,35
+2025-04-13,Old Mill,Paddles,780.81,9
+2025-04-13,Old Mill,Clothing,1224.82,14
+2025-04-13,Harbor,Kayaks,2271.01,27
+2025-04-13,Harbor,Paddles,512.73,6
+2025-04-13,Harbor,Clothing,1169.89,14
+2025-04-13,Station,Kayaks,1552.31,18
+2025-04-13,Station,Paddles,457.74,5
+2025-04-13,Station,Clothing,740.17,9
+2025-04-13,Lakeside,Kayaks,1020.07,12
+2025-04-13,Lakeside,Paddles,289.93,3
+2025-04-13,Lakeside,Clothing,619.35,7
+2025-04-20,Old Mill,Kayaks,2430.46,29
+2025-04-20,Old Mill,Paddles,897.27,11
+2025-04-20,Old Mill,Clothing,1184.16,14
+2025-04-20,Harbor,Kayaks,2306.11,27
+2025-04-20,Harbor,Paddles,584.04,7
+2025-04-20,Harbor,Clothing,1018.60,12
+2025-04-20,Station,Kayaks,1787.88,21
+2025-04-20,Station,Paddles,369.35,4
+2025-04-20,Station,Clothing,591.05,7
+2025-04-20,Lakeside,Kayaks,1043.57,12
+2025-04-20,Lakeside,Paddles,375.46,4
+2025-04-20,Lakeside,Clothing,450.16,5
+2025-04-27,Old Mill,Kayaks,2869.37,34
+2025-04-27,Old Mill,Paddles,787.77,9
+2025-04-27,Old Mill,Clothing,1444.96,17
+2025-04-27,Harbor,Kayaks,1975.69,23
+2025-04-27,Harbor,Paddles,530.55,6
+2025-04-27,Harbor,Clothing,1199.82,14
+2025-04-27,Station,Kayaks,1819.75,21
+2025-04-27,Station,Paddles,359.11,4
+2025-04-27,Station,Clothing,801.31,9
+2025-04-27,Lakeside,Kayaks,1014.27,12
+2025-04-27,Lakeside,Paddles,334.92,4
+2025-04-27,Lakeside,Clothing,573.84,7
+2025-05-04,Old Mill,Kayaks,3435.38,40
+2025-05-04,Old Mill,Paddles,946.60,11
+2025-05-04,Old Mill,Clothing,1692.15,20
+2025-05-04,Harbor,Kayaks,2234.75,26
+2025-05-04,Harbor,Paddles,697.52,8
+2025-05-04,Harbor,Clothing,1423.21,17
+2025-05-04,Station,Kayaks,1919.23,23
+2025-05-04,Station,Paddles,543.21,6
+2025-05-04,Station,Clothing,686.06,8
+2025-05-04,Lakeside,Kayaks,1245.88,15
+2025-05-04,Lakeside,Paddles,440.71,5
+2025-05-04,Lakeside,Clothing,590.47,7
+2025-05-11,Old Mill,Kayaks,2933.76,35
+2025-05-11,Old Mill,Paddles,1048.06,12
+2025-05-11,Old Mill,Clothing,1629.25,19
+2025-05-11,Harbor,Kayaks,2114.04,25
+2025-05-11,Harbor,Paddles,631.30,7
+2025-05-11,Harbor,Clothing,974.70,11
+2025-05-11,Station,Kayaks,1760.38,21
+2025-05-11,Station,Paddles,572.14,7
+2025-05-11,Station,Clothing,891.17,10
+2025-05-11,Lakeside,Kayaks,1611.40,19
+2025-05-11,Lakeside,Paddles,444.19,5
+2025-05-11,Lakeside,Clothing,705.76,8
+2025-05-18,Old Mill,Kayaks,4026.38,47
+2025-05-18,Old Mill,Paddles,802.88,9
+2025-05-18,Old Mill,Clothing,1788.82,21
+2025-05-18,Harbor,Kayaks,3056.54,36
+2025-05-18,Harbor,Paddles,618.80,7
+2025-05-18,Harbor,Clothing,1354.92,16
+2025-05-18,Station,Kayaks,1862.34,22
+2025-05-18,Station,Paddles,548.20,6
+2025-05-18,Station,Clothing,797.69,9
+2025-05-18,Lakeside,Kayaks,1213.47,14
+2025-05-18,Lakeside,Paddles,349.94,4
+2025-05-18,Lakeside,Clothing,708.48,8
+2025-05-25,Old Mill,Kayaks,3233.46,38
+2025-05-25,Old Mill,Paddles,799.85,9
+2025-05-25,Old Mill,Clothing,1563.50,18
+2025-05-25,Harbor,Kayaks,2670.45,31
+2025-05-25,Harbor,Paddles,820.26,10
+2025-05-25,Harbor,Clothing,1372.90,16
+2025-05-25,Station,Kayaks,1829.91,22
+2025-05-25,Station,Paddles,591.48,7
+2025-05-25,Station,Clothing,693.78,8
+2025-05-25,Lakeside,Kayaks,1381.47,16
+2025-05-25,Lakeside,Paddles,459.41,5
+2025-05-25,Lakeside,Clothing,581.53,7
+2025-06-01,Old Mill,Kayaks,4475.91,53
+2025-06-01,Old Mill,Paddles,1262.70,15
+2025-06-01,Old Mill,Clothing,1495.87,18
+2025-06-01,Harbor,Kayaks,2615.29,31
+2025-06-01,Harbor,Paddles,943.96,11
+2025-06-01,Harbor,Clothing,1116.30,13
+2025-06-01,Station,Kayaks,2348.98,28
+2025-06-01,Station,Paddles,723.09,9
+2025-06-01,Station,Clothing,897.75,11
+2025-06-01,Lakeside,Kayaks,1917.07,23
+2025-06-01,Lakeside,Paddles,547.54,6
+2025-06-01,Lakeside,Clothing,793.37,9
+2025-06-08,Old Mill,Kayaks,3842.77,45
+2025-06-08,Old Mill,Paddles,1179.96,14
+2025-06-08,Old Mill,Clothing,1738.24,20
+2025-06-08,Harbor,Kayaks,2640.78,31
+2025-06-08,Harbor,Paddles,749.12,9
+2025-06-08,Harbor,Clothing,1612.87,19
+2025-06-08,Station,Kayaks,2218.39,26
+2025-06-08,Station,Paddles,500.36,6
+2025-06-08,Station,Clothing,998.31,12
+2025-06-08,Lakeside,Kayaks,1706.83,20
+2025-06-08,Lakeside,Paddles,414.32,5
+2025-06-08,Lakeside,Clothing,650.09,8
+2025-06-15,Old Mill,Kayaks,4599.58,54
+2025-06-15,Old Mill,Paddles,1032.11,12
+2025-06-15,Old Mill,Clothing,1436.04,17
+2025-06-15,Harbor,Kayaks,2987.92,35
+2025-06-15,Harbor,Paddles,813.13,10
+2025-06-15,Harbor,Clothing,1633.76,19
+2025-06-15,Station,Kayaks,2205.14,26
+2025-06-15,Station,Paddles,606.32,7
+2025-06-15,Station,Clothing,769.51,9
+2025-06-15,Lakeside,Kayaks,1734.39,20
+2025-06-15,Lakeside,Paddles,390.48,5
+2025-06-15,Lakeside,Clothing,840.97,10
+2025-06-22,Old Mill,Kayaks,4628.02,54
+2025-06-22,Old Mill,Paddles,989.55,12
+2025-06-22,Old Mill,Clothing,1889.19,22
+2025-06-22,Harbor,Kayaks,3455.99,41
+2025-06-22,Harbor,Paddles,904.31,11
+2025-06-22,Harbor,Clothing,1418.79,17
+2025-06-22,Station,Kayaks,2016.57,24
+2025-06-22,Station,Paddles,639.38,8
+2025-06-22,Station,Clothing,986.76,12
+2025-06-22,Lakeside,Kayaks,1834.10,22
+2025-06-22,Lakeside,Paddles,551.74,6
+2025-06-22,Lakeside,Clothing,722.17,8
+2025-06-29,Old Mill,Kayaks,4295.84,51
+2025-06-29,Old Mill,Paddles,1233.05,15
+2025-06-29,Old Mill,Clothing,1599.78,19
+2025-06-29,Harbor,Kayaks,2586.08,30
+2025-06-29,Harbor,Paddles,1010.38,12
+2025-06-29,Harbor,Clothing,1308.96,15
+2025-06-29,Station,Kayaks,2475.79,29
+2025-06-29,Station,Paddles,613.05,7
+2025-06-29,Station,Clothing,1015.33,12
+2025-06-29,Lakeside,Kayaks,1600.46,19
+2025-06-29,Lakeside,Paddles,405.60,5
+2025-06-29,Lakeside,Clothing,833.62,10
+2025-07-06,Old Mill,Kayaks,4387.81,52
+2025-07-06,Old Mill,Paddles,1350.67,16
+2025-07-06,Old Mill,Clothing,1625.50,19
+2025-07-06,Harbor,Kayaks,2578.39,30
+2025-07-06,Harbor,Paddles,1043.97,12
+2025-07-06,Harbor,Clothing,1636.94,19
+2025-07-06,Station,Kayaks,1997.20,23
+2025-07-06,Station,Paddles,608.19,7
+2025-07-06,Station,Clothing,1131.55,13
+2025-07-06,Lakeside,Kayaks,1437.11,17
+2025-07-06,Lakeside,Paddles,460.45,5
+2025-07-06,Lakeside,Clothing,665.01,8
+2025-07-13,Old Mill,Kayaks,3850.31,45
+2025-07-13,Old Mill,Paddles,1430.51,17
+2025-07-13,Old Mill,Clothing,1772.70,21
+2025-07-13,Harbor,Kayaks,3092.80,36
+2025-07-13,Harbor,Paddles,1000.78,12
+2025-07-13,Harbor,Clothing,1262.50,15
+2025-07-13,Station,Kayaks,2377.54,28
+2025-07-13,Station,Paddles,732.91,9
+2025-07-13,Station,Clothing,1097.29,13
+2025-07-13,Lakeside,Kayaks,1745.36,21
+2025-07-13,Lakeside,Paddles,433.06,5
+2025-07-13,Lakeside,Clothing,779.88,9
+2025-07-20,Old Mill,Kayaks,4869.19,57
+2025-07-20,Old Mill,Paddles,1200.10,14
+2025-07-20,Old Mill,Clothing,2227.11,26
+2025-07-20,Harbor,Kayaks,3849.41,45
+2025-07-20,Harbor,Paddles,976.94,11
+2025-07-20,Harbor,Clothing,1293.86,15
+2025-07-20,Station,Kayaks,2372.68,28
+2025-07-20,Station,Paddles,687.10,8
+2025-07-20,Station,Clothing,1069.26,13
+2025-07-20,Lakeside,Kayaks,2054.48,24
+2025-07-20,Lakeside,Paddles,487.86,6
+2025-07-20,Lakeside,Clothing,943.47,11
+2025-07-27,Old Mill,Kayaks,3420.11,40
+2025-07-27,Old Mill,Paddles,1193.14,14
+2025-07-27,Old Mill,Clothing,1716.86,20
+2025-07-27,Harbor,Kayaks,2586.56,30
+2025-07-27,Harbor,Paddles,937.96,11
+2025-07-27,Harbor,Clothing,1448.51,17
+2025-07-27,Station,Kayaks,2513.95,30
+2025-07-27,Station,Paddles,605.25,7
+2025-07-27,Station,Clothing,1157.62,14
+2025-07-27,Lakeside,Kayaks,2053.35,24
+2025-07-27,Lakeside,Paddles,499.53,6
+2025-07-27,Lakeside,Clothing,708.33,8
+2025-08-03,Old Mill,Kayaks,4265.42,50
+2025-08-03,Old Mill,Paddles,1236.61,15
+2025-08-03,Old Mill,Clothing,1817.10,21
+2025-08-03,Harbor,Kayaks,3804.04,45
+2025-08-03,Harbor,Paddles,993.31,12
+2025-08-03,Harbor,Clothing,1480.86,17
+2025-08-03,Station,Kayaks,2233.95,26
+2025-08-03,Station,Paddles,535.21,6
+2025-08-03,Station,Clothing,989.78,12
+2025-08-03,Lakeside,Kayaks,1550.40,18
+2025-08-03,Lakeside,Paddles,525.65,6
+2025-08-03,Lakeside,Clothing,659.77,8
+2025-08-10,Old Mill,Kayaks,4270.72,50
+2025-08-10,Old Mill,Paddles,1140.13,13
+2025-08-10,Old Mill,Clothing,1960.54,23
+2025-08-10,Harbor,Kayaks,2860.56,34
+2025-08-10,Harbor,Paddles,801.35,9
+2025-08-10,Harbor,Clothing,1339.14,16
+2025-08-10,Station,Kayaks,2073.68,24
+2025-08-10,Station,Paddles,600.83,7
+2025-08-10,Station,Clothing,1083.53,13
+2025-08-10,Lakeside,Kayaks,1826.91,21
+2025-08-10,Lakeside,Paddles,428.32,5
+2025-08-10,Lakeside,Clothing,773.76,9
+2025-08-17,Old Mill,Kayaks,3623.76,43
+2025-08-17,Old Mill,Paddles,1354.76,16
+2025-08-17,Old Mill,Clothing,1943.45,23
+2025-08-17,Harbor,Kayaks,2832.59,33
+2025-08-17,Harbor,Paddles,930.85,11
+2025-08-17,Harbor,Clothing,1180.30,14
+2025-08-17,Station,Kayaks,1929.33,23
+2025-08-17,Station,Paddles,617.49,7
+2025-08-17,Station,Clothing,1065.37,13
+2025-08-17,Lakeside,Kayaks,2104.85,25
+2025-08-17,Lakeside,Paddles,489.65,6
+2025-08-17,Lakeside,Clothing,844.64,10
+2025-08-24,Old Mill,Kayaks,4204.30,49
+2025-08-24,Old Mill,Paddles,1170.88,14
+2025-08-24,Old Mill,Clothing,1830.76,22
+2025-08-24,Harbor,Kayaks,2656.48,31
+2025-08-24,Harbor,Paddles,976.13,11
+2025-08-24,Harbor,Clothing,1560.46,18
+2025-08-24,Station,Kayaks,2248.37,26
+2025-08-24,Station,Paddles,532.99,6
+2025-08-24,Station,Clothing,953.09,11
+2025-08-24,Lakeside,Kayaks,1471.94,17
+2025-08-24,Lakeside,Paddles,542.59,6
+2025-08-24,Lakeside,Clothing,967.53,11
+2025-08-31,Old Mill,Kayaks,4872.19,57
+2025-08-31,Old Mill,Paddles,1210.16,14
+2025-08-31,Old Mill,Clothing,2142.48,25
+2025-08-31,Harbor,Kayaks,3202.11,38
+2025-08-31,Harbor,Paddles,756.74,9
+2025-08-31,Harbor,Clothing,1329.66,16
+2025-08-31,Station,Kayaks,2632.84,31
+2025-08-31,Station,Paddles,537.48,6
+2025-08-31,Station,Clothing,967.04,11
+2025-08-31,Lakeside,Kayaks,2005.62,24
+2025-08-31,Lakeside,Paddles,589.44,7
+2025-08-31,Lakeside,Clothing,775.37,9
+2025-09-07,Old Mill,Kayaks,4289.40,50
+2025-09-07,Old Mill,Paddles,1281.54,15
+2025-09-07,Old Mill,Clothing,1872.61,22
+2025-09-07,Harbor,Kayaks,2610.68,31
+2025-09-07,Harbor,Paddles,719.06,8
+2025-09-07,Harbor,Clothing,1196.10,14
+2025-09-07,Station,Kayaks,2200.73,26
+2025-09-07,Station,Paddles,607.42,7
+2025-09-07,Station,Clothing,964.86,11
+2025-09-07,Lakeside,Kayaks,1615.98,19
+2025-09-07,Lakeside,Paddles,447.68,5
+2025-09-07,Lakeside,Clothing,793.53,9
+2025-09-14,Old Mill,Kayaks,4320.67,51
+2025-09-14,Old Mill,Paddles,1279.71,15
+2025-09-14,Old Mill,Clothing,1487.90,18
+2025-09-14,Harbor,Kayaks,3444.71,41
+2025-09-14,Harbor,Paddles,890.05,10
+2025-09-14,Harbor,Clothing,1291.03,15
+2025-09-14,Station,Kayaks,2410.02,28
+2025-09-14,Station,Paddles,614.09,7
+2025-09-14,Station,Clothing,902.96,11
+2025-09-14,Lakeside,Kayaks,1554.99,18
+2025-09-14,Lakeside,Paddles,542.68,6
+2025-09-14,Lakeside,Clothing,774.36,9
+2025-09-21,Old Mill,Kayaks,4435.59,52
+2025-09-21,Old Mill,Paddles,1008.08,12
+2025-09-21,Old Mill,Clothing,2064.21,24
+2025-09-21,Harbor,Kayaks,2891.85,34
+2025-09-21,Harbor,Paddles,959.99,11
+2025-09-21,Harbor,Clothing,1170.93,14
+2025-09-21,Station,Kayaks,1924.46,23
+2025-09-21,Station,Paddles,567.93,7
+2025-09-21,Station,Clothing,1034.62,12
+2025-09-21,Lakeside,Kayaks,1559.59,18
+2025-09-21,Lakeside,Paddles,481.25,6
+2025-09-21,Lakeside,Clothing,745.57,9
+2025-09-28,Old Mill,Kayaks,3638.55,43
+2025-09-28,Old Mill,Paddles,1230.12,14
+2025-09-28,Old Mill,Clothing,1925.92,23
+2025-09-28,Harbor,Kayaks,3570.99,42
+2025-09-28,Harbor,Paddles,724.09,9
+2025-09-28,Harbor,Clothing,1633.22,19
+2025-09-28,Station,Kayaks,1921.57,23
+2025-09-28,Station,Paddles,513.00,6
+2025-09-28,Station,Clothing,917.80,11
+2025-09-28,Lakeside,Kayaks,1754.91,21
+2025-09-28,Lakeside,Paddles,457.91,5
+2025-09-28,Lakeside,Clothing,763.83,9
+2025-10-05,Old Mill,Kayaks,3218.02,38
+2025-10-05,Old Mill,Paddles,1074.96,13
+2025-10-05,Old Mill,Clothing,1818.78,21
+2025-10-05,Harbor,Kayaks,2874.58,34
+2025-10-05,Harbor,Paddles,640.65,8
+2025-10-05,Harbor,Clothing,1116.20,13
+2025-10-05,Station,Kayaks,1678.03,20
+2025-10-05,Station,Paddles,464.90,5
+2025-10-05,Station,Clothing,850.35,10
+2025-10-05,Lakeside,Kayaks,1182.49,14
+2025-10-05,Lakeside,Paddles,348.05,4
+2025-10-05,Lakeside,Clothing,614.73,7
+2025-10-12,Old Mill,Kayaks,3285.00,39
+2025-10-12,Old Mill,Paddles,905.78,11
+2025-10-12,Old Mill,Clothing,1664.92,20
+2025-10-12,Harbor,Kayaks,2332.91,27
+2025-10-12,Harbor,Paddles,624.01,7
+2025-10-12,Harbor,Clothing,1274.22,15
+2025-10-12,Station,Kayaks,1869.02,22
+2025-10-12,Station,Paddles,636.26,7
+2025-10-12,Station,Clothing,941.16,11
+2025-10-12,Lakeside,Kayaks,1375.06,16
+2025-10-12,Lakeside,Paddles,417.69,5
+2025-10-12,Lakeside,Clothing,681.80,8
+2025-10-19,Old Mill,Kayaks,3597.26,42
+2025-10-19,Old Mill,Paddles,822.21,10
+2025-10-19,Old Mill,Clothing,1646.30,19
+2025-10-19,Harbor,Kayaks,2473.11,29
+2025-10-19,Harbor,Paddles,691.55,8
+2025-10-19,Harbor,Clothing,1319.69,16
+2025-10-19,Station,Kayaks,2112.37,25
+2025-10-19,Station,Paddles,498.83,6
+2025-10-19,Station,Clothing,927.05,11
+2025-10-19,Lakeside,Kayaks,1664.41,20
+2025-10-19,Lakeside,Paddles,501.53,6
+2025-10-19,Lakeside,Clothing,751.11,9
+2025-10-26,Old Mill,Kayaks,3845.03,45
+2025-10-26,Old Mill,Paddles,968.70,11
+2025-10-26,Old Mill,Clothing,1507.38,18
+2025-10-26,Harbor,Kayaks,2321.93,27
+2025-10-26,Harbor,Paddles,884.92,10
+2025-10-26,Harbor,Clothing,1312.91,15
+2025-10-26,Station,Kayaks,1501.19,18
+2025-10-26,Station,Paddles,480.84,6
+2025-10-26,Station,Clothing,953.56,11
+2025-10-26,Lakeside,Kayaks,1511.83,18
+2025-10-26,Lakeside,Paddles,464.76,5
+2025-10-26,Lakeside,Clothing,529.31,6
+2025-11-02,Old Mill,Kayaks,2997.10,35
+2025-11-02,Old Mill,Paddles,853.88,10
+2025-11-02,Old Mill,Clothing,1065.14,13
+2025-11-02,Harbor,Kayaks,1944.97,23
+2025-11-02,Harbor,Paddles,520.78,6
+2025-11-02,Harbor,Clothing,1090.28,13
+2025-11-02,Station,Kayaks,1267.22,15
+2025-11-02,Station,Paddles,515.24,6
+2025-11-02,Station,Clothing,615.86,7
+2025-11-02,Lakeside,Kayaks,1144.63,13
+2025-11-02,Lakeside,Paddles,286.24,3
+2025-11-02,Lakeside,Clothing,578.34,7
+2025-11-09,Old Mill,Kayaks,3046.45,36
+2025-11-09,Old Mill,Paddles,948.60,11
+2025-11-09,Old Mill,Clothing,1520.06,18
+2025-11-09,Harbor,Kayaks,1809.78,21
+2025-11-09,Harbor,Paddles,740.72,9
+2025-11-09,Harbor,Clothing,1060.22,12
+2025-11-09,Station,Kayaks,1598.85,19
+2025-11-09,Station,Paddles,412.48,5
+2025-11-09,Station,Clothing,575.19,7
+2025-11-09,Lakeside,Kayaks,1349.27,16
+2025-11-09,Lakeside,Paddles,306.71,4
+2025-11-09,Lakeside,Clothing,590.38,7
+2025-11-16,Old Mill,Kayaks,3284.44,39
+2025-11-16,Old Mill,Paddles,758.29,9
+2025-11-16,Old Mill,Clothing,1250.75,15
+2025-11-16,Harbor,Kayaks,2577.70,30
+2025-11-16,Harbor,Paddles,731.64,9
+2025-11-16,Harbor,Clothing,850.57,10
+2025-11-16,Station,Kayaks,1696.85,20
+2025-11-16,Station,Paddles,372.58,4
+2025-11-16,Station,Clothing,716.17,8
+2025-11-16,Lakeside,Kayaks,1133.14,13
+2025-11-16,Lakeside,Paddles,303.21,4
+2025-11-16,Lakeside,Clothing,461.55,5
+2025-11-23,Old Mill,Kayaks,2487.60,29
+2025-11-23,Old Mill,Paddles,796.58,9
+2025-11-23,Old Mill,Clothing,1329.79,16
+2025-11-23,Harbor,Kayaks,1866.43,22
+2025-11-23,Harbor,Paddles,749.93,9
+2025-11-23,Harbor,Clothing,931.92,11
+2025-11-23,Station,Kayaks,1253.07,15
+2025-11-23,Station,Paddles,435.18,5
+2025-11-23,Station,Clothing,616.48,7
+2025-11-23,Lakeside,Kayaks,1125.64,13
+2025-11-23,Lakeside,Paddles,280.53,3
+2025-11-23,Lakeside,Clothing,580.31,7
+2025-11-30,Old Mill,Kayaks,3359.43,40
+2025-11-30,Old Mill,Paddles,984.05,12
+2025-11-30,Old Mill,Clothing,1160.36,14
+2025-11-30,Harbor,Kayaks,2434.13,29
+2025-11-30,Harbor,Paddles,650.49,8
+2025-11-30,Harbor,Clothing,899.28,11
+2025-11-30,Station,Kayaks,1766.08,21
+2025-11-30,Station,Paddles,366.64,4
+2025-11-30,Station,Clothing,582.00,7
+2025-11-30,Lakeside,Kayaks,990.26,12
+2025-11-30,Lakeside,Paddles,336.06,4
+2025-11-30,Lakeside,Clothing,622.31,7
+2025-12-07,Old Mill,Kayaks,2499.60,29
+2025-12-07,Old Mill,Paddles,627.72,7
+2025-12-07,Old Mill,Clothing,1015.97,12
+2025-12-07,Harbor,Kayaks,1768.14,21
+2025-12-07,Harbor,Paddles,502.31,6
+2025-12-07,Harbor,Clothing,858.14,10
+2025-12-07,Station,Kayaks,1251.51,15
+2025-12-07,Station,Paddles,404.55,5
+2025-12-07,Station,Clothing,624.94,7
+2025-12-07,Lakeside,Kayaks,1077.62,13
+2025-12-07,Lakeside,Paddles,238.52,3
+2025-12-07,Lakeside,Clothing,445.22,5
+2025-12-14,Old Mill,Kayaks,2272.95,27
+2025-12-14,Old Mill,Paddles,663.48,8
+2025-12-14,Old Mill,Clothing,1228.01,14
+2025-12-14,Harbor,Kayaks,1953.16,23
+2025-12-14,Harbor,Paddles,466.26,5
+2025-12-14,Harbor,Clothing,979.72,12
+2025-12-14,Station,Kayaks,1374.36,16
+2025-12-14,Station,Paddles,429.18,5
+2025-12-14,Station,Clothing,503.28,6
+2025-12-14,Lakeside,Kayaks,1181.98,14
+2025-12-14,Lakeside,Paddles,234.36,3
+2025-12-14,Lakeside,Clothing,449.52,5
+2025-12-21,Old Mill,Kayaks,2022.80,24
+2025-12-21,Old Mill,Paddles,718.05,8
+2025-12-21,Old Mill,Clothing,888.29,10
+2025-12-21,Harbor,Kayaks,1886.80,22
+2025-12-21,Harbor,Paddles,447.66,5
+2025-12-21,Harbor,Clothing,703.13,8
+2025-12-21,Station,Kayaks,1183.50,14
+2025-12-21,Station,Paddles,360.71,4
+2025-12-21,Station,Clothing,526.32,6
+2025-12-21,Lakeside,Kayaks,1042.09,12
+2025-12-21,Lakeside,Paddles,242.61,3
+2025-12-21,Lakeside,Clothing,389.89,5
+2025-12-28,Old Mill,Kayaks,2134.12,25
+2025-12-28,Old Mill,Paddles,736.56,9
+2025-12-28,Old Mill,Clothing,1212.85,14
+2025-12-28,Harbor,Kayaks,1791.40,21
+2025-12-28,Harbor,Paddles,521.56,6
+2025-12-28,Harbor,Clothing,991.38,12
+2025-12-28,Station,Kayaks,1394.19,16
+2025-12-28,Station,Paddles,305.57,4
+2025-12-28,Station,Clothing,684.87,8
+2025-12-28,Lakeside,Kayaks,841.43,10
+2025-12-28,Lakeside,Paddles,255.36,3
+2025-12-28,Lakeside,Clothing,462.06,5
+2026-01-04,Old Mill,Kayaks,2373.36,28
+2026-01-04,Old Mill,Paddles,699.95,8
+2026-01-04,Old Mill,Clothing,890.90,10
+2026-01-04,Harbor,Kayaks,1561.07,18
+2026-01-04,Harbor,Paddles,513.90,6
+2026-01-04,Harbor,Clothing,814.49,10
+2026-01-04,Station,Kayaks,896.78,11
+2026-01-04,Station,Paddles,281.70,3
+2026-01-04,Station,Clothing,474.91,6
+2026-01-04,Lakeside,Kayaks,1242.10,15
+2026-01-04,Lakeside,Paddles,324.41,4
+2026-01-04,Lakeside,Clothing,558.71,7
+2026-01-11,Old Mill,Kayaks,2546.94,30
+2026-01-11,Old Mill,Paddles,741.28,9
+2026-01-11,Old Mill,Clothing,986.71,12
+2026-01-11,Harbor,Kayaks,1902.99,22
+2026-01-11,Harbor,Paddles,538.88,6
+2026-01-11,Harbor,Clothing,756.49,9
+2026-01-11,Station,Kayaks,892.60,11
+2026-01-11,Station,Paddles,312.88,4
+2026-01-11,Station,Clothing,515.18,6
+2026-01-11,Lakeside,Kayaks,1221.29,14
+2026-01-11,Lakeside,Paddles,252.47,3
+2026-01-11,Lakeside,Clothing,546.45,6
+2026-01-18,Old Mill,Kayaks,2299.07,27
+2026-01-18,Old Mill,Paddles,646.36,8
+2026-01-18,Old Mill,Clothing,907.76,11
+2026-01-18,Harbor,Kayaks,1599.61,19
+2026-01-18,Harbor,Paddles,473.28,6
+2026-01-18,Harbor,Clothing,674.05,8
+2026-01-18,Station,Kayaks,959.82,11
+2026-01-18,Station,Paddles,332.27,4
+2026-01-18,Station,Clothing,446.64,5
+2026-01-18,Lakeside,Kayaks,855.68,10
+2026-01-18,Lakeside,Paddles,366.26,4
+2026-01-18,Lakeside,Clothing,487.42,6
+2026-01-25,Old Mill,Kayaks,2483.76,29
+2026-01-25,Old Mill,Paddles,544.01,6
+2026-01-25,Old Mill,Clothing,1179.04,14
+2026-01-25,Harbor,Kayaks,1858.14,22
+2026-01-25,Harbor,Paddles,535.99,6
+2026-01-25,Harbor,Clothing,886.49,10
+2026-01-25,Station,Kayaks,1109.33,13
+2026-01-25,Station,Paddles,297.40,3
+2026-01-25,Station,Clothing,356.33,4
+2026-01-25,Lakeside,Kayaks,1126.10,13
+2026-01-25,Lakeside,Paddles,301.24,4
+2026-01-25,Lakeside,Clothing,569.53,7
+2026-02-01,Old Mill,Kayaks,2365.71,28
+2026-02-01,Old Mill,Paddles,708.24,8
+2026-02-01,Old Mill,Clothing,921.90,11
+2026-02-01,Harbor,Kayaks,1815.12,21
+2026-02-01,Harbor,Paddles,420.19,5
+2026-02-01,Harbor,Clothing,763.76,9
+2026-02-01,Station,Kayaks,864.44,10
+2026-02-01,Station,Paddles,245.49,3
+2026-02-01,Station,Clothing,418.00,5
+2026-02-01,Lakeside,Kayaks,881.64,10
+2026-02-01,Lakeside,Paddles,249.03,3
+2026-02-01,Lakeside,Clothing,462.46,5
+2026-02-08,Old Mill,Kayaks,1908.03,22
+2026-02-08,Old Mill,Paddles,711.11,8
+2026-02-08,Old Mill,Clothing,918.61,11
+2026-02-08,Harbor,Kayaks,1518.31,18
+2026-02-08,Harbor,Paddles,472.37,6
+2026-02-08,Harbor,Clothing,866.27,10
+2026-02-08,Station,Kayaks,975.91,11
+2026-02-08,Station,Paddles,330.43,4
+2026-02-08,Station,Clothing,415.66,5
+2026-02-08,Lakeside,Kayaks,995.35,12
+2026-02-08,Lakeside,Paddles,306.34,4
+2026-02-08,Lakeside,Clothing,442.09,5
+2026-02-15,Old Mill,Kayaks,2205.99,26
+2026-02-15,Old Mill,Paddles,697.28,8
+2026-02-15,Old Mill,Clothing,1038.18,12
+2026-02-15,Harbor,Kayaks,1649.31,19
+2026-02-15,Harbor,Paddles,408.49,5
+2026-02-15,Harbor,Clothing,689.38,8
+2026-02-15,Station,Kayaks,981.45,12
+2026-02-15,Station,Paddles,227.78,3
+2026-02-15,Station,Clothing,376.40,4
+2026-02-15,Lakeside,Kayaks,937.30,11
+2026-02-15,Lakeside,Paddles,319.24,4
+2026-02-15,Lakeside,Clothing,453.38,5
+2026-02-22,Old Mill,Kayaks,1896.66,22
+2026-02-22,Old Mill,Paddles,791.94,9
+2026-02-22,Old Mill,Clothing,867.07,10
+2026-02-22,Harbor,Kayaks,1379.52,16
+2026-02-22,Harbor,Paddles,550.38,6
+2026-02-22,Harbor,Clothing,660.86,8
+2026-02-22,Station,Kayaks,817.09,10
+2026-02-22,Station,Paddles,305.75,4
+2026-02-22,Station,Clothing,453.23,5
+2026-02-22,Lakeside,Kayaks,1150.28,14
+2026-02-22,Lakeside,Paddles,271.92,3
+2026-02-22,Lakeside,Clothing,515.42,6
+2026-03-01,Old Mill,Kayaks,2469.05,29
+2026-03-01,Old Mill,Paddles,907.04,11
+2026-03-01,Old Mill,Clothing,1329.61,16
+2026-03-01,Harbor,Kayaks,1684.09,20
+2026-03-01,Harbor,Paddles,494.72,6
+2026-03-01,Harbor,Clothing,803.22,9
+2026-03-01,Station,Kayaks,987.92,12
+2026-03-01,Station,Paddles,337.83,4
+2026-03-01,Station,Clothing,399.25,5
+2026-03-01,Lakeside,Kayaks,1074.85,13
+2026-03-01,Lakeside,Paddles,416.61,5
+2026-03-01,Lakeside,Clothing,531.92,6
+2026-03-08,Old Mill,Kayaks,2423.37,29
+2026-03-08,Old Mill,Paddles,820.31,10
+2026-03-08,Old Mill,Clothing,1323.64,16
+2026-03-08,Harbor,Kayaks,1730.16,20
+2026-03-08,Harbor,Paddles,592.11,7
+2026-03-08,Harbor,Clothing,1029.54,12
+2026-03-08,Station,Kayaks,1170.74,14
+2026-03-08,Station,Paddles,263.68,3
+2026-03-08,Station,Clothing,529.95,6
+2026-03-08,Lakeside,Kayaks,1080.95,13
+2026-03-08,Lakeside,Paddles,343.97,4
+2026-03-08,Lakeside,Clothing,521.32,6
+2026-03-15,Old Mill,Kayaks,3139.58,37
+2026-03-15,Old Mill,Paddles,769.09,9
+2026-03-15,Old Mill,Clothing,1161.86,14
+2026-03-15,Harbor,Kayaks,2217.26,26
+2026-03-15,Harbor,Paddles,454.62,5
+2026-03-15,Harbor,Clothing,827.94,10
+2026-03-15,Station,Kayaks,1218.37,14
+2026-03-15,Station,Paddles,374.67,4
+2026-03-15,Station,Clothing,417.32,5
+2026-03-15,Lakeside,Kayaks,1256.37,15
+2026-03-15,Lakeside,Paddles,314.77,4
+2026-03-15,Lakeside,Clothing,646.46,8
+2026-03-22,Old Mill,Kayaks,2238.25,26
+2026-03-22,Old Mill,Paddles,637.37,7
+2026-03-22,Old Mill,Clothing,1246.03,15
+2026-03-22,Harbor,Kayaks,1592.09,19
+2026-03-22,Harbor,Paddles,584.35,7
+2026-03-22,Harbor,Clothing,794.45,9
+2026-03-22,Station,Kayaks,881.12,10
+2026-03-22,Station,Paddles,297.91,4
+2026-03-22,Station,Clothing,473.01,6
+2026-03-22,Lakeside,Kayaks,1310.84,15
+2026-03-22,Lakeside,Paddles,385.88,5
+2026-03-22,Lakeside,Clothing,556.85,7
+2026-03-29,Old Mill,Kayaks,2859.22,34
+2026-03-29,Old Mill,Paddles,918.18,11
+2026-03-29,Old Mill,Clothing,1090.21,13
+2026-03-29,Harbor,Kayaks,2222.37,26
+2026-03-29,Harbor,Paddles,529.54,6
+2026-03-29,Harbor,Clothing,914.44,11
+2026-03-29,Station,Kayaks,996.37,12
+2026-03-29,Station,Paddles,355.40,4
+2026-03-29,Station,Clothing,491.13,6
+2026-03-29,Lakeside,Kayaks,1308.77,15
+2026-03-29,Lakeside,Paddles,362.82,4
+2026-03-29,Lakeside,Clothing,584.96,7
+2026-04-05,Old Mill,Kayaks,3565.09,42
+2026-04-05,Old Mill,Paddles,840.38,10
+2026-04-05,Old Mill,Clothing,1363.32,16
+2026-04-05,Harbor,Kayaks,2093.05,25
+2026-04-05,Harbor,Paddles,724.84,9
+2026-04-05,Harbor,Clothing,1098.89,13
+2026-04-05,Station,Kayaks,1249.37,15
+2026-04-05,Station,Paddles,429.58,5
+2026-04-05,Station,Clothing,647.22,8
+2026-04-05,Lakeside,Kayaks,1161.46,14
+2026-04-05,Lakeside,Paddles,449.52,5
+2026-04-05,Lakeside,Clothing,789.64,9
+2026-04-12,Old Mill,Kayaks,3452.22,41
+2026-04-12,Old Mill,Paddles,887.90,10
+2026-04-12,Old Mill,Clothing,1261.20,15
+2026-04-12,Harbor,Kayaks,2515.31,30
+2026-04-12,Harbor,Paddles,620.24,7
+2026-04-12,Harbor,Clothing,1177.33,14
+2026-04-12,Station,Kayaks,1176.24,14
+2026-04-12,Station,Paddles,424.74,5
+2026-04-12,Station,Clothing,525.61,6
+2026-04-12,Lakeside,Kayaks,1544.01,18
+2026-04-12,Lakeside,Paddles,339.53,4
+2026-04-12,Lakeside,Clothing,623.19,7
+2026-04-19,Old Mill,Kayaks,2908.92,34
+2026-04-19,Old Mill,Paddles,889.98,10
+2026-04-19,Old Mill,Clothing,1575.05,19
+2026-04-19,Harbor,Kayaks,1895.93,22
+2026-04-19,Harbor,Paddles,647.43,8
+2026-04-19,Harbor,Clothing,1026.25,12
+2026-04-19,Station,Kayaks,1161.36,14
+2026-04-19,Station,Paddles,414.77,5
+2026-04-19,Station,Clothing,534.14,6
+2026-04-19,Lakeside,Kayaks,1714.80,20
+2026-04-19,Lakeside,Paddles,364.99,4
+2026-04-19,Lakeside,Clothing,766.90,9
+2026-04-26,Old Mill,Kayaks,3364.22,40
+2026-04-26,Old Mill,Paddles,1034.60,12
+2026-04-26,Old Mill,Clothing,1348.18,16
+2026-04-26,Harbor,Kayaks,2108.38,25
+2026-04-26,Harbor,Paddles,565.56,7
+2026-04-26,Harbor,Clothing,989.45,12
+2026-04-26,Station,Kayaks,1489.30,18
+2026-04-26,Station,Paddles,406.45,5
+2026-04-26,Station,Clothing,536.41,6
+2026-04-26,Lakeside,Kayaks,1528.04,18
+2026-04-26,Lakeside,Paddles,436.99,5
+2026-04-26,Lakeside,Clothing,626.29,7
+2026-05-03,Old Mill,Kayaks,4562.48,54
+2026-05-03,Old Mill,Paddles,1085.04,13
+2026-05-03,Old Mill,Clothing,1948.18,23
+2026-05-03,Harbor,Kayaks,3132.62,37
+2026-05-03,Harbor,Paddles,822.36,10
+2026-05-03,Harbor,Clothing,1343.43,16
+2026-05-03,Station,Kayaks,1671.38,20
+2026-05-03,Station,Paddles,523.58,6
+2026-05-03,Station,Clothing,839.04,10
+2026-05-03,Lakeside,Kayaks,2014.17,24
+2026-05-03,Lakeside,Paddles,576.08,7
+2026-05-03,Lakeside,Clothing,846.32,10
+2026-05-10,Old Mill,Kayaks,3722.00,44
+2026-05-10,Old Mill,Paddles,982.60,12
+2026-05-10,Old Mill,Clothing,1549.31,18
+2026-05-10,Harbor,Kayaks,3106.80,37
+2026-05-10,Harbor,Paddles,679.10,8
+2026-05-10,Harbor,Clothing,1108.56,13
+2026-05-10,Station,Kayaks,1625.34,19
+2026-05-10,Station,Paddles,370.92,4
+2026-05-10,Station,Clothing,842.39,10
+2026-05-10,Lakeside,Kayaks,1907.47,22
+2026-05-10,Lakeside,Paddles,574.30,7
+2026-05-10,Lakeside,Clothing,819.61,10
+2026-05-17,Old Mill,Kayaks,3491.30,41
+2026-05-17,Old Mill,Paddles,1301.10,15
+2026-05-17,Old Mill,Clothing,1528.44,18
+2026-05-17,Harbor,Kayaks,2897.10,34
+2026-05-17,Harbor,Paddles,666.63,8
+2026-05-17,Harbor,Clothing,1358.75,16
+2026-05-17,Station,Kayaks,1701.72,20
+2026-05-17,Station,Paddles,416.58,5
+2026-05-17,Station,Clothing,781.12,9
+2026-05-17,Lakeside,Kayaks,1766.39,21
+2026-05-17,Lakeside,Paddles,580.36,7
+2026-05-17,Lakeside,Clothing,721.55,8
+2026-05-24,Old Mill,Kayaks,3472.22,41
+2026-05-24,Old Mill,Paddles,1046.43,12
+2026-05-24,Old Mill,Clothing,1916.43,23
+2026-05-24,Harbor,Kayaks,2871.55,34
+2026-05-24,Harbor,Paddles,848.62,10
+2026-05-24,Harbor,Clothing,1008.65,12
+2026-05-24,Station,Kayaks,1827.16,21
+2026-05-24,Station,Paddles,517.69,6
+2026-05-24,Station,Clothing,646.67,8
+2026-05-24,Lakeside,Kayaks,1796.98,21
+2026-05-24,Lakeside,Paddles,442.51,5
+2026-05-24,Lakeside,Clothing,685.51,8
+2026-05-31,Old Mill,Kayaks,3533.03,42
+2026-05-31,Old Mill,Paddles,930.54,11
+2026-05-31,Old Mill,Clothing,1513.49,18
+2026-05-31,Harbor,Kayaks,2815.23,33
+2026-05-31,Harbor,Paddles,718.70,8
+2026-05-31,Harbor,Clothing,1196.32,14
+2026-05-31,Station,Kayaks,1682.77,20
+2026-05-31,Station,Paddles,531.05,6
+2026-05-31,Station,Clothing,670.11,8
+2026-05-31,Lakeside,Kayaks,2007.12,24
+2026-05-31,Lakeside,Paddles,493.06,6
+2026-05-31,Lakeside,Clothing,789.65,9
+2026-06-07,Old Mill,Kayaks,5187.67,61
+2026-06-07,Old Mill,Paddles,1226.96,14
+2026-06-07,Old Mill,Clothing,2325.45,27
+2026-06-07,Harbor,Kayaks,3152.14,37
+2026-06-07,Harbor,Paddles,877.83,10
+2026-06-07,Harbor,Clothing,1156.75,14
+2026-06-07,Station,Kayaks,1711.62,20
+2026-06-07,Station,Paddles,519.77,6
+2026-06-07,Station,Clothing,764.37,9
+2026-06-07,Lakeside,Kayaks,1991.44,23
+2026-06-07,Lakeside,Paddles,602.69,7
+2026-06-07,Lakeside,Clothing,1076.24,13
+2026-06-14,Old Mill,Kayaks,4038.47,48
+2026-06-14,Old Mill,Paddles,1017.99,12
+2026-06-14,Old Mill,Clothing,2160.38,25
+2026-06-14,Harbor,Kayaks,2553.80,30
+2026-06-14,Harbor,Paddles,780.17,9
+2026-06-14,Harbor,Clothing,1640.45,19
+2026-06-14,Station,Kayaks,2079.22,24
+2026-06-14,Station,Paddles,589.16,7
+2026-06-14,Station,Clothing,879.29,10
+2026-06-14,Lakeside,Kayaks,2353.79,28
+2026-06-14,Lakeside,Paddles,462.97,5
+2026-06-14,Lakeside,Clothing,990.71,12
+2026-06-21,Old Mill,Kayaks,3528.59,42
+2026-06-21,Old Mill,Paddles,1096.75,13
+2026-06-21,Old Mill,Clothing,1999.94,24
+2026-06-21,Harbor,Kayaks,2776.78,33
+2026-06-21,Harbor,Paddles,932.64,11
+2026-06-21,Harbor,Clothing,1618.52,19
+2026-06-21,Station,Kayaks,1700.38,20
+2026-06-21,Station,Paddles,622.29,7
+2026-06-21,Station,Clothing,700.61,8
+2026-06-21,Lakeside,Kayaks,1592.97,19
+2026-06-21,Lakeside,Paddles,577.42,7
+2026-06-21,Lakeside,Clothing,959.35,11
+2026-06-28,Old Mill,Kayaks,4635.71,55
+2026-06-28,Old Mill,Paddles,1188.40,14
+2026-06-28,Old Mill,Clothing,1615.89,19
+2026-06-28,Harbor,Kayaks,3194.06,38
+2026-06-28,Harbor,Paddles,1025.92,12
+2026-06-28,Harbor,Clothing,1622.25,19
+2026-06-28,Station,Kayaks,1787.92,21
+2026-06-28,Station,Paddles,443.69,5
+2026-06-28,Station,Clothing,720.67,8
+2026-06-28,Lakeside,Kayaks,1639.51,19
+2026-06-28,Lakeside,Paddles,580.43,7
+2026-06-28,Lakeside,Clothing,769.44,9

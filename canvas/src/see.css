@@ -1,0 +1,9 @@
+/* The page as the AI sees it: what is on it, without the frame. */
+.db-see {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding-bottom: 1px;
+  background: var(--color-canvas);
+  font-family: var(--font-sans);
+}

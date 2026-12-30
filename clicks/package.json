@@ -1,0 +1,23 @@
+{
+  "name": "@dashboard-canvas/clicks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What a click on a chart does to the questions of its page.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --no-warnings=ExperimentalWarning --test test/clicks.test.ts test/filters.test.ts",
+    "engine": "cargo build --locked --profile page -p canvas-metrics-wasm --target wasm32-unknown-unknown --manifest-path ../vendor/canvas-design/engine/Cargo.toml --target-dir ../target/metrics",
+    "test:engine": "pnpm engine && node --no-warnings=ExperimentalWarning --test test/show.test.ts test/random.test.ts"
+  },
+  "dependencies": {
+    "@canvas/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3"
+  }
+}

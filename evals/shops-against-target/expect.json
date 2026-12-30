@@ -1,0 +1,48 @@
+{
+  "answers": [
+    {
+      "asks": "Are we on target?",
+      "metrics": ["revenue", "target"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "How is this year against last year?",
+      "metrics": ["revenue", "growth"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "Are we on target, month by month?",
+      "metrics": ["revenue", "target"],
+      "by": ["Calendar[Month]"],
+      "charts": ["target", "combo", "line"],
+      "screen": "first"
+    },
+    {
+      "asks": "Which shop is behind?",
+      "metrics": ["revenue", "target"],
+      "by": ["Shops[Shop]"],
+      "charts": ["target"]
+    },
+    {
+      "asks": "What sells?",
+      "metrics": ["revenue"],
+      "by": ["Sales[Line]"],
+      "charts": ["bars", "columns"]
+    },
+    {
+      "asks": "Which shop is behind last year?",
+      "metrics": ["growth"],
+      "by": ["Shops[Shop]"],
+      "charts": ["bars", "columns"]
+    }
+  ],
+  "filters": {
+    "must": ["Calendar[Year]", "Shops[Shop]"],
+    "never": ["Sales[Line]"]
+  },
+  "most": 10
+}

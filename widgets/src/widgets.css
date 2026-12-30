@@ -1,0 +1,864 @@
+/* Numbers, tables, filters and dates. Names begin with `db-`; everything else is from the shared design system. */
+
+.db-says {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+}
+/* A line is a whole number of pixels high. What scrolls below it would otherwise end within a pixel, and Chrome then holds a
+   swipe there, as if there were more to come. */
+:where(.db-drawn, .db-large) :where(h1, h2, h3, p) {
+  line-height: round(up, var(--leading-snug) * 1em, 1px);
+}
+/* What is there stays while a newer answer is on its way. */
+[data-waiting]:is(.db-number, .db-table, .db-chart) {
+  opacity: 0.6;
+  transition: opacity var(--duration-base) var(--easing-standard) var(--duration-slow);
+}
+.db-failed {
+  color: var(--color-danger);
+}
+.db-aside {
+  display: block;
+  opacity: 0.8;
+}
+
+/* A chart takes the room that its widget has. */
+.db-chart,
+.db-chart-box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* Beside a legend on the right, it stays under the picture. */
+.db-chart .dc-chart[data-legend='right'] > .db-under {
+  grid-row: 4;
+  grid-column: 1 / -1;
+}
+.db-chart .db-under {
+  order: 2;
+  padding-top: var(--space-1);
+}
+/* Beside a pie the names are on the right, and what is under it still goes under both. */
+.db-chart .dc-chart[data-legend='right'] > .db-under {
+  grid-area: 4 / 1 / auto / -1;
+}
+/* The names under a chart are not the chart. Long ones are cut, and past a few lines they scroll. The words beside the
+   pointer have all of a name. Beside a pie they keep their lines, since there is little room across. */
+.db-chart .dc-chart[data-legend='bottom'] .dc-chart-legend {
+  max-height: 60px;
+
+  button {
+    display: block;
+    overflow: hidden;
+    max-width: 11rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dc-chart-swatch {
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .dc-chart-swatch:not([data-mark='line'], [data-mark='dot']) {
+    vertical-align: -1px;
+  }
+}
+.db-chart-box {
+  container-type: size;
+}
+/* In a low widget the picture needs all the room. A screen reader still reads what is under it. */
+@container (max-height: 110px) {
+  .db-chart .db-under {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+}
+.db-trend {
+  flex: 0 1 34%;
+  min-height: 0;
+  margin-top: var(--space-1);
+}
+.db-trend svg {
+  display: block;
+}
+
+/* A number stands under its title. It grows with its widget, up to a size at which it does not shout down the page. */
+.db-number {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+.db-big {
+  align-self: flex-start;
+  font-size: clamp(1.25rem, min(100cqw / (var(--letters) * 0.62), 46cqh), 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.db-change {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+  line-height: var(--leading-snug);
+}
+.db-change > b {
+  white-space: nowrap;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.db-change > b[data-good='yes'] {
+  color: var(--color-success);
+}
+.db-change > b[data-good='no'] {
+  color: var(--color-danger);
+}
+.db-change svg {
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+/* Against a target and against last year: two lines fit under the number in a widget of the usual height. */
+.db-number:has(> .db-change ~ .db-change) {
+  gap: 0;
+}
+.db-change ~ .db-change,
+.db-change:has(~ .db-change) {
+  line-height: 1.2;
+}
+/* With little room it has one line, and in a low widget the number is alone. */
+@container (max-height: 80px) {
+  .db-change {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@container (max-height: 40px) {
+  .db-change {
+    display: none;
+  }
+}
+
+.db-table {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  font-size: var(--size-sm);
+}
+.db-wide {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-height: 0;
+  container-type: inline-size;
+}
+/* Something is still to come on the right, which the eye would take for the end of the table. */
+.db-wide[data-more]::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(to right, transparent, var(--color-surface));
+  pointer-events: none;
+}
+.db-rows {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  /* At its end the page goes on, or a table that fills the screen would hold it there. Sideways, the browser stays on the
+     page. */
+  overscroll-behavior: contain auto;
+}
+/* One long name must not push the numbers out of the widget. */
+.db-rows .db-name {
+  display: inline-block;
+  max-width: max(12ch, 28cqw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+/* With one or two numbers there is room for more of it. */
+@container (min-width: 480px) {
+  .db-rows table:not(:has(thead tr > :nth-child(4))) .db-name {
+    max-width: 48cqw;
+  }
+}
+.db-rows:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.db-rows table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.db-rows :is(th, td) {
+  height: 30px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.db-rows :is(th, td):first-child {
+  padding-left: 2px;
+}
+.db-rows :is(th, td):last-child {
+  padding-right: var(--space-1);
+}
+.db-rows td,
+.db-rows th[data-number] {
+  text-align: right;
+}
+.db-rows td[data-text] {
+  text-align: left;
+}
+.db-rows td {
+  font-variant-numeric: tabular-nums;
+}
+.db-rows :is(thead, tfoot) :is(th, td) {
+  position: sticky;
+  z-index: 1;
+  background: var(--color-surface);
+}
+.db-rows thead th {
+  top: 0;
+  border-bottom-color: var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  font-weight: 500;
+}
+.db-rows tfoot :is(th, td) {
+  bottom: 0;
+  border-top: 1px solid var(--color-border-strong);
+  border-bottom: 0;
+  font-weight: 600;
+}
+/* The names stay too, in a table that is wider than its widget. */
+.db-rows tr > th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background: var(--color-surface);
+}
+.db-rows :is(thead, tfoot) tr > th:first-child {
+  z-index: 2;
+}
+/* The line over the total is enough. */
+.db-rows tbody:not(:last-child) > tr:last-child > * {
+  border-bottom: 0;
+}
+.db-rows tbody > tr:hover > * {
+  background: var(--color-surface-hover);
+}
+.db-rows tr[data-aside] > * {
+  color: var(--color-text-faint);
+}
+/* What is in an opened row, under one another. */
+.db-rows tr[data-within] > th:first-child {
+  padding-left: var(--space-4);
+}
+.db-rows tr[data-within] > th:first-child::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: var(--color-accent);
+}
+/* The numbers can still be read, so only what is drawn beside them fades. */
+.db-rows tr[data-aside] .db-bar > :first-child {
+  opacity: 0.45;
+}
+.db-rows tr[data-aside] .db-shade {
+  background: none;
+}
+.db-rows button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.db-rows th[data-number] button {
+  flex-direction: row-reverse;
+}
+.db-rows button:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+.db-rows button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.db-rows button > svg {
+  visibility: hidden;
+}
+.db-rows button > svg[data-on] {
+  visibility: visible;
+}
+.db-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.db-bar > :first-child {
+  position: relative;
+  flex: 1;
+  min-width: 72px;
+  height: 10px;
+}
+.db-bar > :first-child::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--from) * 100%);
+  width: calc(var(--long) * 100%);
+  border-radius: 0 3px 3px 0;
+  background: var(--color-chart-1);
+}
+.db-bar > [data-below]::before {
+  border-radius: 3px 0 0 3px;
+  background: var(--color-chart-6);
+}
+.db-bar > :last-child {
+  min-width: calc(var(--letters) * 1ch);
+}
+.db-shade {
+  display: block;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 3px var(--space-2);
+  border-radius: 3px;
+  background: color-mix(
+    in srgb,
+    var(--color-chart-1) calc(4% + var(--part) * 34%),
+    var(--color-surface)
+  );
+}
+.db-shade[data-side] {
+  background: color-mix(
+    in srgb,
+    var(--color-chart-2) calc(4% + var(--part) * 34%),
+    var(--color-surface)
+  );
+}
+.db-shade[data-side='bad'] {
+  background: color-mix(
+    in srgb,
+    var(--color-danger) calc(4% + var(--part) * 34%),
+    var(--color-surface)
+  );
+}
+/* The words keep their color, so that they can be read on any. */
+.db-limit {
+  position: relative;
+  display: block;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 3px var(--space-2);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--limit) 20%, var(--color-surface));
+  font-weight: 600;
+}
+.db-rows tr[data-aside] .db-limit {
+  background: none;
+}
+.db-under {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  padding-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+.db-under p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+.db-under .db-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-filter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  height: 100%;
+  container-type: inline-size;
+}
+/* The buttons, or the menu in their place where not all of them fit. They stay, unseen, to know when they do again. */
+.db-fit {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.db-fit > .db-fitting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-flow: row wrap;
+  align-content: center;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+.db-fit > .db-fitting[inert] {
+  overflow: hidden;
+  visibility: hidden;
+}
+.db-filter-name {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+.dc-field.db-picker {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  text-align: left;
+  cursor: pointer;
+}
+/* Its name gives way first: what is picked is what somebody looks for. */
+.db-picker > span:not(.db-more) {
+  flex: 0 1000 auto;
+  min-width: 1.5em;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-picker > b {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-picker > .db-more {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-picker > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+.dc-field.db-picker[data-on],
+.db-buttons > .dc-button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.db-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+@container (max-width: 130px) {
+  .dc-field.db-picker {
+    gap: var(--space-1);
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 300px) {
+  .db-picker > .db-more {
+    display: none;
+  }
+}
+
+.db-search {
+  position: relative;
+}
+.db-search > .dc-field {
+  height: 32px;
+  padding-right: 32px;
+}
+.db-search > .dc-field[data-on] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+:is(.db-search, .db-list) input::-webkit-search-cancel-button {
+  display: none;
+}
+.db-search > .dc-icon-button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.db-span {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+.db-span > b {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.db-slider {
+  position: relative;
+  flex: none;
+  height: 24px;
+}
+/* The line is drawn once, and of the two sliders over it only the handles take a press. */
+.db-slider::before,
+.db-slider::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  left: 8px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-active);
+}
+.db-slider::after {
+  right: calc(8px + (100% - 16px) * (1 - var(--to)));
+  left: calc(8px + (100% - 16px) * var(--from));
+  background: var(--color-accent);
+}
+.db-slider > .dc-range {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.db-slider[data-end] > .dc-range:first-child {
+  z-index: 2;
+}
+.db-slider > .dc-range::-webkit-slider-runnable-track {
+  background: none;
+}
+.db-slider > .dc-range::-moz-range-track {
+  background: none;
+}
+.db-slider > .dc-range::-webkit-slider-thumb {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.db-slider > .dc-range::-moz-range-thumb {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.db-slider > .dc-range:focus-visible {
+  outline: none;
+}
+.db-slider > .dc-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.db-slider > .dc-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* An input: one handle, and the line is drawn from where it starts. */
+.db-input-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.db-input-top > :is(.db-filter-name, .db-from) {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-from {
+  /* The name of the input says more than its scenario, which the page says too. */
+  flex-shrink: 1000;
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+.db-input-keys {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+.dc-field.db-typed {
+  flex: 0 1 7em;
+  width: 0;
+  min-width: 4.5em;
+  height: 28px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.db-input[data-moved] .db-typed {
+  border-color: var(--color-accent);
+}
+.db-one > .dc-range {
+  background: none;
+  pointer-events: auto;
+}
+.db-reach {
+  display: grid;
+  gap: var(--space-2);
+  width: 220px;
+  padding: var(--space-2);
+}
+.db-reach > p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+.db-reach > p:empty {
+  display: none;
+}
+
+.db-behind {
+  position: fixed;
+  z-index: 49;
+  inset: 0;
+}
+.db-popup {
+  font-family: var(--font-sans);
+}
+.db-popup .dc-menu-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--size-md);
+  text-align: left;
+}
+.db-popup .dc-menu-item:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface-raised));
+}
+.db-popup hr {
+  border: 0;
+}
+.db-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+}
+.db-popup > .db-list {
+  max-height: min(320px, var(--radix-popper-available-height) - 2 * var(--space-1));
+}
+.db-list > .dc-field {
+  flex: none;
+}
+.db-choices {
+  min-height: 0;
+  overflow: hidden auto;
+}
+.db-choices > .dc-check {
+  min-height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-md);
+}
+.db-choices > .dc-check:hover {
+  background: var(--color-surface-hover);
+}
+.db-choices > .db-says {
+  padding: var(--space-2) var(--space-1);
+}
+.db-one {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.db-one:hover {
+  background: var(--color-surface-hover);
+}
+.db-one > svg {
+  flex: none;
+  visibility: hidden;
+}
+.db-one[aria-pressed='true'] > svg {
+  visibility: visible;
+}
+.db-choice {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.db-none {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+
+.db-calendar {
+  display: grid;
+  gap: var(--space-2);
+  width: 276px;
+  padding: var(--space-2);
+}
+.db-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-size: var(--size-sm);
+}
+.db-month > b {
+  font-weight: 600;
+}
+.db-calendar [aria-invalid] {
+  border-color: var(--color-danger);
+}
+.db-calendar table {
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  table-layout: fixed;
+}
+.db-calendar th {
+  height: 24px;
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+  font-weight: 400;
+}
+.db-calendar td {
+  padding: 0;
+}
+.db-calendar td[aria-selected='true'] {
+  background: var(--color-accent-soft);
+}
+.db-calendar td[data-start] {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+.db-calendar td[data-end] {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.db-calendar td[data-start][data-end] {
+  border-radius: var(--radius-md);
+}
+.db-calendar td > button {
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--size-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.db-calendar td > button[data-off] {
+  color: var(--color-text-muted);
+}
+.db-calendar td > button:hover {
+  background: var(--color-surface-active);
+}
+.db-calendar td:is([data-start], [data-end]) > button {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.db-calendar td > button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.db-filtered {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--size-sm);
+}
+.db-held {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.db-held > span {
+  color: var(--color-text-muted);
+}
+.db-held > b {
+  max-width: 24ch;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-held:hover {
+  border-color: var(--color-accent-hover);
+}
+.db-held:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-waiting]:is(.db-number, .db-table, .db-chart) {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .db-bar > :first-child::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .dc-field.db-picker[data-on],
+  .db-buttons > .dc-button[aria-pressed='true'],
+  .db-calendar td[aria-selected='true'] {
+    outline: 1px solid Highlight;
+  }
+}

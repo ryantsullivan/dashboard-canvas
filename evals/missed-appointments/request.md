@@ -1,0 +1,1 @@
+People keep not turning up for their physio and it's driving us all mad. Can you make something I can show the partners that says why they don't come and how much money we're losing on it? Also whether the text reminders are doing anything, because we pay for those. Export from the booking system attached

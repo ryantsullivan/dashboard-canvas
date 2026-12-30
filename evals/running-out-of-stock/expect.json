@@ -1,0 +1,30 @@
+{
+  "answers": [
+    {
+      "asks": "What are we about to run out of?",
+      "metrics": ["weeks_left"],
+      "by": ["Products[Product]"],
+      "charts": ["bars"],
+      "screen": "first",
+      "lowest_first": true
+    },
+    {
+      "asks": "What do we have, and how fast does it go?",
+      "metrics": ["weeks_left", "units", "sold"],
+      "by": ["Products[Product]"],
+      "charts": ["table"],
+      "lowest_first": true
+    },
+    {
+      "asks": "How did the stock go?",
+      "metrics": ["units"],
+      "by": ["Calendar[Week]", "Products[Group]"],
+      "charts": ["line", "stacked-area"]
+    }
+  ],
+  "filters": {
+    "must": ["Products[Group]"],
+    "never": []
+  },
+  "most": 7
+}

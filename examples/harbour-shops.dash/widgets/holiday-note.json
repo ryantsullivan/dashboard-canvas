@@ -1,0 +1,7 @@
+{
+  "page": "overview",
+  "place": { "x": 33.5, "y": 14.25, "w": 12, "h": 5, "free": true },
+  "type": "words",
+  "words": "Holiday orders start in October.",
+  "locked": true
+}

@@ -1,0 +1,23 @@
+{
+  "drawing_rev": "D",
+  "characteristic": "journal diameter",
+  "unit": "mm",
+  "parts": [
+    {
+      "part_no": "SH-20",
+      "nominal": 20.0,
+      "upper_dev": 0.0,
+      "lower_dev": -0.021
+    },
+    {
+      "part_no": "SH-25",
+      "nominal": 25.0,
+      "upper_dev": 0.008,
+      "lower_dev": -0.013
+    }
+  ],
+  "notes": [
+    "99.9999 = no contact, reading invalid",
+    "G2 was reset on 2026-04-06, displays inch since"
+  ]
+}

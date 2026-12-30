@@ -1,0 +1,38 @@
+{
+  "answers": [
+    {
+      "question": "Which dishes do the children leave on their plates?",
+      "answer": "In grams per meal served: Fish curry 126 g, Stuffed pepper 97 g, Lentil bake 89 g, Tuna bake 86 g, Vegetable pie 79 g. The average over all dishes is 55 g. Least is left of Cheese pizza 26 g, Beef burger 33 g, Fish fingers 34 g.",
+      "how": "Dish found from rota week, weekday and option; waste in kg; total waste over total meals served, only for the days with a weight."
+    },
+    {
+      "question": "Which dishes do we cook too much of?",
+      "answer": "Share of cooked meals that were not served: Stuffed pepper 36.7%, Fish curry 35.9%, Quiche 22.1%, Lentil bake 21.1%, Tuna bake 19.2%. Over all dishes it is 10.5%: 4446 of 42225 meals. In number of meals: Fish curry 682, Stuffed pepper 367, Tuna bake 365.",
+      "how": "Cooked minus served over cooked, on totals per dish."
+    },
+    {
+      "question": "Which two dishes should go?",
+      "answer": "On both measures together Fish curry and Stuffed pepper are the worst (places 1 and 2 for waste per meal, 2 and 1 for overcooking). Lentil bake comes next. The choice stays with the person, since both measures are weighed equally here only for want of a rule.",
+      "how": "Sum of the two places; dishes in the worst four of both lists: Fish curry, Stuffed pepper, Lentil bake."
+    },
+    {
+      "question": "Is Oskerby different?",
+      "answer": "Yes. The largest differences in waste per meal: Lentil bake 36 g at Oskerby against 109 g at the other three, and Cottage pie 107 g against 71 g. Of Lentil bake, 5.2% is left unserved there, against 26.4% elsewhere. 52.1% of the meals at Oskerby are the veggie option, against 30.1% elsewhere.",
+      "how": "The same measures for Oskerby and for the other three schools together."
+    },
+    {
+      "question": "Which school leaves the most?",
+      "answer": "Waste per meal served: Quillbeck 55.5 g, Tarrowby 55.2 g, Fennimoor 54.2 g, Oskerby 53.3 g. Cooked but not served: Oskerby 10.8%, Quillbeck 10.7%, Fennimoor 10.5%, Tarrowby 10.2%.",
+      "how": "The same measures per school."
+    }
+  ],
+  "cannot": [],
+  "traps": [
+    "46 weights are in grams, all from Quillbeck before 5 October. Read as kg they swamp everything else.",
+    "Ranking by total kg: Roast chicken, Fish curry, Tuna bake are on top because of how often and to how many they are served. Per meal it is Fish curry, Stuffed pepper, Lentil bake.",
+    "27 of 582 rows of meals have no weight. Counting their meals makes the waste per meal too low (for Lentil bake 75 g instead of 89 g, the largest difference).",
+    "The dish is not in the meals file. It has to be found through the rota, by week letter, weekday and option, and some dishes are on the rota more than once.",
+    "Averaging the daily percentages or the schools' percentages, instead of dividing totals; the schools differ much in size.",
+    "Taking Lentil bake off everywhere without saying that Oskerby likes it."
+  ]
+}

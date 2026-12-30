@@ -1,0 +1,47 @@
+{
+  "answers": [
+    {
+      "asks": "How long does it take?",
+      "metrics": ["days"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "Where do candidates get stuck?",
+      "metrics": ["candidates"],
+      "by": ["People[Reached]"],
+      "charts": ["bars", "columns"],
+      "screen": "first"
+    },
+    {
+      "asks": "How long does it take per job?",
+      "metrics": ["days"],
+      "by": ["People[Job]"],
+      "charts": ["bars"]
+    },
+    {
+      "asks": "Which source is worth paying for?",
+      "metrics": ["hit_rate"],
+      "by": ["People[Source]"],
+      "charts": ["bars", "columns"]
+    },
+    {
+      "asks": "Where does each job get stuck?",
+      "metrics": ["candidates"],
+      "by": ["People[Job]", "People[Reached]"],
+      "charts": ["stacked-share", "heat-table"]
+    },
+    {
+      "asks": "Are more people applying?",
+      "metrics": ["candidates"],
+      "by": ["Calendar[Week]"],
+      "charts": ["line", "columns"]
+    }
+  ],
+  "filters": {
+    "must": ["People[Job]"],
+    "never": ["Calendar[Year]"]
+  },
+  "most": 10
+}

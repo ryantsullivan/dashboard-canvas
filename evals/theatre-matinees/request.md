@@ -1,0 +1,1 @@
+Our committee meets on Thursday and we have the same argument every year: are the matinees worth doing? Please settle it with the box office report for the last three seasons. Some of us also say that the musicals pay for the plays. It would help to see which nights of the week sell.

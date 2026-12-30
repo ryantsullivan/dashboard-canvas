@@ -1,0 +1,12 @@
+{
+  "name": "dashboard-canvas",
+  "displayName": "dashboard-canvas",
+  "version": "0.1.0",
+  "description": "Arrange dashboards with AI in a live canvas. Every dashboard stays a folder of plain text files in the repo.",
+  "author": { "name": "ryantsullivan", "url": "https://github.com/ryantsullivan" },
+  "repository": "https://github.com/ryantsullivan/dashboard-canvas",
+  "license": "MIT",
+  "keywords": ["dashboards", "charts", "metrics", "widgets", "co-editing"],
+  "icon": "./assets/icon.png",
+  "network": { "hosts": [] }
+}

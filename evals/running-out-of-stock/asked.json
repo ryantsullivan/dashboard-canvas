@@ -1,0 +1,45 @@
+{
+  "title": "What to order this week",
+  "model": [
+    "table Stock from stock.csv date:Date",
+    "table Products from products.csv",
+    "link Stock[Product] -> Products[Product]",
+    "units = LAST(Stock[Units]) \"In stock\"",
+    "sold = SUM(Products[Sold a week]) \"Sold a week\"",
+    "weeks_left = units / sold \"Weeks left\" number1 good:up"
+  ],
+  "headline": "What we have lasts {weeks_left} weeks on average, and some of it much less.",
+  "questions": [
+    {
+      "asks": "What are we about to run out of?",
+      "question": {
+        "metrics": ["weeks_left"],
+        "by": ["Products[Product]"],
+        "order": [
+          {
+            "by": "weeks_left"
+          }
+        ]
+      }
+    },
+    {
+      "asks": "What do we have, and how fast does it go?",
+      "question": {
+        "metrics": ["weeks_left", "units", "sold"],
+        "by": ["Products[Product]"],
+        "order": [
+          {
+            "by": "weeks_left"
+          }
+        ]
+      }
+    },
+    {
+      "asks": "How did the stock go?",
+      "question": {
+        "metrics": ["units"],
+        "by": ["Calendar[Week]", "Products[Group]"]
+      }
+    }
+  ]
+}

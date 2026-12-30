@@ -1,0 +1,7 @@
+{
+  "page": "overview",
+  "place": { "x": 0, "y": 4, "w": 12, "h": 8 },
+  "type": "data",
+  "sentence": "Show Revenue as a big number",
+  "group": "numbers"
+}

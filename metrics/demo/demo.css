@@ -1,0 +1,82 @@
+/* Only for the made-up page. */
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+.page {
+  display: flex;
+  height: 100vh;
+}
+.page > .dc-rail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  flex: none;
+  width: 208px;
+  padding: var(--space-3) var(--space-2);
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+}
+.pages {
+  display: grid;
+  gap: 2px;
+}
+.pages a {
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+  text-decoration: none;
+}
+.pages a[aria-current] {
+  background: var(--color-surface-active);
+  color: var(--color-text);
+}
+main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+main > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+h1 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--size-h4);
+  font-weight: 600;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+dl > div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+dt {
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+}
+dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--size-h5);
+  font-weight: 600;
+}
+.page > .side.dc-side-panel[data-mode='panel'] {
+  position: relative;
+  inset: auto;
+  flex: none;
+  z-index: 1;
+  box-shadow: none;
+  animation: none;
+}

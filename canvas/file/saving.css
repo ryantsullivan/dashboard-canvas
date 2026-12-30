@@ -1,0 +1,42 @@
+/* The screen before a dashboard is saved as a file. */
+.db-saving {
+  width: min(460px, calc(100vw - 2 * var(--space-4)));
+}
+.db-saving section {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.db-saving h3 {
+  margin: 0;
+  font-size: var(--size-sm);
+  font-weight: 600;
+}
+.db-saving ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.db-saving-table {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: stretch;
+}
+.db-saving-table li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+.db-saving-table li > span {
+  color: var(--color-text-muted);
+  font-size: var(--size-xs);
+}
+
+/* The words of a quiet button stand under the ones above it. */
+.db-saving section > button[aria-expanded] {
+  margin-left: calc(-1 * var(--space-2));
+}

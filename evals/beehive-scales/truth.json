@@ -1,0 +1,43 @@
+{
+  "answers": [
+    {
+      "question": "How did the hives do this year?",
+      "answer": "105.6 kg of honey in all: Shed 32.6 kg, Slope 25.7 kg, Gate 22.5 kg, Hedge 18.5 kg, Plum 6.3 kg, Pond 0.0 kg. Shed gave the most.",
+      "how": "Sum of 'took honey' in the notebook per hive, with the pounds entries turned into kg (x 0.45359237) and hive names trimmed and matched without case."
+    },
+    {
+      "question": "Is there a hive to worry about before winter?",
+      "answer": "Yes, Pond. It is the lightest at the end (Pond 25.3 kg, Hedge 27.3 kg, Slope 27.6 kg, Gate 28.0 kg, Shed 29.8 kg, Plum 37.8 kg), although it was fed 8 kg in September. It has the highest last mite count (38 a day; the next is Shed at 13), and gave no honey.",
+      "how": "Last reading per hive on the scales; mite counts of 12 September from the notebook."
+    },
+    {
+      "question": "Since when has it been going wrong?",
+      "answer": "Between 20 July and 4 September Pond changed by -14.9 kg, while the others changed by Gate +5.8 kg, Plum +4.0 kg, Shed +7.7 kg, Hedge +5.3 kg, Slope +6.7 kg once the honey that was taken is added back. Its mite counts were 4, 9, 21, 38 (9 May, 27 June, 1 August, 12 September).",
+      "how": "Reading of 4 September minus that of 20 July, plus honey taken between them. No box or feed was added in that time."
+    },
+    {
+      "question": "How much did each hive really gain, apart from what was put on or taken off?",
+      "answer": "Shed +32.6 kg, Slope +26.4 kg, Gate +23.1 kg, Hedge +20.6 kg, Plum +14.0 kg, Pond -11.0 kg.",
+      "how": "Last minus first reading, plus honey taken, minus boxes put on, plus boxes taken off, minus feed."
+    },
+    {
+      "question": "When did the hives gain the most?",
+      "answer": "Average change per hive per day: May +0.37 kg, July +0.36 kg, June +0.05 kg, April -0.02 kg, March -0.05 kg, August -0.06 kg, September -0.10 kg. May and July were the good months, almost level.",
+      "how": "Day-to-day changes where both days have a reading, without the days on which the notebook has a box, honey or feed for that hive; averaged over the hives per day, then over the days of the month."
+    },
+    {
+      "question": "Did anything odd happen?",
+      "answer": "Plum lost 2.7 kg in one day, on 23 May, with nothing in the notebook. The next largest unexplained drop of any other hive is 0.4 kg. It fits a swarm leaving, but the files do not say so.",
+      "how": "Largest one-day fall per hive, without the days that the notebook explains."
+    }
+  ],
+  "cannot": [],
+  "traps": [
+    "Reading a drop on the scales as a bad day when honey or a box was taken off, or a jump as a good day when an empty box was put on.",
+    "Adding pounds to kilograms: the two entries of 14 June are in lb. Taken as kg, the total would be 131.5 instead of 105.6.",
+    "Treating Gate's 0.0 on 1 and 2 July as a weight, or the empty cells (27 in all, five in a row for Hedge) as zero.",
+    "Hive names in the notebook come in lower case and with a space after them, so a plain grouping splits a hive in two.",
+    "Dates are day first: 12/09/2026 is 12 September.",
+    "Being light does not prove that a hive will die, and the files hold no safe winter weight or mite limit. Any limit that is shown must be called a rule of thumb."
+  ]
+}

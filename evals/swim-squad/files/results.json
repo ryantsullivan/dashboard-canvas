@@ -1,0 +1,4262 @@
+{
+ "squad": "Junior performance",
+ "exported": "2026-12-14",
+ "swimmers": [
+  {
+   "id": "S01",
+   "name": "Ilo",
+   "born": 2012,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:38.52",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:04.01",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:13.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:37.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:04.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:12.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:39.43",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:21.82",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:13.43",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:04.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.44",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:13.37",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:43.49",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:05.38",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:24.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:14.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:05.55",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:15.33",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:37.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:03.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.08",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:13.63",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:41.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:04.97",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:36.10",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:03.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:21.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:12.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:37.65",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:03.13",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.01",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:13.01",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "name": "Maren",
+   "born": 2013,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:20.48",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:30.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:18.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:21.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:32.47",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:30.58",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:18.78",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:20.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:32.80",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:19.29",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:21.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": null,
+     "status": "DNS"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:30.69",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:35.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:31.80",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:34.57",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:23.87",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:28.85",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:15.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.52",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:28.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:27.98",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:19.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:30.63",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:29.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:15.31",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.13",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:27.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:04.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:16.79",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:25.97",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:25.72",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:02.98",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "name": "Tobin",
+   "born": 2011,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.65",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:13.02",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:31.80",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "27.94",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.51",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:12.82",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:33.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "27.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:14.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.07",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.15",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:31.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "27.99",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:03.29",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:16.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "28.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:02.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:36.00",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "28.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.02",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:12.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:31.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "27.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.27",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:12.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:31.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": null,
+     "status": "DNS"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:17.29",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:35.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "28.70",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:13.13",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:31.30",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:01.25",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:12.57",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:30.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.28",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "name": "Suvi",
+   "born": 2012,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.15",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:17.01",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:52.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:29.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:17.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:53.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:31.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.69",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:15.00",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:54.49",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:31.70",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.65",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:18.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:52.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:30.55",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:10.84",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:22.80",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:56.31",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:11.26",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:21.04",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:55.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:33.95",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:12.58",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:50.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:29.34",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:12.54",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:51.59",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:29.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:09.90",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:20.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:53.87",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:32.39",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.07",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:09.79",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:50.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:27.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.20",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:10.94",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:51.23",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "name": "Kesh",
+   "born": 2013,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:50.62",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:28.40",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:50.16",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:28.88",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.75",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:51.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:19.23",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:50.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:28.59",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.46",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": null,
+     "status": "DNS"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:30.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:20.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:09.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:53.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:30.24",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:20.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:10.42",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:47.03",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:26.75",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.24",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:46.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:26.63",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:17.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.15",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:49.37",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:28.33",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:18.98",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:08.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:46.39",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:25.78",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:16.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.56",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:25.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:15.79",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "name": "Orla",
+   "born": 2011,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.43",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.64",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:16.85",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:24.85",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.75",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.58",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:25.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:06.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:17.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.82",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:08.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:20.12",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.60",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:18.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.55",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:29.56",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.51",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:17.41",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.00",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:17.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:10.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:19.78",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.98",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:31.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.49",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:17.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "31.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:08.20",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:17.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "31.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:28.52",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "name": "Dax",
+   "born": 2012,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.52",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:23.24",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:04.55",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:23.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:21.16",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": null,
+     "status": "DNS"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:23.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": null,
+     "status": "DNS"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:06.47",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "30.41",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:26.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:24.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:06.67",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "30.56",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:23.29",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:03.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.56",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.59",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:20.52",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:03.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.48",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:20.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:05.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "30.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:23.58",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:03.45",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.00",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:18.23",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:22.34",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "name": "Petra",
+   "born": 2014,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "3:07.04",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:40.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:35.54",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:41.65",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:36.02",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "3:04.87",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:24.45",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:42.00",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:35.57",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "3:08.70",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:25.67",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:43.43",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "3:08.93",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:36.85",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "3:00.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:22.80",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:38.70",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:33.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "3:05.04",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:23.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:41.07",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:35.30",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:58.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:22.43",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:37.69",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:32.38",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:21.53",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:36.08",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:31.60",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "name": "Renzo",
+   "born": 2014,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:12.15",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:30.84",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.51",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:12.25",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:29.21",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.90",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:12.93",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:27.53",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:11.81",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:25.90",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "33.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.85",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:13.66",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:35.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.43",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:24.23",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:21.88",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.41",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:21.67",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:22.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.55",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:21.87",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:12.07",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:30.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.24",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.90",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:19.49",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:20.56",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:09.74",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:18.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:19.91",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "name": "Yuna",
+   "born": 2012,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.13",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:27.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:48.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.99",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:49.74",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "31.04",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.78",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:27.25",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:49.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "31.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:18.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:28.25",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "32.17",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:19.81",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:31.52",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:53.12",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:20.03",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:53.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.97",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:17.65",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.99",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:50.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.93",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:19.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:31.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:51.97",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.79",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:17.23",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.84",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:17.65",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.30",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:46.60",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "name": "Finnick",
+   "born": 2011,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:44.12",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:34.11",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.37",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:11.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:42.38",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:10.90",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:44.09",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:35.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:10.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:45.49",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:33.78",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.46",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:11.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "4:48.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:38.30",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "29.02",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:12.52",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "4:49.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:37.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "29.11",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:40.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:10.58",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.24",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:10.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:40.20",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:32.23",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.20",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:09.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:38.45",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:33.24",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "28.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:09.62",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "name": "Lotte",
+   "born": 2013,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.75",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:32.07",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:21.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:21.41",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:32.19",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:23.01",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.33",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:33.84",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:24.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:22.97",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.39",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:24.05",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.39",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:31.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:20.71",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.20",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Breaststroke",
+     "time": "1:33.02",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:22.82",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.37",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:31.70",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:20.93",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:20.46",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.32",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Breaststroke",
+     "time": "1:31.07",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:20.75",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "name": "Amadi",
+   "born": 2013,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:25.99",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:04.97",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.49",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.84",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:06.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.12",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.79",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:25.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "31.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:25.80",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:07.67",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:07.16",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.88",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:12.72",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:08.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.36",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:26.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:02.08",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.51",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:01.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:06.53",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:26.59",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:08.03",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:08.40",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "30.87",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "4:58.84",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:06.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.12",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:22.50",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:05.91",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S14",
+   "name": "Wren",
+   "born": 2011,
+   "category": "girls",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:43.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:05.99",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:43.17",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:15.01",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.48",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:45.75",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:14.88",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.86",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:43.20",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:15.88",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.23",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:05.99",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:48.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:17.03",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.11",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:07.48",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:47.34",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:17.73",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.56",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Freestyle",
+     "time": "1:08.27",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:42.63",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:14.68",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "30.20",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:05.99",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Medley",
+     "time": "2:47.51",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Backstroke",
+     "time": "1:17.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "31.14",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Medley",
+     "time": "2:42.65",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Backstroke",
+     "time": "1:14.95",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "29.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Freestyle",
+     "time": "1:05.89",
+     "status": "OK"
+    }
+   ]
+  },
+  {
+   "id": "S15",
+   "name": "Joss",
+   "born": 2014,
+   "category": "boys",
+   "results": [
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "33.40",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:32.69",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:24.03",
+     "status": "OK"
+    },
+    {
+     "date": "2026-01-24",
+     "meet": "Winter League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:41.25",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "33.47",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:31.76",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:23.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-02-21",
+     "meet": "Winter League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:39.54",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "33.81",
+     "status": "DQ"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:24.02",
+     "status": "OK"
+    },
+    {
+     "date": "2026-03-14",
+     "meet": "Club Champs",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:39.96",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "33.38",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:31.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-04-25",
+     "meet": "Spring Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:40.06",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "34.03",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:45.60",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:25.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-05-30",
+     "meet": "Long Course Open",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:43.35",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.91",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:37.94",
+     "status": "OK"
+    },
+    {
+     "date": "2026-06-27",
+     "meet": "Summer Long Course",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:25.64",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "33.22",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:28.67",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.18",
+     "status": "OK"
+    },
+    {
+     "date": "2026-09-19",
+     "meet": "Autumn League 1",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:35.32",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.89",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:23.26",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-10-10",
+     "meet": "Autumn League 2",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:33.92",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "50m Freestyle",
+     "time": "33.59",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "400m Freestyle",
+     "time": "5:30.28",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "100m Butterfly",
+     "time": "1:23.70",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-07",
+     "meet": "Long Course Prep",
+     "course": "50m",
+     "event": "200m Freestyle",
+     "time": "2:38.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "50m Freestyle",
+     "time": "32.37",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:22.60",
+     "status": "OK"
+    },
+    {
+     "date": "2026-11-28",
+     "meet": "Winter Open",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:35.38",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "400m Freestyle",
+     "time": "5:18.77",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "100m Butterfly",
+     "time": "1:21.08",
+     "status": "OK"
+    },
+    {
+     "date": "2026-12-12",
+     "meet": "Christmas Gala",
+     "course": "25m",
+     "event": "200m Freestyle",
+     "time": "2:34.10",
+     "status": "OK"
+    }
+   ]
+  }
+ ]
+}

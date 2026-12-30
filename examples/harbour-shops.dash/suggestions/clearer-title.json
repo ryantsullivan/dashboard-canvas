@@ -1,0 +1,13 @@
+{
+  "author": { "kind": "claude", "name": "AI" },
+  "createdAt": "2026-07-02T09:05:00Z",
+  "reason": "The title says what happened",
+  "changes": [
+    {
+      "part": "widgets/revenue-by-month",
+      "field": "title",
+      "before": "Against target",
+      "after": "The gap to target closed in June"
+    }
+  ]
+}

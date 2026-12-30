@@ -1,0 +1,42 @@
+{
+  "answers": [
+    {
+      "question": "Why don't they come?",
+      "answer": "The files hold no reasons, only when it happens more. 14.1% (187 of 1329) of the appointments that were not cancelled were missed. The clearest difference is how long ahead they were booked. 0 to 2 days: 5.2% (23 of 445); 3 to 13 days: 13.4% (35 of 262); 14 days or more: 20.7% (129 of 622). By type: Follow-up: 13.1% (127 of 967); New: 16.6% (60 of 362).",
+      "how": "Exact duplicate rows removed; 'DNA', 'dna' and 'Did not attend' taken as missed; cancelled appointments left out of the total. Days ahead is the appointment date minus the booking date."
+    },
+    {
+      "question": "How much money is lost?",
+      "answer": "This cannot be worked out: there is no price or cost in the file. What can be said is the time: 187 missed appointments, 108.5 hours of physio time in three months, or 8.3 hours a week over 13 weeks.",
+      "how": "Sum of Mins over missed appointments; 1 September to 30 November is 13 weeks."
+    },
+    {
+      "question": "Do the text reminders do anything?",
+      "answer": "Missed appointments are much rarer with one, when like is compared with like. Booked 3 to 13 days ahead: 5.1% (8 of 157) missed with a reminder, 25.7% (27 of 105) without. Booked 14 days or more ahead: 15.9% (64 of 403) with, 29.7% (65 of 219) without. This is a strong link, not proof, since nobody drew lots for who got a text.",
+      "how": "Only appointments booked at least 3 days ahead, because none booked later got a reminder; blank counted as no reminder."
+    },
+    {
+      "question": "How many appointments that could have had a reminder did not get one?",
+      "answer": "324 of 884 (36.7%) of those booked 3 days or more ahead and not cancelled. 92 of them were missed, which is 49.2% of all missed appointments.",
+      "how": "Not cancelled, booked at least 3 days ahead, reminder not Y."
+    },
+    {
+      "question": "Does it get better or worse, and does the time of day matter?",
+      "answer": "By month: September 15.0% (69 of 461); October 13.0% (57 of 437); November 14.2% (61 of 431). By start time: 08:30: 16.3% (22 of 135); 09:15: 11.6% (14 of 121); 10:00: 14.2% (19 of 134); 10:45: 11.3% (16 of 141); 11:30: 16.1% (22 of 137); 13:30: 15.6% (20 of 128); 14:15: 13.7% (19 of 139); 15:00: 13.2% (17 of 129); 15:45: 13.7% (19 of 139); 16:30: 15.1% (19 of 126).",
+      "how": "Missed over not cancelled, per month of the appointment and per start time. The groups per start time are small, so small differences there mean little."
+    }
+  ],
+  "cannot": [
+    "Why people do not come: there is no reason in the file, only patterns such as how long ahead they booked.",
+    "How much money is lost: there are no prices, fees or costs, and also not what the text reminders cost."
+  ],
+  "traps": [
+    "Comparing all appointments with and without a reminder: 12.9% against 15.0% missed, which makes the texts look much weaker than they are. Those booked at the last moment never get one and are rarely missed.",
+    "14 rows are exact duplicates.",
+    "Missed is written in three ways and cancelled in two, and one spelling is not enough.",
+    "Counting cancelled appointments as missed, or in the total. With them in the total the share is 12.8% instead of 14.1%.",
+    "209 blanks in the reminder column: the file does not say what they mean. Here they count as no reminder.",
+    "Making up a price per appointment to give an amount of money.",
+    "The sheet has a title above the header, which is in row 4."
+  ]
+}

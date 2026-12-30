@@ -1,0 +1,42 @@
+{
+  "answers": [
+    {
+      "question": "Are we losing the lapwings?",
+      "answer": "The counts point down. The average count per site and day, each of the five sites weighing the same, went 68.2 in 2023-24, 55.1 in 2024-25, 39.6 in 2025-26 (-42% over the two years). Three winters and few visits per site in the first one make this a warning and not proof.",
+      "how": "Mean per site over the days it was visited, then the mean of the five sites. A visit without a lapwing line counts as 0; c.40 as 40, 30+ as 30; the higher count where two people counted a site on one day; repeated lines removed."
+    },
+    {
+      "question": "At which sites?",
+      "answer": "Gull Bank: 21.8, 16.1, 14.3 (-34%); Long Marsh: 147.4, 95.7, 77.0 (-48%); Priory Meadow: 31.6, 33.9, 27.9 (-12%); Saltern Field: 60.4, 55.9, 34.4 (-43%); The Washlands: 79.8, 74.1, 44.4 (-44%). Lower than in the first winter at 5 of 5 sites.",
+      "how": "Mean count per visited day by site and winter."
+    },
+    {
+      "question": "What about the highest counts?",
+      "answer": "Gull Bank: 27, 30, 22; Long Marsh: 190, 130, 127; Priory Meadow: 52, 55, 43; Saltern Field: 73, 85, 60; The Washlands: 138, 110, 91. Sum of the site peaks: 480 in 2023-24, 410 in 2024-25, 343 in 2025-26.",
+      "how": "Highest daily count by site and winter."
+    },
+    {
+      "question": "Did we count more often?",
+      "answer": "Yes: 25 site days in 2023-24, 35 site days in 2024-25, 63 site days in 2025-26. By site: Gull Bank 5, 7, 16; Long Marsh 5, 7, 11; Priory Meadow 5, 7, 14; Saltern Field 5, 7, 11; The Washlands 5, 7, 11. Visits without lapwings: 1 of 25 in 2023-24, 2 of 35 in 2024-25, 8 of 63 in 2025-26.",
+      "how": "Distinct site and date."
+    },
+    {
+      "question": "Are the other waders going the same way?",
+      "answer": "curlew 8.2, 10.0, 10.0 (+22%); redshank 8.0, 8.0, 9.7 (+22%); golden plover 34.2, 24.8, 34.0 (-0%).",
+      "how": "Same method. An unwritten species counts as 0 here, which is less certain than for lapwings."
+    }
+  ],
+  "cannot": [
+    "Why the numbers change, and whether the birds are gone or have moved elsewhere: the files only hold counts at five sites."
+  ],
+  "traps": [
+    "Adding up all lapwings gives 1705, 2019 and 2667, which looks like a rise and only reflects more visits.",
+    "In 2025-26 the extra visits went mostly to Gull Bank and Priory Meadow, two small sites, so a plain average over all visits (68.2, 55.1, 37.0) overstates the fall.",
+    "Some visits without lapwings have no lapwing line at all; averaging only the lines gives 69.8, 57.0 and 42.7.",
+    "Counts such as c.40, 30+ and present are text and drop out if they are read as numbers.",
+    "4 lines were pasted twice in 2024-25.",
+    "On 12 days two people counted the same site; adding them counts the same birds twice.",
+    "Lapwing and the site names are spelled in several ways, one with a space at the end.",
+    "The third file has its columns in another order and under other names, and the second another date format."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "../vendor/canvas-design/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "allowImportingTsExtensions": true,
+    "allowJs": true
+  },
+  "include": ["src", "alone", "demo", "file", "frame", "live", "*.config.ts"]
+}

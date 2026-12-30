@@ -1,0 +1,209 @@
+/* The board and its widgets. Names begin with `db-`; everything else is from the shared design system. */
+
+.db {
+  /* Free widgets are over those on the grid, then the frame and the marks, and what is held is over all. */
+  --db-free: 1000;
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+.db-view {
+  height: 100%;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.db-view:focus {
+  outline: none;
+}
+.db-board {
+  position: relative;
+  box-sizing: border-box;
+  /* Room for the handles of what stands at the edge. */
+  margin: 6px;
+  /* A press under the last widget is still one on the page. */
+  min-height: calc(100% - 12px);
+  isolation: isolate;
+}
+
+.db-widget,
+.db-frame,
+.db-landing,
+.db-guide,
+.db-pick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+}
+.db-widget {
+  contain: layout paint style;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: default;
+  user-select: none;
+  touch-action: pan-y;
+  transition: transform var(--duration-base) var(--easing-standard);
+}
+.db-widget[data-free] {
+  box-shadow: var(--shadow-md);
+}
+.db-widget:hover {
+  outline: 1px solid var(--selection-mark);
+}
+.db-widget[data-selected],
+.db-widget:focus-visible {
+  outline: 2px solid var(--selection-mark);
+  outline-offset: -1px;
+}
+.db-widget:focus-visible:not([data-selected]) {
+  outline-style: dashed;
+}
+.db-board[data-settling] > .db-widget {
+  transition: none;
+}
+
+/* The frame of a selection. Of one widget it has only the handles, since that has an outline itself. */
+.db-frame {
+  z-index: 100000;
+  pointer-events: none;
+}
+.db-frame[data-several] {
+  outline: 1px dashed var(--selection-mark);
+  outline-offset: 5px;
+}
+.db-frame > span {
+  position: absolute;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.db-frame > span::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid var(--selection-mark);
+  border-radius: 2px;
+  background: #fff;
+}
+/* An edge can be pulled anywhere along it, and only its corners show a handle. */
+.db-frame > span:is([data-sides='n'], [data-sides='s']) {
+  left: 12px;
+  z-index: 0;
+  width: calc(100% - 24px);
+  height: 10px;
+  cursor: ns-resize;
+}
+.db-frame > span:is([data-sides='e'], [data-sides='w']) {
+  top: 12px;
+  z-index: 0;
+  width: 10px;
+  height: calc(100% - 24px);
+  cursor: ew-resize;
+}
+.db-frame > span:is([data-sides='n'], [data-sides='e'], [data-sides='s'], [data-sides='w'])::after {
+  content: none;
+}
+.db-frame > [data-sides='n'] {
+  top: -6px;
+}
+.db-frame > [data-sides='s'] {
+  bottom: -6px;
+}
+.db-frame > [data-sides='e'] {
+  right: -6px;
+}
+.db-frame > [data-sides='w'] {
+  left: -6px;
+}
+.db-frame > [data-sides='nw'] {
+  top: -12px;
+  left: -12px;
+  cursor: nwse-resize;
+}
+.db-frame > [data-sides='se'] {
+  right: -12px;
+  bottom: -12px;
+  cursor: nwse-resize;
+}
+.db-frame > [data-sides='ne'] {
+  top: -12px;
+  right: -12px;
+  cursor: nesw-resize;
+}
+.db-frame > [data-sides='sw'] {
+  bottom: -12px;
+  left: -12px;
+  cursor: nesw-resize;
+}
+
+/* While something is dragged. Every widget has a layer of its own then, so moving one draws none again. */
+.db-board[data-dragging] > .db-widget {
+  will-change: transform;
+}
+.db-board[data-dragging] > .db-widget:hover {
+  outline: none;
+}
+.db-board[data-dragging='move'],
+.db-board[data-dragging='move'] * {
+  cursor: grabbing;
+}
+.db-board[data-dragging='move'] > .db-frame {
+  display: none;
+}
+.db-board > .db-widget[data-held] {
+  z-index: 90000;
+  outline: 2px solid var(--selection-mark);
+  outline-offset: -1px;
+  box-shadow: var(--shadow-lg);
+  transition: none;
+}
+.db-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.db-landing {
+  border: 2px dashed var(--selection-mark);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--selection-mark) 8%, transparent);
+}
+.db-guide {
+  background: var(--selection-mark);
+  opacity: 0.55;
+}
+.db-pick {
+  border: 1px solid var(--selection-mark);
+  background: color-mix(in srgb, var(--selection-mark) 12%, transparent);
+}
+
+.db-tools {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-widget {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .db-widget[data-selected],
+  .db-board > .db-widget[data-held] {
+    outline-color: Highlight;
+  }
+  .db-landing,
+  .db-pick,
+  .db-frame > span::after {
+    border-color: Highlight;
+  }
+  .db-guide {
+    background: Highlight;
+  }
+}

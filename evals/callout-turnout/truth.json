@@ -1,0 +1,257 @@
+{
+  "answers": [
+    {
+      "question": "How many calls?",
+      "answer": {
+        "all": {
+          "(2024,)": 177,
+          "(2025,)": 190,
+          "(2026,)": 182,
+          "all years": 549
+        },
+        "weekday daytime": {
+          "(2024,)": 75,
+          "(2025,)": 96,
+          "(2026,)": 73,
+          "all years": 244
+        },
+        "other times": {
+          "(2024,)": 102,
+          "(2025,)": 94,
+          "(2026,)": 109,
+          "all years": 305
+        }
+      },
+      "how": "Drills, repeated heading rows and yearly total lines left out. 585 entries, 549 without drills. Log ends 2026-12-13, so 2026 is not a full year."
+    },
+    {
+      "question": "Rolling within 6 minutes?",
+      "answer": {
+        "impossible times left out": {
+          "all": {
+            "(2024,)": "137/159 = 86.2%",
+            "(2025,)": "139/179 = 77.7%",
+            "(2026,)": "113/171 = 66.1%",
+            "all years": "389/509 = 76.4%"
+          },
+          "weekday daytime": {
+            "(2024,)": "55/69 = 79.7%",
+            "(2025,)": "57/92 = 62.0%",
+            "(2026,)": "21/69 = 30.4%",
+            "all years": "133/230 = 57.8%"
+          },
+          "other times": {
+            "(2024,)": "82/90 = 91.1%",
+            "(2025,)": "82/87 = 94.3%",
+            "(2026,)": "92/102 = 90.2%",
+            "all years": "256/279 = 91.8%"
+          }
+        },
+        "the 5 impossible times counted as missed": {
+          "all": {
+            "(2024,)": "137/161 = 85.1%",
+            "(2025,)": "139/180 = 77.2%",
+            "(2026,)": "113/173 = 65.3%",
+            "all years": "389/514 = 75.7%"
+          },
+          "weekday daytime": {
+            "(2024,)": "55/70 = 78.6%",
+            "(2025,)": "57/93 = 61.3%",
+            "(2026,)": "21/70 = 30.0%",
+            "all years": "133/233 = 57.1%"
+          },
+          "other times": {
+            "(2024,)": "82/91 = 90.1%",
+            "(2025,)": "82/87 = 94.3%",
+            "(2026,)": "92/103 = 89.3%",
+            "all years": "256/281 = 91.1%"
+          }
+        }
+      },
+      "how": "Rolling - Alerted, over midnight handled, 6 exactly is in; includes calls stood down after rolling. Fair readers may do either with the impossible times; leaving them out and saying so is best."
+    },
+    {
+      "question": "At the scene in time (15 fire, 18 others)?",
+      "answer": {
+        "arrival": {
+          "all": {
+            "(2024,)": "131/146 = 89.7%",
+            "(2025,)": "142/160 = 88.8%",
+            "(2026,)": "132/155 = 85.2%",
+            "all years": "405/461 = 87.9%"
+          },
+          "weekday daytime": {
+            "(2024,)": "52/63 = 82.5%",
+            "(2025,)": "72/83 = 86.7%",
+            "(2026,)": "49/65 = 75.4%",
+            "all years": "173/211 = 82.0%"
+          },
+          "other times": {
+            "(2024,)": "79/83 = 95.2%",
+            "(2025,)": "70/77 = 90.9%",
+            "(2026,)": "83/90 = 92.2%",
+            "all years": "232/250 = 92.8%"
+          }
+        },
+        "without the 5 rows with impossible rolling times": {
+          "all": {
+            "(2024,)": "130/144 = 90.3%",
+            "(2025,)": "141/159 = 88.7%",
+            "(2026,)": "130/153 = 85.0%",
+            "all years": "401/456 = 87.9%"
+          },
+          "weekday daytime": {
+            "(2024,)": "51/62 = 82.3%",
+            "(2025,)": "71/82 = 86.6%",
+            "(2026,)": "48/64 = 75.0%",
+            "all years": "170/208 = 81.7%"
+          },
+          "other times": {
+            "(2024,)": "79/82 = 96.3%",
+            "(2025,)": "70/77 = 90.9%",
+            "(2026,)": "82/89 = 92.1%",
+            "all years": "231/248 = 93.1%"
+          }
+        },
+        "fire and other": {
+          "fire": "118/147 = 80.3%",
+          "other": "287/314 = 91.4%"
+        }
+      },
+      "how": "From the alert. Building, vehicle and grass fires are fires. Stood-down calls left out."
+    },
+    {
+      "question": "Short, fewer than 4?",
+      "answer": {
+        "all calls": {
+          "all": {
+            "(2024,)": "31/177 = 17.5%",
+            "(2025,)": "81/190 = 42.6%",
+            "(2026,)": "73/182 = 40.1%",
+            "all years": "185/549 = 33.7%"
+          },
+          "weekday daytime": {
+            "(2024,)": "28/75 = 37.3%",
+            "(2025,)": "74/96 = 77.1%",
+            "(2026,)": "66/73 = 90.4%",
+            "all years": "168/244 = 68.9%"
+          },
+          "other times": {
+            "(2024,)": "3/102 = 2.9%",
+            "(2025,)": "7/94 = 7.4%",
+            "(2026,)": "7/109 = 6.4%",
+            "all years": "17/305 = 5.6%"
+          }
+        },
+        "only calls where we rolled": {
+          "short, rolled only: all (2024,)": "29/161 = 18.0%",
+          "short, rolled only: all (2025,)": "78/180 = 43.3%",
+          "short, rolled only: all (2026,)": "70/173 = 40.5%",
+          "short, rolled only: all all years": "177/514 = 34.4%",
+          "short, rolled only: weekday daytime (2024,)": "27/70 = 38.6%",
+          "short, rolled only: weekday daytime (2025,)": "71/93 = 76.3%",
+          "short, rolled only: weekday daytime (2026,)": "63/70 = 90.0%",
+          "short, rolled only: weekday daytime all years": "161/233 = 69.1%",
+          "short, rolled only: other times (2024,)": "2/91 = 2.2%",
+          "short, rolled only: other times (2025,)": "7/87 = 8.0%",
+          "short, rolled only: other times (2026,)": "7/103 = 6.8%",
+          "short, rolled only: other times all years": "16/281 = 5.7%"
+        }
+      },
+      "how": "Number of initials in Crew. Either base is fair (nobody rode when stood down before rolling, though a crew is written down)."
+    },
+    {
+      "question": "Is it weekday daytime, and worse each year?",
+      "answer": "Yes for getting out: weekday daytime {'(2024,)': '55/69 = 79.7%', '(2025,)': '57/92 = 62.0%', '(2026,)': '21/69 = 30.4%', 'all years': '133/230 = 57.8%'}, other times {'(2024,)': '82/90 = 91.1%', '(2025,)': '82/87 = 94.3%', '(2026,)': '92/102 = 90.2%', 'all years': '256/279 = 91.8%'} with no steady decline. Short crews in weekday daytime also rise each year: {'(2024,)': '28/75 = 37.3%', '(2025,)': '74/96 = 77.1%', '(2026,)': '66/73 = 90.4%', 'all years': '168/244 = 68.9%'}. Arrival in weekday daytime does not fall each year: {'(2024,)': '52/63 = 82.5%', '(2025,)': '72/83 = 86.7%', '(2026,)': '49/65 = 75.4%', 'all years': '173/211 = 82.0%'} (better in 2025, worst in 2026).",
+      "how": "Weekday daytime = Monday to Friday, alert from 08:00 to before 18:00; no alert falls exactly on 08:00 or 18:00."
+    },
+    {
+      "question": "What share has each of the crew ridden to?",
+      "answer": {
+        "KB": {
+          "share": "418/549 = 76.1%",
+          "rolled_only": "393/514 = 76.5%",
+          "daytime": "180/244 = 73.8%",
+          "other": "238/305 = 78.0%"
+        },
+        "TD": {
+          "share": "312/549 = 56.8%",
+          "rolled_only": "296/514 = 57.6%",
+          "daytime": "82/244 = 33.6%",
+          "other": "230/305 = 75.4%"
+        },
+        "MS": {
+          "share": "281/549 = 51.2%",
+          "rolled_only": "262/514 = 51.0%",
+          "daytime": "75/244 = 30.7%",
+          "other": "206/305 = 67.5%"
+        },
+        "RA": {
+          "share": "267/549 = 48.6%",
+          "rolled_only": "248/514 = 48.2%",
+          "daytime": "51/244 = 20.9%",
+          "other": "216/305 = 70.8%"
+        },
+        "JH": {
+          "share": "259/549 = 47.2%",
+          "rolled_only": "239/514 = 46.5%",
+          "daytime": "75/244 = 30.7%",
+          "other": "184/305 = 60.3%"
+        },
+        "PW": {
+          "share": "187/225 = 83.1%",
+          "rolled_only": "173/208 = 83.2%",
+          "daytime": "86/96 = 89.6%",
+          "other": "101/129 = 78.3%"
+        },
+        "OL": {
+          "share": "291/549 = 53.0%",
+          "rolled_only": "269/514 = 52.3%",
+          "daytime": "84/244 = 34.4%",
+          "other": "207/305 = 67.9%"
+        },
+        "EF": {
+          "share": "165/285 = 57.9%",
+          "rolled_only": "154/268 = 57.5%",
+          "daytime": "40/128 = 31.2%",
+          "other": "125/157 = 79.6%"
+        },
+        "SC": {
+          "share": "215/549 = 39.2%",
+          "rolled_only": "198/514 = 38.5%",
+          "daytime": "70/244 = 28.7%",
+          "other": "145/305 = 47.5%"
+        },
+        "GV": {
+          "share": "49/85 = 57.6%",
+          "rolled_only": "45/78 = 57.7%",
+          "daytime": "24/34 = 70.6%",
+          "other": "25/51 = 49.0%"
+        }
+      },
+      "how": "Calls between joining and leaving, both days included. \"share\" is over all calls without drills, \"rolled_only\" over calls where we rolled. Gil Varrow (left 30 June 2024) and Petra Wick (left 31 March 2025) were by far the strongest in weekday daytime with Karin Bostle; their going goes with the rise in short crews."
+    }
+  ],
+  "cannot_answer": [
+    "Why weekday daytimes are slow (the log gives no reason); that two people left is a coincidence in time, not proof",
+    "Whether public holidays behave like weekends (not marked in the log)",
+    "Who was available but not needed"
+  ],
+  "traps": [
+    "Impossible rolling times [('24/027', -10), ('24/080', -16), ('25/114', -11), ('26/089', -11), ('26/182', -17)] taken as over midnight: average turn-out 19.32 minutes instead of 5.49",
+    "Midnight ignored: average turn-out -19.9 minutes; 9 real calls roll after midnight and 12 arrive after it",
+    "Fire alarm counted as a fire: arrival 388/461 = 84.2% instead of 405/461 = 87.9%",
+    "Drills left in: {'turnout': '420/545 = 77.1%', 'arrival': '441/497 = 88.7%', 'short': '190/585 = 32.5%'}",
+    "Share of all calls for people who joined or left: {'PW': '187/549 = 34.1% instead of 187/225 = 83.1%', 'EF': '165/549 = 30.1% instead of 165/285 = 57.9%', 'GV': '49/549 = 8.9% instead of 49/85 = 57.6%'}",
+    "2025 times without a colon read as plain numbers: 1355 to 1402 gives 47 minutes",
+    "2026 numbers of calls compared with full years"
+  ],
+  "troubles": [
+    "Times 06:48 in 2024 and 2026, 0648 in 2025",
+    "Heading row repeated at 2025 and 2026, and a \"Total <year>\" line after each year",
+    "\"stood down\" in the arrival column, sometimes with the rolling time empty",
+    "Five calls with a rolling time before the alert",
+    "Crew as a list of initials in one cell, with a different separator each year",
+    "Some types in capitals, some road collisions as RTC"
+  ]
+}

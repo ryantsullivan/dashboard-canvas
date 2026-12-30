@@ -1,0 +1,173 @@
+{
+  "title": "What we spent at home",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-month",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Month",
+      "field": "Calendar[Month]"
+    },
+    {
+      "id": "spent-by-category",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 16
+      },
+      "title": "Spent by category",
+      "as": "pie",
+      "question": {
+        "metrics": [
+          "spent"
+        ],
+        "by": [
+          "Spending[Category]"
+        ],
+        "order": [
+          {
+            "by": "spent",
+            "down": true
+          }
+        ],
+        "top": {
+          "field": "Spending[Category]",
+          "count": 5,
+          "by": "spent",
+          "rest": true
+        }
+      },
+      "fields": {
+        "category": [
+          "Spending[Category]"
+        ],
+        "value": [
+          "spent"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all",
+          "say": [
+            "name",
+            "share"
+          ]
+        }
+      },
+      "asks": [
+        "What did it go on?"
+      ],
+      "why": "You asked for it"
+    },
+    {
+      "id": "spent-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 16,
+        "y": 4,
+        "w": 32,
+        "h": 16
+      },
+      "title": "Spent by month",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "spent"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ],
+        "every_period": true
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "spent"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "How was it month by month?"
+      ],
+      "why": "A few amounts over time"
+    },
+    {
+      "id": "spent-payments-and-largest-payment-by-paid-to",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 20,
+        "w": 48,
+        "h": 28
+      },
+      "title": "Spent, payments and largest payment by paid to",
+      "as": "table",
+      "question": {
+        "metrics": [
+          "spent",
+          "payments",
+          "largest"
+        ],
+        "by": [
+          "Spending[Paid to]"
+        ],
+        "order": [
+          {
+            "by": "spent",
+            "down": true
+          }
+        ],
+        "total": true
+      },
+      "fields": {
+        "category": [
+          "Spending[Paid to]"
+        ],
+        "value": [
+          "spent",
+          "payments",
+          "largest"
+        ]
+      },
+      "chart": {
+        "table": {
+          "totals": "rows"
+        },
+        "cells": {
+          "Spent": "bar"
+        }
+      },
+      "asks": [
+        "Who got the most?"
+      ],
+      "why": "The numbers have different units"
+    }
+  ]
+}

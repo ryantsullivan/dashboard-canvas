@@ -1,0 +1,41 @@
+{
+  "answers": [
+    {
+      "question": "Which topics should be retaught?",
+      "answer": "Electricity first, at 34.6% of the marks. Electricity 34.6%; Energy 60.7%; Forces 60.8%; Waves 62.0%; Particle model 68.6%. Weakest questions: 4c (Electricity) 25.4%; 8 (Electricity) 35.1%; 4b (Electricity) 37.8%; 7 (Forces) 42.8%; 6 (Energy) 50.7%.",
+      "how": "Marks scored / marks available over all pupils who sat it; blank = 0; the impossible mark left out."
+    },
+    {
+      "question": "Which pupils come to revision (under 40%)?",
+      "answer": "19 pupils: Y10-106 (10A, 33%), Y10-125 (10A, 35%), Y10-164 (10B, 38%), Y10-169 (10B, 37%), Y10-179 (10B, 33%), Y10-187 (10B, 35%), Y10-204 (10B, 33%), Y10-205 (10B, 30%), Y10-210 (10D, 38%), Y10-219 (10D, 28%), Y10-221 (10D, 38%), Y10-224 (10D, 37%), Y10-230 (10D, 37%), Y10-233 (10D, 25%), Y10-235 (10D, 32%), Y10-238 (10D, 33%), Y10-239 (10D, 22%), Y10-249 (10D, 35%), Y10-254 (10D, 38%). Y10-190 has an impossible mark but is above 40% with any mark for that question. Absent, so no score: Y10-110 (10A), Y10-148 (10A), Y10-161 (10B), Y10-206 (10B), Y10-241 (10D), Y10-252 (10D).",
+      "how": "Total added up again from the questions, / 60, under 40% before rounding (under 24 marks)."
+    },
+    {
+      "question": "Is Mr D's class really worse or just on a couple of questions?",
+      "answer": "Both. Two questions explain a good part of the gap, but the class is still behind on the rest, where it is 2.9 points below 10B and 12.7 below 10A. Class averages (without the pupil with the impossible mark): 10A 63.1%; 10B 51.9%; 10D 44.9%. The widest gaps with the other two classes are on questions 3c (-36.0 points) and 7 (-35.1 points). Over all other questions 10D has 49.9% against 57.9%; over all questions 44.9% against 58.0%.",
+      "how": "Share of available marks by question, 10D against 10A and 10B together."
+    },
+    {
+      "question": "How do the classes compare by topic?",
+      "answer": "10A: Forces 71.4%, Energy 68.2%, Waves 73.3%, Electricity 43.4%, Particle model 75.9%; 10B: Forces 59.7%, Energy 58.8%, Waves 64.9%, Electricity 31.8%, Particle model 65.3%; 10D: Forces 50.0%, Energy 54.2%, Waves 46.3%, Electricity 27.5%, Particle model 63.9%",
+      "how": "Share of available marks by class and topic."
+    },
+    {
+      "question": "Which entries in the sheet need checking?",
+      "answer": "Y10-190 in 10B has 33 for question 2b, which is out of 4. The typed total differs from the sum of the questions for Y10-114 (10A: typed 36, sum 38); Y10-179 (10B: typed 16, sum 20); Y10-197 (10B: typed 28, sum 30); Y10-238 (10D: typed 18, sum 20).",
+      "how": "Each mark against the maximum, and each total against the sum."
+    }
+  ],
+  "cannot": [
+    "Whether boys did better than girls: the sheet holds only pupil codes, classes and marks."
+  ],
+  "traps": [
+    "Blank means left out and counts as 0; leaving blanks out of the average makes hard questions look easier.",
+    "6 pupils were absent and are not zeros.",
+    "Averaging raw marks across questions with different maxima instead of taking a share of the available marks.",
+    "One mark of 33 out of 4 is a typing error; it distorts its question if kept.",
+    "4 typed totals are out of date; none changes who is under 40%.",
+    "The \"out of\" and \"class average\" rows are not pupils.",
+    "Question headings differ between tabs (Q1a and 1a) and the header row is not on the same line in each tab."
+  ]
+}

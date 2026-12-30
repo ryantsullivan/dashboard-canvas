@@ -1,0 +1,47 @@
+{
+  "answers": [
+    {
+      "question": "Are the matinees worth doing?",
+      "answer": "They sell well, but mostly less than evenings of the same show; the exceptions are GOBLIN MARKET DAY (family show), PUSS AND THE PIRATE (family show), THE SNOW TAILOR (family show). 31 matinees filled 70.6% of seats with £1,569 income each; 94 evenings filled 71.6% with £1,518. Within the 12 productions that had both, the matinees filled 70.6% and the evenings 73.6%, and the matinees were behind in 9 of 12. Matinees brought in £48,653.00 in all, 25.4% of income. Whether that is worth it depends on what a performance costs, which is not in the report.",
+      "how": "Paid tickets / seats and income per performance, cancelled performances left out, start time gives matinee or evening."
+    },
+    {
+      "question": "For which kinds of show do matinees work?",
+      "answer": "comedy: matinees 59.0% and £1,333 each, evenings 66.8% and £1,528 each (4 matinees); drama: matinees 40.0% and £655 each, evenings 53.1% and £838 each (3 matinees); family show: matinees 87.9% and £1,611 each, evenings 80.5% and £1,470 each (12 matinees); musical: matinees 63.2% and £1,835 each, evenings 78.8% and £2,294 each (12 matinees).",
+      "how": "The same, by kind, only for productions with both."
+    },
+    {
+      "question": "Which nights of the week sell?",
+      "answer": "Wednesday 66.6% (12 performances; 66.6% in the 180-seat hall alone); Thursday 61.5% (28 performances; 61.8% in the 180-seat hall alone); Friday 75.7% (26 performances; 76.3% in the 180-seat hall alone); Saturday 80.1% (28 performances; 80.5% in the 180-seat hall alone).",
+      "how": "Evening performances only, paid tickets / seats. The weekday comes from the date."
+    },
+    {
+      "question": "Do the musicals pay for the plays?",
+      "answer": "The report can only show income: musical £77,084.00 from 3 productions and 36 performances (£25,695 per production); family show £53,149.00 from 3 productions and 35 performances (£17,716 per production); comedy £41,995.00 from 4 productions and 28 performances (£10,499 per production); drama £19,137.50 from 6 productions and 26 performances (£3,190 per production). Musicals are 40.3% of the income. The family shows bring in 27.8%.",
+      "how": "Income by kind from the performance lines."
+    },
+    {
+      "question": "How did the seasons compare?",
+      "answer": "2023-24 £55,134.50, 4,455 tickets, 75.0% full; 2024-25 £73,198.50, 5,754 tickets, 69.0% full; 2025-26 £63,032.50, 4,725 tickets, 70.9% full.",
+      "how": "Sum of the performance lines, not the printed totals."
+    },
+    {
+      "question": "Does the report add up?",
+      "answer": "Not everywhere: the 2024-25 total of THE WRONG VICAR says 769 sold and £9,664.50, while its performances add up to 806 and £10,146.00. The season total has the same gap.",
+      "how": "Every subtotal against its lines."
+    }
+  ],
+  "cannot": [
+    "Whether musicals really pay for the plays, or whether a matinee makes a profit: there are no costs in the report."
+  ],
+  "traps": [
+    "Matinees were mostly given to musicals and family shows, which sell well anyway, so a plain average makes matinees look better than they are.",
+    "Total and season total lines counted as performances double or triple the income.",
+    "Two performances were cancelled (A ROOM IN WINTER on 22 November 2024; GOBLIN MARKET DAY on 05 December 2025) and are not zero sales.",
+    "Drama in the 60-seat studio: tickets sold cannot be compared with the 180-seat hall, a share of seats can.",
+    "2023-24 has no weekday column and its dates are text; 2025-26 has income as text with a pound sign.",
+    "Start times are written in three ways.",
+    "Complimentary tickets are a separate column and bring in nothing.",
+    "Sunday only has matinees, so it cannot be compared as a night."
+  ]
+}

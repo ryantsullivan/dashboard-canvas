@@ -1,0 +1,63 @@
+{
+  "title": "Hiring",
+  "model": [
+    "table People from candidates.csv date:Applied",
+    "stages People[Reached] \"Applied\" > \"Phone call\" > \"Interview\" > \"Second interview\" > \"Offer\" > \"Hired\"",
+    "candidates = COUNT(People) \"Candidates\"",
+    "hired = COUNT(People WHERE People[Reached] = \"Hired\") \"Hired\" good:up",
+    "days = AVERAGE(People[Days]) \"Days in the process\" number1 good:down",
+    "hit_rate = hired / candidates \"Candidates who are hired\" percent1 good:up"
+  ],
+  "questions": [
+    {
+      "asks": "How long does it take?",
+      "question": {
+        "metrics": ["days"]
+      }
+    },
+    {
+      "asks": "Where do candidates get stuck?",
+      "question": {
+        "metrics": ["candidates"],
+        "by": ["People[Reached]"]
+      },
+      "title": "Where candidates stop"
+    },
+    {
+      "asks": "How long does it take per job?",
+      "question": {
+        "metrics": ["days"],
+        "by": ["People[Job]"]
+      }
+    },
+    {
+      "asks": "Which source is worth paying for?",
+      "question": {
+        "metrics": ["hit_rate"],
+        "by": ["People[Source]"]
+      }
+    },
+    {
+      "asks": "Which source is worth paying for?",
+      "question": {
+        "metrics": ["candidates", "hired", "hit_rate"],
+        "by": ["People[Source]"]
+      }
+    },
+    {
+      "asks": "Where does each job get stuck?",
+      "question": {
+        "metrics": ["candidates"],
+        "by": ["People[Job]", "People[Reached]"]
+      },
+      "for": "mix"
+    },
+    {
+      "asks": "Are more people applying?",
+      "question": {
+        "metrics": ["candidates"],
+        "by": ["Calendar[Week]"]
+      }
+    }
+  ]
+}

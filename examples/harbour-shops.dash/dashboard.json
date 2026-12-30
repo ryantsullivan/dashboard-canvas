@@ -1,0 +1,8 @@
+{
+  "format": "dashboard.v0",
+  "title": "Harbour shops",
+  "model": "examples/harbour-shops.model",
+  "look": {
+    "kit": "neutral"
+  }
+}

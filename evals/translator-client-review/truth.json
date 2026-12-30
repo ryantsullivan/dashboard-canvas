@@ -1,0 +1,45 @@
+{
+  "answers": [
+    {
+      "question": "Who pays late, and by how many days on average?",
+      "answer": "Vell & Aster Publishers +46.0 days (median +47, 4 of 4 paid invoices late); Copperfern Games +27.9 days (median +28, 11 of 11 paid invoices late); Bureau Tessel +16.6 days (median +14, 14 of 14 paid invoices late); Museum De Gracht +6.8 days (median +6, 4 of 6 paid invoices late); Hartwin Legal +4.6 days (median +4, 7 of 10 paid invoices late); Storvalla Pumpar +4.2 days (median +5, 14 of 21 paid invoices late); Zilverdraad Tours -3.3 days (median -5, 2 of 7 paid invoices late); Ostrella Medical -8.9 days (median -9, 1 of 17 paid invoices late). Unpaid invoices are not in the average.",
+      "how": "Date of the last payment minus the due date, fully paid invoices only; a minus means early."
+    },
+    {
+      "question": "Who brings in the most in euros?",
+      "answer": "Storvalla Pumpar €15,853.59 (34.9%); Ostrella Medical €8,849.58 (19.5%); Bureau Tessel €5,529.19 (12.2%); Hartwin Legal €5,261.37 (11.6%); Copperfern Games €3,674.52 (8.1%); Vell & Aster Publishers €3,617.35 (8.0%); Zilverdraad Tours €1,386.00 (3.1%); Museum De Gracht €1,196.13 (2.6%). Total €45,367.73.",
+      "how": "Invoices less the credit note, without void ones, divided by the rate of the month of the invoice."
+    },
+    {
+      "question": "What do I get per word from each client?",
+      "answer": "Hartwin Legal €0.2235; Ostrella Medical €0.1650; Museum De Gracht €0.1300; Storvalla Pumpar €0.1150; Copperfern Games €0.1084; Zilverdraad Tours €0.1000; Bureau Tessel €0.0850; Vell & Aster Publishers €0.0804. With fixed fees and revision hours spread over the words: Hartwin Legal €0.2377; Ostrella Medical €0.1789; Zilverdraad Tours €0.1402; Museum De Gracht €0.1300; Copperfern Games €0.1273; Storvalla Pumpar €0.1216; Bureau Tessel €0.0929; Vell & Aster Publishers €0.0852.",
+      "how": "Word lines in euros / words, the discount on the credit note taken off. The second figure takes the full invoice amount."
+    },
+    {
+      "question": "Do I lean on one client too much?",
+      "answer": "Storvalla Pumpar is 34.9% of the income and the largest two are 54.5%, the largest three 66.6%. No client has half of the income.",
+      "how": "Shares of invoiced income in euros."
+    },
+    {
+      "question": "Who still owes me money on 31 December?",
+      "answer": "€4,985.97 on 10 invoices, of which €1,589.50 on 3 is past the due date. By client: Storvalla Pumpar €1,687.84; Bureau Tessel €1,189.28; Vell & Aster Publishers €997.76; Copperfern Games €591.74; Hartwin Legal €519.35. Past due: 2025-092 Vell & Aster Publishers €997.76, due 2025-12-06; 2025-097 Copperfern Games €237.32, due 2025-12-10; 2025-098 Copperfern Games €354.41, due 2025-12-12.",
+      "how": "Invoice less payments received, at the rate of the invoice month. Differences under 3% on foreign invoices are bank costs or exchange rate and count as paid."
+    }
+  ],
+  "cannot": [
+    "How much to set aside for tax: that depends on costs, country and allowances, which are not in the files.",
+    "Earnings per hour: no hours are recorded, apart from a few revision lines billed by the hour."
+  ],
+  "traps": [
+    "The rates are foreign currency for 1 euro, so amounts must be divided by the rate, not multiplied.",
+    "4 void invoices (2025-011, 2025-062, 2025-088, 2025-104) still have a total.",
+    "Credit note 2025-C01 takes £136.56 off 2025-035.",
+    "3 invoices were paid in two parts (2025-029, 2025-046, 2025-071): the last payment closes them.",
+    "1 transfer pays two invoices at once, and 3 payments have no invoice number and can only be matched on client and amount.",
+    "The bank file also has rent, phone, tax, a tax refund and a transfer from savings, which are not income from clients.",
+    "Payments on foreign invoices are 0.4% to 1.5% lower than the converted amount and are not underpaid.",
+    "Payment terms differ by client, so days after the invoice date is not days late.",
+    "Leaving unpaid invoices out makes the client with the oldest open invoices look better than it is.",
+    "Amounts in the bank file have a decimal comma and dates are day-month-year."
+  ]
+}

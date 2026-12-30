@@ -1,0 +1,269 @@
+{
+  "title": "Shops this year",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "order": 1
+    }
+  ],
+  "widgets": [
+    {
+      "id": "filter-year",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Year",
+      "field": "Calendar[Year]",
+      "set": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "name": "2026"
+      }
+    },
+    {
+      "id": "filter-shop",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Shop",
+      "field": "Shops[Shop]"
+    },
+    {
+      "id": "filter-region",
+      "page": "overview",
+      "type": "filter",
+      "place": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "title": "Region",
+      "field": "Shops[Region]"
+    },
+    {
+      "id": "revenue",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 16
+      },
+      "title": "Revenue",
+      "as": "number",
+      "question": {
+        "metrics": [
+          "revenue",
+          "target",
+          "growth"
+        ]
+      },
+      "fields": {
+        "value": [
+          "revenue"
+        ],
+        "target": [
+          "target"
+        ],
+        "change": [
+          "growth"
+        ]
+      },
+      "asks": [
+        "Are we on target?",
+        "How is this year against last year?"
+      ],
+      "why": "One number beside its target"
+    },
+    {
+      "id": "revenue-against-target-by-month",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 12,
+        "y": 4,
+        "w": 36,
+        "h": 16
+      },
+      "title": "Revenue against target by month",
+      "as": "target",
+      "question": {
+        "metrics": [
+          "revenue",
+          "target"
+        ],
+        "by": [
+          "Calendar[Month]"
+        ]
+      },
+      "fields": {
+        "category": [
+          "Calendar[Month]"
+        ],
+        "value": [
+          "revenue"
+        ],
+        "target": [
+          "target"
+        ]
+      },
+      "chart": {
+        "kind": "column"
+      },
+      "asks": [
+        "Are we on target?"
+      ],
+      "why": "Each has a target to reach"
+    },
+    {
+      "id": "revenue-against-target-by-shop",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 20,
+        "w": 48,
+        "h": 14
+      },
+      "title": "Revenue against target by shop",
+      "as": "target",
+      "question": {
+        "metrics": [
+          "revenue",
+          "target"
+        ],
+        "by": [
+          "Shops[Shop]"
+        ],
+        "order": [
+          {
+            "by": "revenue",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Shops[Shop]"
+        ],
+        "value": [
+          "revenue"
+        ],
+        "target": [
+          "target"
+        ]
+      },
+      "asks": [
+        "Which shop is behind?"
+      ],
+      "why": "Each has a target to reach"
+    },
+    {
+      "id": "revenue-by-line",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Revenue by line",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "revenue"
+        ],
+        "by": [
+          "Sales[Line]"
+        ],
+        "order": [
+          {
+            "by": "revenue",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Sales[Line]"
+        ],
+        "value": [
+          "revenue"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "What sells?"
+      ],
+      "why": "A few things to compare"
+    },
+    {
+      "id": "growth-from-last-year-by-shop",
+      "page": "overview",
+      "type": "data",
+      "place": {
+        "x": 24,
+        "y": 34,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Growth from last year by shop",
+      "as": "columns",
+      "question": {
+        "metrics": [
+          "growth"
+        ],
+        "by": [
+          "Shops[Shop]"
+        ],
+        "order": [
+          {
+            "by": "growth",
+            "down": true
+          }
+        ]
+      },
+      "fields": {
+        "category": [
+          "Shops[Shop]"
+        ],
+        "value": [
+          "growth"
+        ]
+      },
+      "chart": {
+        "labels": {
+          "show": "all"
+        },
+        "value": {
+          "show": false
+        }
+      },
+      "asks": [
+        "Which shop is behind last year?"
+      ],
+      "why": "A few things to compare"
+    }
+  ]
+}

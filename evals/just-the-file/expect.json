@@ -1,0 +1,42 @@
+{
+  "answers": [
+    {
+      "asks": "How much was given?",
+      "metrics": ["given", "growth"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "By how many people?",
+      "metrics": ["donors"],
+      "by": [],
+      "charts": ["number"],
+      "screen": "first"
+    },
+    {
+      "asks": "When was it given?",
+      "metrics": ["given"],
+      "by": ["Calendar[Month]"],
+      "charts": ["line", "columns", "area"],
+      "screen": "first"
+    },
+    {
+      "asks": "How do people give?",
+      "metrics": ["given"],
+      "by": ["Donations[How]"],
+      "charts": ["doughnut", "pie", "bars"]
+    },
+    {
+      "asks": "Do more people give?",
+      "metrics": ["donors"],
+      "by": ["Calendar[Month]", "Donations[How]"],
+      "charts": ["line", "columns"]
+    }
+  ],
+  "filters": {
+    "must": ["Calendar[Year]", "Donations[How]"],
+    "never": ["Donations[Donor]"]
+  },
+  "most": 8
+}

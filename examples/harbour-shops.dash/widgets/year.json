@@ -1,0 +1,6 @@
+{
+  "page": "overview",
+  "place": { "x": 40, "y": 0, "w": 8, "h": 4 },
+  "type": "filter",
+  "sentence": "Filter by Year as a menu"
+}

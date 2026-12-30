@@ -1,0 +1,1 @@
+hi, these are the hive scales and my notebook from this year, six hives, march to end of september. how did they do?? and is there one I should be worrying about before winter. I'm not a numbers person so nothing too complicated please

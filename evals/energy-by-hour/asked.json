@@ -1,0 +1,45 @@
+{
+  "title": "Electricity use",
+  "model": [
+    "table Meter from meter.csv date:Date",
+    "used = SUM(Meter[kWh]) \"Electricity used in kWh\" number good:down",
+    "at_night = used WHERE Meter[Hours] IN (\"00 to 06\", \"18 to 24\") \"Used from 18 to 6 in kWh\" number good:down",
+    "night_share = at_night / used \"Used from 18 to 6\" percent good:down"
+  ],
+  "questions": [
+    {
+      "asks": "Is something left on at night?",
+      "question": {
+        "metrics": ["night_share"]
+      }
+    },
+    {
+      "asks": "When do we use the most?",
+      "question": {
+        "metrics": ["used"],
+        "by": ["Meter[Hours]", "Calendar[Weekday]"]
+      }
+    },
+    {
+      "asks": "Which building leaves something on at night?",
+      "question": {
+        "metrics": ["night_share"],
+        "by": ["Meter[Building]"]
+      }
+    },
+    {
+      "asks": "What does each building use at which hour?",
+      "question": {
+        "metrics": ["used"],
+        "by": ["Meter[Hours]", "Meter[Building]"]
+      }
+    },
+    {
+      "asks": "Is it going up?",
+      "question": {
+        "metrics": ["used"],
+        "by": ["Calendar[Date]"]
+      }
+    }
+  ]
+}
