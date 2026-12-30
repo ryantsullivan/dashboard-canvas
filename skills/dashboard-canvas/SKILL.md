@@ -47,6 +47,14 @@ dashboard and has data, also when a new one is still empty. Do not build it widg
 - **A number that must not change with a filter**, such as a test that needs all seasons, gets `ignores`: `["Shops[Season]"]`, a
   field with its table. `clicks` in it leaves out what is picked in other widgets. Say in its title what it covers, such as “All seasons”.
 
+- **The data under a dashboard** changes with `change_model`: another file, a link between tables, a worked out field, what a column holds, the
+  calendar, the currency, a hierarchy. Look at the file with `read_data` first, whose `models` also show every line that is there. Give what belongs together in one call, such
+  as a table with its link, and metrics on it afterwards with the same `batch`. A new draft would replace the page and lose what somebody changed on it by hand, so
+  draft only when there is no page yet or the person wants a new one.
+  - Say how it fits: when `withoutMatch` of a link is more than 0, tell the person how many rows that is, with an example.
+  - `confirmed: true` is only for what the person asked for. When a call is refused because numbers would change, tell them which, and ask.
+  - Tables and columns of a file keep their names, and only a person verifies a metric.
+
 - **What if**: `change_metrics` takes `input` and `scenario` lines too, as `draft.md` has them. `type: "filter"` with `Set Price rise as a slider`
   (or `as a number box`) lets readers move an input, about 16 by 6. `Show Planned revenue by Scenario as a table` puts the scenarios side by side, and
   `Filter by Scenario as buttons` picks one. What a reader moves is theirs and is never saved.

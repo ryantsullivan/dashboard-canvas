@@ -1306,3 +1306,214 @@ async fn inputs_get_sliders_and_scenarios_stand_side_by_side() {
     let why = claude.call("change_widgets", start).await.unwrap_err();
     assert!(why.contains("change_metrics"), "{why}");
 }
+
+const REGIONS: &str = "Shop,Region,Town,Opened\nHarbour,North,Haven,2019-03-01\nMarket,North,Mill,2020-04-01\nStation,South,Ferry,2021-05-01\nMuseum,South,Ferry,2022-06-01\n";
+
+/// A dashboard on the sales alone, as somebody drafted it before there was a list of shops.
+async fn sales_alone() -> (Claude, Vec<String>) {
+    let claude = Claude::new(SHOPS);
+    let root = claude.root.path();
+    let sales = std::fs::read_to_string(root.join("sales.csv")).unwrap();
+    let shop = |line: &str| line.split(',').nth(1).unwrap_or_default().to_string();
+    let mut shops: Vec<String> = sales.lines().skip(1).map(shop).collect();
+    shops.sort();
+    shops.dedup();
+    let mut list = String::from("Shop,Region,Town\n");
+    for (at, shop) in shops.iter().enumerate() {
+        list += &format!("{shop},{},Town {at}\n", if at % 2 == 0 { "North" } else { "South" });
+    }
+    std::fs::write(root.join("places.csv"), list).unwrap();
+    let args = json!({ "path": "page.dash", "batch": "first",
+        "model": ["table Sales from sales.csv date:Date", "revenue = SUM(Sales[Revenue]) \"Revenue\" currency"],
+        "questions": [{ "asks": "How much?", "metrics": ["revenue"], "by": ["Sales[Shop]"], "title": "The shops" }] });
+    claude.call("draft_dashboard", args).await.unwrap();
+    (claude, shops)
+}
+
+impl Claude {
+    async fn under(&self, args: Value) -> Result<Value, String> {
+        let mut args = args;
+        args["path"] = "page.dash".into();
+        self.call("change_model", args).await
+    }
+}
+
+#[tokio::test]
+async fn the_data_under_a_dashboard_that_is_there_can_grow_and_go_back() {
+    let (claude, shops) = sales_alone().await;
+    let (parts, was) = (claude.parts(), claude.model());
+    let made = claude
+        .under(json!({ "batch": "b", "lines": [
+            "level Sales[Region] > Sales[Shop] \"Places\"",
+            "Sales[Half] = Sales[Revenue] / 2",
+            "Sales[Region] = Places[Region]",
+            "link Sales[Shop] -> Places[Shop]",
+            "table Places from places.csv",
+        ] }))
+        .await
+        .unwrap();
+    assert_eq!(made["tables"][0]["rows"], shops.len(), "{made}");
+    assert_eq!(made["links"][0]["withoutMatch"], 0, "{made}");
+    assert_eq!(made["fields"][0]["filled"], made["fields"][0]["rows"], "{made}");
+    assert!(made.get("moved").is_none(), "{made}");
+    // A linked column is the one that it leads to.
+    assert!(claude.model().contains("level Sales[Region] > Places[Shop] \"Places\""));
+    let metric = json!({ "path": "page.dash", "batch": "b", "metrics": ["half = SUM(Sales[Half]) \"Half\""] });
+    claude.call("change_metrics", metric).await.unwrap();
+    let ask = json!({ "path": "page.dash", "questions": [{ "metrics": ["half"], "by": ["Places[Region]"] }] });
+    let read = claude.call("read_numbers", ask).await.unwrap();
+    assert_eq!(read["numbers"][0]["rows"].as_array().unwrap().len(), 2, "{read}");
+    assert_eq!(claude.parts(), parts, "the page stays as it is");
+
+    assert_eq!(claude.undo_on_the_page().await, (200, json!({ "undone": "c2", "kept": false })));
+    assert_eq!((claude.model(), claude.parts()), (was, parts));
+}
+
+#[tokio::test]
+async fn what_is_wrong_with_the_data_is_said_and_nothing_changes() {
+    let (claude, _) = sales_alone().await;
+    let places = "table Places from places.csv";
+    let link = "link Sales[Shop] -> Places[Shop]";
+    claude
+        .under(json!({ "lines": [places, link, "level Places[Region] > Places[Shop] \"Places\""] }))
+        .await
+        .unwrap();
+    std::fs::write(claude.root.path().join("shops.csv"), REGIONS).unwrap();
+    std::fs::write(claude.root.path().join("days.csv"), "Shop,Kind\nHarbour,a\nHarbour,b\n")
+        .unwrap();
+    let was = claude.model();
+    for (lines, says) in [
+        (json!(["table Gone from gone.csv"]), "gone.csv"),
+        (json!(["table Days from days.csv", "link Sales[Shop] -> Days[Shop]"]), "more than once"),
+        (json!(["Sales[Bad] = Sales[Nothing] * 2"]), "Nothing"),
+        (
+            json!([
+                "table Shops from shops.csv",
+                "link Sales[Shop] -> Shops[Shop]",
+                "link Places[Shop] -> Shops[Shop]"
+            ]),
+            "two ways",
+        ),
+        (
+            json!(["level Places[Town] > Places[Region]", "level Places[Shop] > Places[Town]"]),
+            "into itself",
+        ),
+        (json!(["level Sales[Date] > Places[Shop]"]), "Dates go from year to day"),
+        (json!(["table Shops from shops.csv", "level Shops[Region] > Places[Shop]"]), "together"),
+        (json!(["revenue = 1"]), "change_metrics"),
+        (json!(["verified revenue by \"Dana\" on 2026-12-30 as b7933bf4d26130e8"]), "not one line"),
+        (json!([places]), "already"),
+        (json!(["not a line"]), "not a line"),
+    ] {
+        let why = claude.under(json!({ "lines": lines, "confirmed": true })).await.unwrap_err();
+        assert!(why.contains(says), "{lines}: {why}");
+        assert_eq!(claude.model(), was, "{lines}");
+    }
+    let why = claude.under(json!({ "remove": ["Sales"], "confirmed": true })).await.unwrap_err();
+    assert!(why.contains("revenue"), "{why}");
+    let why = claude.under(json!({ "remove": ["Nowhere"], "confirmed": true })).await.unwrap_err();
+    assert!(why.contains("Nowhere"), "{why}");
+    assert_eq!(claude.model(), was);
+}
+
+#[tokio::test]
+async fn data_that_is_there_changes_only_when_the_person_asked() {
+    let (claude, _) = sales_alone().await;
+    let own = json!({ "lines": ["table Places from places.csv", "link Sales[Shop] -> Places[Shop]",
+        "level Places[Region] > Places[Shop] \"Places\"", "Sales[Half] = Sales[Revenue] / 2"] });
+    claude.under(own).await.unwrap();
+    let metric = json!({ "path": "page.dash", "metrics": ["half = SUM(Sales[Half]) \"Half\""] });
+    claude.call("change_metrics", metric).await.unwrap();
+    let was = claude.model();
+    for args in [
+        json!({ "remove": ["level Places[Region] > Places[Shop] \"Places\""] }),
+        json!({ "remove": ["Places"] }),
+        json!({ "lines": ["Sales[Half] = Sales[Revenue] / 3"] }),
+        json!({ "rename": [{ "name": "Sales[Half]", "to": "Third" }] }),
+        json!({ "lines": ["currency EUR"] }),
+    ] {
+        let why = claude.under(args.clone()).await.unwrap_err();
+        let is_two = args["remove"][0] == "Places";
+        assert!(why.contains(if is_two { "two things" } else { "confirmed" }), "{args}: {why}");
+        assert_eq!(claude.model(), was);
+    }
+    // A new name reaches the metric, and the table takes its link and its hierarchy along.
+    let args = json!({ "confirmed": true, "rename": [{ "name": "Sales[Half]", "to": "Part" }], "remove": ["table Places from places.csv"] });
+    let made = claude.under(args).await.unwrap();
+    let model = claude.model();
+    assert!(model.contains("half = SUM(Sales[Part])") && !model.contains("Places"), "{model}");
+    assert_eq!(made["before"].as_array().unwrap().len(), 4, "{made}");
+    let why =
+        claude.under(json!({ "remove": ["Sales[Part]"], "confirmed": true })).await.unwrap_err();
+    assert!(why.contains("half"), "{why}");
+    claude
+        .call("undo_change", json!({ "path": "page.dash", "change": made["change"] }))
+        .await
+        .unwrap();
+    let sorted = |text: String| {
+        let mut all: Vec<String> =
+            text.lines().map(String::from).filter(|one| !one.is_empty()).collect();
+        all.sort();
+        all
+    };
+    assert_eq!(sorted(claude.model()), sorted(was));
+}
+
+#[tokio::test]
+async fn a_change_that_moves_numbers_goes_back_whole() {
+    let (claude, _) = sales_alone().await;
+    let was = claude.model();
+    let why = claude.under(json!({ "lines": ["currency EUR"] })).await.unwrap_err();
+    assert!(why.contains("revenue"), "{why}");
+    let made = claude.under(json!({ "lines": ["currency EUR"], "confirmed": true })).await.unwrap();
+    assert_eq!(made["moved"], json!(["revenue"]));
+    assert_eq!(claude.undo_on_the_page().await.1["kept"], false);
+    assert_eq!(claude.model(), was);
+}
+
+#[tokio::test]
+async fn a_widget_keeps_the_data_that_it_shows() {
+    let (claude, _) = sales_alone().await;
+    let own =
+        json!({ "lines": ["table Places from places.csv", "link Sales[Shop] -> Places[Shop]"] });
+    claude.under(own).await.unwrap();
+    let page = claude.parts().into_keys().find_map(|p| Some(p.strip_prefix("pages/")?.to_string()));
+    let args = json!({ "path": "page.dash", "page": page, "widgets": [{ "sentence": "Show Revenue by Region as bars" }] });
+    claude.call("add_widgets", args).await.unwrap();
+    let was = claude.model();
+    let why = claude.under(json!({ "remove": ["Places"], "confirmed": true })).await.unwrap_err();
+    assert!(why.contains("Show Revenue by Region as bars"), "{why}");
+    assert_eq!(claude.model(), was);
+}
+
+#[tokio::test]
+async fn an_empty_dashboard_gets_its_first_data() {
+    let claude = Claude::new(SHOPS);
+    claude.call("new_dashboard", json!({ "path": "page.dash" })).await.unwrap();
+    let parts = claude.parts();
+    claude.under(json!({ "lines": ["table Gone from gone.csv"] })).await.unwrap_err();
+    assert!(!claude.root.path().join("page.model").exists());
+    claude.under(json!({ "lines": ["table Sales from sales.csv date:Date"] })).await.unwrap();
+    assert_eq!(claude.parts()["dashboard"]["model"], "page.model");
+    assert!(claude.model().contains("table Sales from sales.csv"));
+    assert_eq!(claude.undo_on_the_page().await, (200, json!({ "undone": "c1", "kept": false })));
+    assert_eq!(claude.parts(), parts);
+    assert!(!claude.root.path().join("page.model").exists());
+}
+
+#[tokio::test]
+async fn a_table_with_a_column_of_the_same_name_leaves_the_widgets_alone() {
+    let (claude, _) = sales_alone().await;
+    let id = claude.parts().into_iter().find_map(|(name, part)| {
+        let is_chart = part.get("sentence")?.as_str()?.starts_with("Show ");
+        is_chart.then(|| name.strip_prefix("widgets/").unwrap().to_string())
+    });
+    let ask = json!({ "path": "page.dash", "widgets": [id] });
+    let was = claude.call("read_numbers", ask.clone()).await.unwrap()["numbers"].clone();
+    claude.under(json!({ "lines": ["table Places from places.csv"] })).await.unwrap();
+    assert_eq!(claude.call("read_numbers", ask.clone()).await.unwrap()["numbers"], was);
+    claude.under(json!({ "lines": ["link Sales[Shop] -> Places[Shop]"] })).await.unwrap();
+    let now = claude.call("read_numbers", ask).await.unwrap()["numbers"].clone();
+    assert_eq!(now[0]["rows"], was[0]["rows"], "{now}");
+    assert!(was[0]["rows"].as_array().unwrap().len() > 2, "{was}");
+}

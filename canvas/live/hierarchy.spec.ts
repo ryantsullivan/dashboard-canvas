@@ -208,3 +208,39 @@ test('the AI can give a draft a hierarchy', async ({ page }) => {
   await page.goto(canvas);
   await expect(item(page, 'Places')).toBeVisible();
 });
+
+test('the AI sets up data while the data model is open, and one undo takes it back', async ({
+  page,
+}) => {
+  await open(page);
+  // An empty line can stay behind.
+  const filled = () =>
+    readFileSync(path(), 'utf8')
+      .split('\n')
+      .filter((one) => one);
+  const was = filled();
+  writeFileSync(
+    join(engine.root, 'data/owners.csv'),
+    'City,Owner\nNorth port,Dana\nNorth hill,Sam\n',
+  );
+  await inModel(page);
+  await expect(page.getByRole('region', { name: 'Shops', exact: true })).toBeVisible();
+  const made = await engine.call('change_model', {
+    path: 'shops.dash',
+    batch: 'owners',
+    lines: [
+      'table Owners from owners.csv',
+      'link Shops[City] -> Owners[City]',
+      'level Shops[Region] > Shops[Shop] "Places"',
+    ],
+  });
+  expect(made.links[0].withoutMatch).toBeGreaterThan(0);
+  await expect(page.getByRole('region', { name: 'Owners', exact: true })).toBeVisible();
+  await expect(item(page, 'Places')).toBeVisible();
+  await shot(page, 'ai-model');
+  await inModel(page);
+  await expect(page.locator('[data-widget="revenue"]')).toContainText('$');
+  await page.keyboard.press('Alt+z');
+  await expect.poll(filled).toEqual(was);
+  await expect(page.locator('[data-widget="revenue"]')).toContainText('$');
+});

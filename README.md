@@ -47,6 +47,8 @@ To see every file in your project, choose All files at the top left. You can mak
   Code is open.
 - **The AI can look at its work.** It gets a picture of a page as you see it, with what is cut off or empty, and can pick in filters
   and tables to try them. Your own page stays as it is, and nothing is saved.
+- **The AI can set up the data model too.** Ask it to add a file, link tables, work out a field or build a hierarchy on a dashboard that is there.
+  It tries all of it on your files first, tells you when rows find no match, and changes what is there only when you ask.
 - **Undo the AI's last change** is in the AI menu, or press Alt+Z. It takes back all of the last request, and what you
   changed since stays.
 

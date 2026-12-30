@@ -161,7 +161,7 @@ came along from the page that it was opened from. Without anything picked, it is
 The model is a file of its own beside the dashboard, in the format of `docs/MODEL.md` in canvas-design. Other dashboards and
 sheets can use the same one. A first draft makes `shop.model` for `shop.dash`, unless it is told to use another. It adds
 lines, and changes or removes only those that it added itself. People change its metrics on the page, and Claude with
-`change_metrics`.
+`change_metrics` and `change_model`.
 
 ## Rules for every file
 

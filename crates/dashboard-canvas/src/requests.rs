@@ -142,7 +142,7 @@ impl Asked {
 }
 
 /// The dashboard that a draft is of.
-fn of_draft(path: &str) -> Option<&str> {
+pub fn of_draft(path: &str) -> Option<&str> {
     path.rsplit_once(DRAFTS).map(|(of, _)| of).filter(|of| of.ends_with(ENDING))
 }
 

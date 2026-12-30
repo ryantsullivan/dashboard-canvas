@@ -164,7 +164,7 @@ and not which columns are in it. The axes and the heads of the columns name thos
 
 ## The model
 
-One line for each thing. Table and metric names are yours, and column names are exactly those of the file.
+One line for each thing. `change_model` and `change_metrics` take the same lines later on. Table and metric names are yours, and column names are exactly those of the file.
 
 ```model
 table Sales from data/sales.csv date:Date

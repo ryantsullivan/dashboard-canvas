@@ -45,6 +45,10 @@ All of it is in `crates/dashboard-canvas/src`:
 - **`change_metrics` adds and changes metrics** through `model.rs`, as the page does. It tries them on the real files first, and
   says what each is made of, what uses it, and its number now. To change one that is there already it needs `confirmed`, which stands
   for the person's own word.
+- **`change_model` changes the data under them** through `tables.rs`: tables, links, worked out fields, what a column holds, the calendar, the
+  currency and hierarchies. It is all that a person can do in the Data model view. It tries the new model on the real files, and refuses what
+  would break a metric, a link or a widget that works now. It says how each link fits the rows. `confirmed` is also needed when a number that is there can change.
+  A widget whose words would mean two fields afterwards says which one it means, also when a person adds the table.
 - `model.rs` writes metrics into the model file, for the page and for Claude, with the names in every dashboard on it. It keeps nothing for undo:
   the answer has what takes the change back. The desk keeps that for what the AI did, so its undo reaches the model
   too (`take_model_back`), as far as nobody needs those lines by then (`Needs`).
