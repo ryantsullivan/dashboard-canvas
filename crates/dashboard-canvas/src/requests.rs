@@ -1,9 +1,14 @@
 //! What the page asks under `/api/dashboard/`. An error is a sentence for the person.
 
+use std::collections::VecDeque;
+use std::convert::Infallible;
 use std::path::Path;
+use std::pin::Pin;
 use std::process::{Command, Stdio};
 use std::sync::Arc;
+use std::task::{Context, Poll};
 
+use canvas_engine::axum::body::{Body, Bytes, HttpBody};
 use canvas_engine::axum::extract::{Query, State};
 use canvas_engine::axum::http::{StatusCode, header::CONTENT_TYPE};
 use canvas_engine::axum::response::{IntoResponse, Response};
@@ -12,6 +17,7 @@ use canvas_engine::axum::{Json, Router};
 use canvas_engine::docs::is_project_path;
 use canvas_engine::{Engine, LiveDoc, ToolError, doc_key, place_for};
 use dash_model::{Edit, MAIN, Parts, changes, content, diff, merge, settle, split, standing};
+use http_body::{Frame, SizeHint};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -184,16 +190,37 @@ async fn data(State(asked): State<Asked>, Query(at): Query<At>) -> Result<Respon
     let model = model::path_in(&parts).map_err(refused)?.ok_or_else(no_data)?;
     let (root, kept) = (asked.module.root.clone(), asked.module.kept.clone());
     let read = tokio::task::spawn_blocking(move || data_of(&root, &model, &kept)).await;
-    let text = read.map_err(|_| refused("The data could not be read."))??;
-    Ok(([(CONTENT_TYPE, "application/json")], text).into_response())
+    let parts = read.map_err(|_| refused("The data could not be read."))??;
+    let body = Body::new(InParts(parts.into()));
+    Ok(([(CONTENT_TYPE, "application/octet-stream")], body).into_response())
 }
 
 pub fn no_data() -> Refused {
     Refused(StatusCode::NOT_FOUND, "This dashboard has no data yet.".into())
 }
 
-/// The same as JSON.
-pub fn data_of(root: &Path, model: &str, kept: &data::Kept) -> Result<String, Refused> {
+/// An answer whose parts are kept elsewhere, so they are not copied into one.
+struct InParts(VecDeque<Bytes>);
+
+impl HttpBody for InParts {
+    type Data = Bytes;
+    type Error = Infallible;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, Infallible>>> {
+        Poll::Ready(self.0.pop_front().map(|part| Ok(Frame::data(part))))
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        SizeHint::with_exact(self.0.iter().map(|part| part.len() as u64).sum())
+    }
+}
+
+/// The same in parts, one after the other: the length of a JSON text in four bytes, the lowest first, the text, and then the
+/// rows of each table in it that has `bytes`, as many as that says. `canvas/src/loading.ts` reads it.
+pub fn data_of(root: &Path, model: &str, kept: &data::Kept) -> Result<Vec<Bytes>, Refused> {
     // First, so that the page asks again when something changes while this is read.
     let stamp = json!(data::stamp(root, model));
     let file = canvas_model::disk::read(root, model)
@@ -204,13 +231,16 @@ pub fn data_of(root: &Path, model: &str, kept: &data::Kept) -> Result<String, Re
     };
     let metrics =
         file.metrics().map_err(|problem| refused(format!("`{model}` has a mistake: {problem}")))?;
-    let (tables, missing) = data::tables(root, model, &metrics, kept).map_err(refused)?;
+    let data::Tables { about: tables, rows, missing } =
+        data::tables(root, model, &metrics, kept).map_err(refused)?;
     let view = json!(file.view());
     let missing = match missing.is_empty() {
         true => String::new(),
         false => format!("\"missing\":{},", json!(missing)),
     };
-    Ok(format!("{{\"model\":{view},\"tables\":{tables},{missing}\"stamp\":{stamp}}}"))
+    let text = format!("{{\"model\":{view},\"tables\":{tables},{missing}\"stamp\":{stamp}}}");
+    let length = (text.len() as u32).to_le_bytes().to_vec();
+    Ok([length.into(), text.into()].into_iter().chain(rows).collect())
 }
 
 #[derive(Deserialize)]

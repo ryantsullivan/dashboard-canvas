@@ -96,11 +96,16 @@ opened. It then follows the live document:
 
 `src/numbers.ts` is all that stands between the widgets and the metrics engine, which runs in the page (`crates/dash-page`).
 
-- **The data comes once**, and again when the engine says that the model or one of its files changed. It comes from `GET /api/dashboard/data?path=<path>`: `{ model, tables }`, where `model` is the
+- **The data comes once**, and again when the engine says that the model or one of its files changed. It comes from `GET /api/dashboard/data?path=<path>`: the JSON of `{ model, tables }`, where `model` is the
   `ModelView` of the model file and `tables` are `MetricTable`s. 404 says that there is no data, and any other error is a
   sentence that stands once at the top of the page. `stamp` says which files the answer is from: when it is not the one that the page hears of
   over the live connection, a file changed meanwhile, and the page asks once more. The engine answers it from the files of the model
   (`data.rs`). The tests in `live/numbers.spec.ts` answer it themselves, with the made-up shops of `alone/`.
+- **The rows come as bytes,** in the form of `load` of the metrics engine, after the JSON that describes them (`data_of` in
+  `requests.rs`, `loading.ts`). They go from the connection into the memory of the module, piece by piece, and are nowhere else in the page. As JSON, a
+  table took ten times the memory. A table with an error among its dates, texts or yes and no still comes as JSON, as the bytes have no word for one.
+- **Too much data is refused** by `data.rs`, before anything is sent, with the name of the largest table. The module can hold 4 GB. A browser that
+  has less to give stops it earlier, and `memory.ts` in `crates/dash-page` says so.
 - **From widget to number:** the sentence becomes a question, `clicks/` adds what is picked on the page, the engine answers,
   and `widgets/` draws the answer. A number is never worked out in the page itself.
 - **One widget after the other.** After 12 ms of work the browser gets a turn, so the first widgets are drawn while the

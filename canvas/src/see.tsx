@@ -429,11 +429,16 @@ export async function see(path: string, element: HTMLElement): Promise<void> {
   const { pages, steps } = asked;
   const numbers = new Numbers(() =>
     openNumbers(path, async () => {
-      const all = Array.from({ length: asked.data.parts }, (_, i) =>
-        fetch(`/api/dashboard/data?part=${i}`),
-      );
-      const parts = await Promise.all((await Promise.all(all)).map((one) => one.blob()));
-      return new Response(new Blob(parts), { status: asked.data.status });
+      // One after the other, so that they are never here twice.
+      let part = 0;
+      const parts = new ReadableStream<Uint8Array>({
+        pull: async (to) => {
+          if (part === asked.data.parts) return to.close();
+          const one = await fetch(`/api/dashboard/data?part=${part++}`);
+          to.enqueue(new Uint8Array(await one.arrayBuffer()));
+        },
+      });
+      return new Response(parts, { status: asked.data.status });
     }),
   );
   const every = Object.entries(asked.widgets).map(([id, fields]) => shownOf(id, fields));

@@ -7,6 +7,7 @@ use std::sync::Arc;
 use canvas_engine::axum::body::{Body, to_bytes};
 use canvas_engine::axum::http::Request;
 use canvas_engine::{Engine, EngineConfig, Fonts, Module};
+use canvas_model::canvas_metrics::write_day;
 use dash_model::Edit;
 use dashboard_canvas::DashboardModule;
 use dashboard_canvas::live::{read, write};
@@ -164,6 +165,54 @@ async fn stages_stand_in_their_own_order_and_open_tickets_are_those_of_each_mont
 
 const SHOPS: &str = "shops-against-target";
 
+/// What the page gets, as JSON with the rows in it. They come as bytes after the JSON.
+fn with_rows(bytes: &[u8]) -> String {
+    fn cut<'a>(rest: &mut &'a [u8], length: usize) -> &'a [u8] {
+        let (own, after) = rest.split_at(length);
+        *rest = after;
+        own
+    }
+    fn front(rest: &mut &[u8]) -> Value {
+        let length = u32::from_le_bytes(cut(rest, 4).try_into().unwrap());
+        serde_json::from_slice(cut(rest, length as usize)).unwrap()
+    }
+    let mut rest = bytes;
+    let mut data = front(&mut rest);
+    for table in data["tables"].as_array_mut().unwrap() {
+        let Some(length) = table["bytes"].as_u64() else { continue };
+        let mut own = cut(&mut rest, length as usize);
+        let head = front(&mut own);
+        let rows = head["rows"].as_u64().unwrap() as usize;
+        for (at, column) in head["columns"].as_array().unwrap().iter().enumerate() {
+            let is = column["values"].as_str().unwrap();
+            let width = match is {
+                "f64" | "i64" => 8,
+                "i32" | "text" => 4,
+                _ => 1,
+            };
+            let values = cut(&mut own, rows * width).chunks(width).map(|value| match is {
+                "f64" => dash_model::plain(f64::from_le_bytes(value.try_into().unwrap()).into()),
+                "i64" => i64::from_le_bytes(value.try_into().unwrap()).into(),
+                "i32" => write_day(i32::from_le_bytes(value.try_into().unwrap())).into(),
+                "text" => column["words"]
+                    .get(u32::from_le_bytes(value.try_into().unwrap()) as usize)
+                    .cloned()
+                    .unwrap_or_default(),
+                _ => (value[0] != 0).into(),
+            });
+            let mut values: Vec<Value> = values.collect();
+            if column["blank"] == true {
+                let blank = cut(&mut own, rows).iter().zip(&mut values);
+                blank.filter(|(blank, _)| **blank != 0).for_each(|(_, value)| *value = Value::Null);
+            }
+            table["columns"][at]["values"] = values.into();
+        }
+        assert!(own.is_empty());
+    }
+    assert!(rest.is_empty());
+    data.to_string()
+}
+
 impl Claude {
     async fn data(&self) -> (u16, String) {
         let asked = Request::builder().uri("/data?path=page.dash").body(Body::empty()).unwrap();
@@ -171,7 +220,14 @@ impl Claude {
         let answer = router.oneshot(asked).await.unwrap();
         let status = answer.status().as_u16();
         let bytes = to_bytes(answer.into_body(), 1 << 24).await.unwrap();
-        (status, String::from_utf8(bytes.to_vec()).unwrap())
+        (
+            status,
+            if status == 200 {
+                with_rows(&bytes)
+            } else {
+                String::from_utf8(bytes.to_vec()).unwrap()
+            },
+        )
     }
 
     /// The one table that the page has no rows of, and why. The others are there.

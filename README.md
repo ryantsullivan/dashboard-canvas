@@ -142,6 +142,8 @@ To see every file in your project, choose All files at the top left. You can mak
   somebody moved here since stays where it is. Under Review, “Show it this way” shows the page as the reader had it before you accept anything.
 - **Large files take a moment.** The page says that it is loading the data. A file of a million rows takes a few seconds, and more on a
   slow computer.
+- **A dashboard holds about 40 million rows of five columns,** or fewer rows with more columns. The browser needs memory for all of them, so
+  a small computer holds less. Above that, the page says that the data is too large.
 - **A wide table scrolls sideways.** Its right edge fades while there is more. Rest the pointer on a cut name to read all of it.
 - **A first draft reads CSV, TSV, JSON, Parquet and Excel files in the project.** It reads the ranges that a live workbook has published too. Databases and commands come later. From
   untidy files, such as names in two spellings or a list inside each row, the AI makes a tidy copy with a script beside it. After a change to your
