@@ -5,7 +5,7 @@ use canvas_values::files::{DataType, DateOrder};
 use canvas_values::{Date, ErrorCode};
 
 use crate::memo::Memo;
-use crate::text::{self, Written};
+use crate::text::{self, Plain, Written};
 
 /// The examples kept of values that do not fit.
 const EXAMPLES: usize = 3;
@@ -63,8 +63,14 @@ pub struct Inference {
     not_dates: Vec<(u64, String)>,
     examples: Vec<String>,
     /// Which counts a text adds to. Seen again, it does nothing else.
-    known: Memo<[bool; 7]>,
+    known: Memo<Seen>,
+    /// How many texts came again, by what each adds to. They are counted when somebody asks.
+    again: Vec<u64>,
 }
+
+/// What a text did to an [`Inference`], for when it comes again.
+#[derive(Clone, Copy, Debug)]
+pub struct Seen(Option<u8>);
 
 impl Inference {
     /// `decimal` is the decimal mark, when someone has said which it is.
@@ -75,6 +81,7 @@ impl Inference {
     /// Lets the columns of one file settle for each other how its numbers are written. One such as
     /// `12.50` answers for all of them, unless another such as `12,5` says the opposite.
     pub fn settle_marks(columns: &mut [Self]) {
+        columns.iter_mut().for_each(Self::count_again);
         let numeric = |c: &&Self| c.values > 0 && c.numbers + c.with_comma == c.values;
         let points = columns.iter().filter(numeric).any(|c| c.comma_settled || c.points);
         let commas = columns.iter().filter(numeric).any(|c| c.with_comma > 0);
@@ -85,26 +92,52 @@ impl Inference {
     }
 
     pub fn see(&mut self, text: &str, empty: &[String]) {
-        if text::is_empty(text, empty) {
+        match self.known.get(text) {
+            Some(seen) => self.see_again(seen),
+            None => {
+                let seen = self.see_first(text, empty);
+                self.known.put(text, seen);
+            }
+        }
+    }
+
+    /// The same as `see` for a text that came before, by what `see_first` gave for it. It has to be of 60 letters at most.
+    pub fn see_again(&mut self, Seen(adds): Seen) {
+        let Some(adds) = adds else {
             self.blanks += 1;
             return;
+        };
+        self.values += 1;
+        if self.again.is_empty() {
+            self.again.resize(1 << 7, 0);
+        }
+        self.again[usize::from(adds)] += 1;
+    }
+
+    fn count_again(&mut self) {
+        for (adds, many) in std::mem::take(&mut self.again).into_iter().enumerate() {
+            for (bit, count) in self.counts().into_iter().enumerate() {
+                *count += if adds >> bit & 1 == 1 { many } else { 0 };
+            }
+        }
+    }
+
+    /// The same as `see`, without looking whether the text came before.
+    pub fn see_first(&mut self, text: &str, empty: &[String]) -> Seen {
+        if text::is_empty(text, empty) {
+            self.blanks += 1;
+            return Seen(None);
         }
         self.values += 1;
         let row = self.values + self.blanks;
         if self.examples.len() < EXAMPLES && !holds(&self.examples, text) {
             self.examples.push(cut(text));
         }
-        if let Some(adds) = self.known.get(text) {
-            for (count, adds) in self.counts().into_iter().zip(adds) {
-                *count += u64::from(adds);
-            }
-            return;
-        }
         let before = self.counts().map(|count| *count);
         self.look(text, row);
-        let mut before = before.into_iter();
-        let adds = self.counts().map(|count| before.next() != Some(*count));
-        self.known.put(text, adds);
+        let now = self.counts().map(|count| *count);
+        let bits = before.iter().zip(&now).enumerate();
+        Seen(Some(bits.map(|(bit, (before, now))| u8::from(before != now) << bit).sum()))
     }
 
     fn counts(&mut self) -> [&mut u64; 7] {
@@ -121,6 +154,8 @@ impl Inference {
 
     /// Takes in what another saw in the rows after these.
     pub fn follow(&mut self, mut next: Self) {
+        self.count_again();
+        next.count_again();
         let rows = self.values + self.blanks;
         self.values += next.values;
         self.blanks += next.blanks;
@@ -155,7 +190,39 @@ impl Inference {
         }
     }
 
+    /// The same as `see` for a number that `text::plain` has read. A blank cannot be written as a number here.
+    pub fn see_plain(&mut self, text: &str, number: &Plain) {
+        self.values += 1;
+        let row = self.values + self.blanks;
+        if self.examples.len() < EXAMPLES && !holds(&self.examples, text) {
+            self.examples.push(cut(text));
+        }
+        self.look_at_plain(text, number, row);
+    }
+
+    /// What `look` does for such a number. With two parts at most, it is never a date.
+    fn look_at_plain(&mut self, text: &str, number: &Plain, row: u64) {
+        self.numbers += 1;
+        match number.places {
+            Some(3) if number.whole <= 3 && !number.starts_with_zero => {
+                self.lone_point.get_or_insert_with(|| cut(text));
+            }
+            Some(_) => self.points = true,
+            None if number.whole > 1 && number.starts_with_zero => {
+                self.code.get_or_insert_with(|| cut(text));
+            }
+            None => {}
+        }
+        note(&mut self.not_dates, row, text);
+    }
+
     fn look(&mut self, text: &str, row: u64) {
+        if self.decimal.is_none_or(|mark| mark == '.')
+            && let Some(number) = text::plain(text)
+        {
+            self.look_at_plain(text, &number, row);
+            return;
+        }
         match text::number(text, self.decimal.unwrap_or('.')) {
             Some(number) => {
                 self.numbers += 1;
@@ -229,7 +296,8 @@ impl Inference {
         }
     }
 
-    pub fn finish(self) -> Column {
+    pub fn finish(mut self) -> Column {
+        self.count_again();
         let (day, month) = (self.plain_dates + self.day_first, self.plain_dates + self.month_first);
         let all = |n: u64| n == self.values && n > 0;
         let mut out = Column {

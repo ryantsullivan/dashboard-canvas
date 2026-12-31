@@ -139,7 +139,21 @@ fn table_with(
         sheet: part,
         other: Default::default(),
     };
-    let mut found: Found = discover(root, &source, &[]).map_err(|err| not(&advice(&err.why)))?;
+    // The model's lines, and one for each column that has to be text here.
+    let settle = |found: &Found| {
+        let mut all = lines.to_vec();
+        for (column, _) in found.columns.iter().filter(|one| texts.contains(&one.0.as_str())) {
+            let field = FieldName { table: name.into(), field: column.clone() };
+            let own = field.to_string().to_lowercase();
+            if !lines.iter().any(|line| line.field.to_string().to_lowercase() == own) {
+                let is = Holds::Text;
+                all.push(ColumnLine { field, is, first: None, comma: false, empty: Vec::new() });
+            }
+        }
+        canvas_tables::settle(found, name, &all)
+    };
+    let (mut found, ahead) = canvas_tables::discover(root, &source, name, settle)
+        .map_err(|err| not(&advice(&err.why)))?;
     // A sheet often has a title above its header. The header is then the first row that covers all that is below it.
     let no_header = |found: &Found| found.notes.iter().any(|note| note.contains(NO_HEADER));
     if no_header(&found) {
@@ -163,18 +177,13 @@ fn table_with(
              tidy copy that starts with one line of names."
         ));
     }
-    let mut all = lines.to_vec();
-    for (column, _) in found.columns.iter().filter(|one| texts.contains(&one.0.as_str())) {
-        let field = FieldName { table: name.into(), field: column.clone() };
-        let own = field.to_string().to_lowercase();
-        if !lines.iter().any(|line| line.field.to_string().to_lowercase() == own) {
-            let is = Holds::Text;
-            all.push(ColumnLine { field, is, first: None, comma: false, empty: Vec::new() });
+    let settled = settle(&found);
+    let loaded = match ahead.and_then(|ahead| ahead.when(&settled.reads)) {
+        Some(loaded) => loaded,
+        None => {
+            canvas_tables::read(root, &settled.reads, name).map_err(|err| not(&advice(&err.why)))?
         }
-    }
-    let settled = canvas_tables::settle(&found, name, &all);
-    let loaded =
-        canvas_tables::read(root, &settled.reads, name).map_err(|err| not(&advice(&err.why)))?;
+    };
     let notes = found.notes.iter().chain(&loaded.notes).map(|note| advice(note));
     Ok(Read {
         table: loaded.table,

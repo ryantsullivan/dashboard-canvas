@@ -564,7 +564,9 @@ not.
   A large CSV, TSV or Parquet file is read in parts on all processors at once (`scan_parts`). It has to give exactly what
   reading it from start to end gives, which `src/parts_tests.rs` checks on made-up files. A file with anything odd at
   the end of a part is read from start to end.
-- `crates/canvas-tables`: `read` makes a file into a table of `canvas-metrics`. Numbers are rounded to 15 digits first.
+  `discover_and_scan` does both in one go for a large CSV or TSV file, by what a look at the first rows of each part shows.
+- `crates/canvas-tables`: `read` makes a file into a table of `canvas-metrics`. `discover` may have read it `Ahead` already, and
+  that table counts only when what was found says to read the file in just that way. Numbers are rounded to 15 digits first.
   `settle` goes by the `column` lines of a model first, where somebody said what a doubtful column holds.
   A value that does not fit is an error in its place, and so is a sum with it. `examples/ask.rs` answers questions about
   the files in a folder.
