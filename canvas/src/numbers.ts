@@ -2687,15 +2687,14 @@ function lastDay(
   let most = 0;
   let last: { field: MetricField; day: MetricDay } | undefined;
   for (const field of fields) {
+    // Only among several does it matter which has the most days, and in a large table that takes a while to count.
+    const days = { name: 'shown_days', is: `COUNTUNIQUE(${field})` };
     const [row = []] = metrics.ask({
-      metrics: [
-        { name: 'shown_days', is: `COUNTUNIQUE(${field})` },
-        { name: LAST, is: `MAX(${field})` },
-      ],
+      metrics: [{ name: LAST, is: `MAX(${field})` }, ...(fields.length > 1 ? [days] : [])],
     }).rows;
-    const [days, day] = row;
-    if (typeof days !== 'number' || typeof day !== 'string' || days <= most) continue;
-    most = days;
+    const [day, count = 1] = row;
+    if (typeof count !== 'number' || typeof day !== 'string' || count <= most) continue;
+    most = count;
     last = { field, day: day.slice(0, 10) };
   }
   return last;

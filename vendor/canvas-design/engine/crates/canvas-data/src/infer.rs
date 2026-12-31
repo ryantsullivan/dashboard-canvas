@@ -4,10 +4,13 @@
 use canvas_values::files::{DataType, DateOrder};
 use canvas_values::{Date, ErrorCode};
 
+use crate::memo::Memo;
 use crate::text::{self, Written};
 
 /// The examples kept of values that do not fit.
 const EXAMPLES: usize = 3;
+/// They are cut to this many letters.
+const CUT: usize = 60;
 
 /// What a column seems to hold.
 #[derive(Clone, Debug, PartialEq)]
@@ -59,6 +62,8 @@ pub struct Inference {
     not_numbers: Vec<(u64, String)>,
     not_dates: Vec<(u64, String)>,
     examples: Vec<String>,
+    /// Which counts a text adds to. Seen again, it does nothing else.
+    known: Memo<[bool; 7]>,
 }
 
 impl Inference {
@@ -86,9 +91,71 @@ impl Inference {
         }
         self.values += 1;
         let row = self.values + self.blanks;
-        if self.examples.len() < EXAMPLES && !self.examples.iter().any(|e| e == text) {
+        if self.examples.len() < EXAMPLES && !holds(&self.examples, text) {
             self.examples.push(cut(text));
         }
+        if let Some(adds) = self.known.get(text) {
+            for (count, adds) in self.counts().into_iter().zip(adds) {
+                *count += u64::from(adds);
+            }
+            return;
+        }
+        let before = self.counts().map(|count| *count);
+        self.look(text, row);
+        let mut before = before.into_iter();
+        let adds = self.counts().map(|count| before.next() != Some(*count));
+        self.known.put(text, adds);
+    }
+
+    fn counts(&mut self) -> [&mut u64; 7] {
+        [
+            &mut self.numbers,
+            &mut self.percents,
+            &mut self.with_comma,
+            &mut self.booleans,
+            &mut self.plain_dates,
+            &mut self.day_first,
+            &mut self.month_first,
+        ]
+    }
+
+    /// Takes in what another saw in the rows after these.
+    pub fn follow(&mut self, mut next: Self) {
+        let rows = self.values + self.blanks;
+        self.values += next.values;
+        self.blanks += next.blanks;
+        for (count, more) in self.counts().into_iter().zip(next.counts()) {
+            *count += *more;
+        }
+        fn first<T>(own: &mut Option<T>, next: Option<T>) {
+            if own.is_none() {
+                *own = next;
+            }
+        }
+        // The first two that differ can be on both sides.
+        let across = self.currency.zip(next.currency).filter(|(one, other)| one != other);
+        first(&mut self.currencies, across.or(next.currencies));
+        first(&mut self.currency, next.currency);
+        first(&mut self.either, next.either);
+        first(&mut self.code, next.code);
+        first(&mut self.comma, next.comma);
+        first(&mut self.fraction, next.fraction);
+        first(&mut self.lone_point, next.lone_point);
+        self.comma_settled |= next.comma_settled;
+        self.points |= next.points;
+        for (own, next) in
+            [(&mut self.not_numbers, next.not_numbers), (&mut self.not_dates, next.not_dates)]
+        {
+            next.into_iter().for_each(|(row, text)| note(own, rows + row, &text));
+        }
+        for text in next.examples {
+            if self.examples.len() < EXAMPLES && !holds(&self.examples, &text) {
+                self.examples.push(text);
+            }
+        }
+    }
+
+    fn look(&mut self, text: &str, row: u64) {
         match text::number(text, self.decimal.unwrap_or('.')) {
             Some(number) => {
                 self.numbers += 1;
@@ -383,13 +450,18 @@ fn is_code(text: &str) -> bool {
 }
 
 fn note(list: &mut Vec<(u64, String)>, row: u64, text: &str) {
-    if list.len() < EXAMPLES && !list.iter().any(|(_, seen)| seen == text) {
+    if list.len() < EXAMPLES && !holds(list.iter().map(|(_, seen)| seen), text) {
         list.push((row, cut(text)));
     }
 }
 
+/// Whether a text is among these. One that is cut may stand for another.
+fn holds<'a>(list: impl IntoIterator<Item = &'a String>, text: &str) -> bool {
+    list.into_iter().any(|seen| seen == text) && text.chars().count() <= CUT
+}
+
 fn cut(text: &str) -> String {
-    match text.char_indices().nth(60) {
+    match text.char_indices().nth(CUT) {
         Some((at, _)) => format!("{}…", &text[..at]),
         None => text.to_string(),
     }

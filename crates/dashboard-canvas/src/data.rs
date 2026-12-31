@@ -15,6 +15,7 @@ use canvas_model::canvas_metrics::{
 };
 use canvas_model::disk::NoResult;
 use canvas_model::{Checks, ROWS_ID, ResultColumn, ResultFiles, ResultKind, Source};
+use canvas_source::beside::side_by_side;
 use canvas_source::{Found, discover, format_of};
 use canvas_values::files::SourceFile;
 use serde::Serialize;
@@ -838,22 +839,43 @@ fn as_bytes(table: &TableData) -> Option<Bytes> {
     let (columns, sizes): (Vec<Value>, Vec<usize>) = columns.unzip();
     let head = json!({ "name": table.name, "rows": rows, "columns": columns }).to_string();
     drop(columns);
-    let mut out = Vec::with_capacity(4 + head.len() + sizes.iter().sum::<usize>());
-    out.extend((head.len() as u32).to_le_bytes());
-    out.extend(head.as_bytes());
-    for raw in raws {
-        match &raw.values {
-            RawValues::F64(all) => all.iter().for_each(|n| out.extend(n.to_le_bytes())),
-            RawValues::I64(all) => all.iter().for_each(|n| out.extend(n.to_le_bytes())),
-            RawValues::I32(all) => all.iter().for_each(|n| out.extend(n.to_le_bytes())),
-            RawValues::Bool(all) => out.extend(all.iter().map(|yes| u8::from(*yes))),
-            RawValues::Text(all, _) => all.iter().for_each(|n| out.extend(n.to_le_bytes())),
-        }
-        if raw.blank.contains(&true) {
-            out.extend(raw.blank.iter().map(|blank| u8::from(*blank)));
+    let start = 4 + head.len();
+    let mut out = vec![0; start + sizes.iter().sum::<usize>()];
+    let (before, mut rest) = out.split_at_mut(start);
+    before[..4].copy_from_slice(&(head.len() as u32).to_le_bytes());
+    before[4..].copy_from_slice(head.as_bytes());
+    let mut places = Vec::new();
+    for (raw, size) in raws.into_iter().zip(sizes) {
+        let (place, after) = rest.split_at_mut(size);
+        rest = after;
+        places.push(Mutex::new((raw, place)));
+    }
+    side_by_side(&places, |place| {
+        let (raw, place) = &mut *place.lock().ok()?;
+        write_column(raw, rows, place);
+        Some(())
+    })?;
+    drop(places);
+    Some(out.into())
+}
+
+/// The values of a column, and then which of them are blank, if any is.
+fn write_column(raw: &Raw, rows: usize, out: &mut [u8]) {
+    fn put<T: Copy, const N: usize>(all: &[T], out: &mut [u8], bytes: impl Fn(T) -> [u8; N]) {
+        for (value, place) in all.iter().zip(out.as_chunks_mut::<N>().0) {
+            *place = bytes(*value);
         }
     }
-    Some(out.into())
+    let blanks = if raw.blank.contains(&true) { rows } else { 0 };
+    let (values, blank) = out.split_at_mut(out.len() - blanks);
+    match &raw.values {
+        RawValues::F64(all) => put(all, values, f64::to_le_bytes),
+        RawValues::I64(all) => put(all, values, i64::to_le_bytes),
+        RawValues::I32(all) => put(all, values, i32::to_le_bytes),
+        RawValues::Bool(all) => put(all, values, |yes| [u8::from(yes)]),
+        RawValues::Text(all, _) => put(all, values, u32::to_le_bytes),
+    }
+    put(&raw.blank, blank, |blank| [u8::from(blank)]);
 }
 
 /// A table as JSON: days and times as text, `null` for a blank. It is written straight away, since a tree of every value

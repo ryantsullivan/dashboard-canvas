@@ -1,6 +1,7 @@
 //! Parquet files. Only the columns that are asked for are read, a few thousand values at a time.
 
 use std::fs::File;
+use std::ops::Range;
 use std::path::Path;
 
 use canvas_data::infer::{Kept, Typed};
@@ -8,14 +9,17 @@ use canvas_data::{Column, Datum, Reads};
 use canvas_values::files::{DataType, SourceFile};
 use canvas_values::{Date, ErrorCode};
 use parquet::basic::{ConvertedType, LogicalType, TimeUnit, Type as Physical};
-use parquet::column::reader::{ColumnReader, ColumnReaderImpl};
+use parquet::column::page::PageReader;
+use parquet::column::reader::{ColumnReader, ColumnReaderImpl, get_column_reader};
 use parquet::data_type::{ByteArray, DataType as Stored};
 use parquet::errors::ParquetError;
 use parquet::file::reader::{FileReader, SerializedFileReader};
 use parquet::file::statistics::Statistics;
-use parquet::schema::types::ColumnDescriptor;
+use parquet::schema::types::{ColumnDescPtr, ColumnDescriptor};
 
-use crate::{Found, Row, Unread, Wanted, places};
+use crate::beside::{side_by_side, threads};
+use crate::parquet_words::words;
+use crate::{Cell, Found, Part, Row, Unread, Wanted, places};
 
 /// The values read from a column at a time.
 const BATCH: usize = 8192;
@@ -130,6 +134,8 @@ fn instant(days: f64) -> Held {
 
 fn from_whole(n: i64, meaning: Meaning, unsigned: bool) -> Held {
     match meaning {
+        // Most days are from 1970 on, and before the year 10000.
+        Meaning::Day if (0..2_932_896).contains(&n) => Held::Date(n as f64 + EPOCH),
         Meaning::Day => instant(n as f64),
         // Whole seconds first, so a nanosecond count does not lose its seconds.
         Meaning::Instant(per_day) => {
@@ -185,72 +191,92 @@ struct Reading {
     unsigned: bool,
     most: i16,
     levels: Vec<i16>,
-    held: Vec<Held>,
 }
 
+/// Hands on the next values, at most as many as a batch holds, and says how many there were.
 fn pull<T: Stored>(
     reader: &mut ColumnReaderImpl<T>,
     most: i16,
     levels: &mut Vec<i16>,
-    held: &mut Vec<Held>,
+    take: &mut impl FnMut(Held),
     each: impl Fn(T::T) -> Held,
-) -> Result<(), ParquetError> {
-    levels.clear();
-    held.clear();
+) -> Result<usize, ParquetError> {
+    let mut count = 0;
     let mut values: Vec<T::T> = Vec::with_capacity(BATCH);
-    while held.len() < BATCH {
-        let before = levels.len();
+    while count < BATCH {
+        levels.clear();
         values.clear();
-        let room = BATCH - held.len();
-        let (records, ..) =
-            reader.read_records(room, (most > 0).then_some(&mut *levels), None, &mut values)?;
+        let (records, ..) = reader.read_records(
+            BATCH - count,
+            (most > 0).then_some(&mut *levels),
+            None,
+            &mut values,
+        )?;
         if records == 0 {
             break;
         }
         let mut found = values.drain(..).map(&each);
         if most == 0 {
-            held.extend(found);
+            count += found.len();
+            found.for_each(&mut *take);
         } else {
-            for level in &levels[before..] {
-                held.push(if *level == most {
-                    found.next().unwrap_or(Held::Bad)
-                } else {
-                    Held::Blank
-                });
+            count += levels.len();
+            for level in &*levels {
+                take(if *level == most { found.next().unwrap_or(Held::Bad) } else { Held::Blank });
             }
         }
     }
-    Ok(())
+    Ok(count)
 }
 
 impl Reading {
+    fn new(column: &ColumnDescPtr, pages: Box<dyn PageReader>) -> Self {
+        let unsigned = matches!(
+            column.logical_type_ref(),
+            Some(LogicalType::Integer(integer)) if !integer.is_signed
+        ) || matches!(
+            column.converted_type(),
+            ConvertedType::UINT_8
+                | ConvertedType::UINT_16
+                | ConvertedType::UINT_32
+                | ConvertedType::UINT_64
+        );
+        Self {
+            meaning: meaning(column),
+            unsigned,
+            most: column.max_def_level(),
+            levels: Vec::new(),
+            reader: get_column_reader(column.clone(), pages),
+        }
+    }
+
     /// Reads the next values, as many as a batch holds.
-    fn fill(&mut self) -> Result<(), ParquetError> {
-        let Self { reader, meaning, unsigned, most, levels, held } = self;
+    fn next(&mut self, take: &mut impl FnMut(Held)) -> Result<usize, ParquetError> {
+        let Self { reader, meaning, unsigned, most, levels } = self;
         let (meaning, unsigned, most) = (*meaning, *unsigned, *most);
         let float = |n: f64| if n.is_finite() { Held::Number(n) } else { Held::Bad };
         match reader {
-            ColumnReader::BoolColumnReader(r) => pull(r, most, levels, held, Held::Bool),
-            ColumnReader::Int32ColumnReader(r) => pull(r, most, levels, held, |n| {
+            ColumnReader::BoolColumnReader(r) => pull(r, most, levels, take, Held::Bool),
+            ColumnReader::Int32ColumnReader(r) => pull(r, most, levels, take, |n| {
                 let n = if unsigned { i64::from(n as u32) } else { i64::from(n) };
                 from_whole(n, meaning, false)
             }),
             ColumnReader::Int64ColumnReader(r) => {
-                pull(r, most, levels, held, |n| from_whole(n, meaning, unsigned))
+                pull(r, most, levels, take, |n| from_whole(n, meaning, unsigned))
             }
             ColumnReader::Int96ColumnReader(r) => {
-                pull(r, most, levels, held, |n| from_whole(n.to_millis(), meaning, false))
+                pull(r, most, levels, take, |n| from_whole(n.to_millis(), meaning, false))
             }
             // By its shortest digits, so 0.1 does not become 0.10000000149.
             ColumnReader::FloatColumnReader(r) => {
-                pull(r, most, levels, held, |n| float(n.to_string().parse().unwrap_or(f64::NAN)))
+                pull(r, most, levels, take, |n| float(n.to_string().parse().unwrap_or(f64::NAN)))
             }
-            ColumnReader::DoubleColumnReader(r) => pull(r, most, levels, held, float),
+            ColumnReader::DoubleColumnReader(r) => pull(r, most, levels, take, float),
             ColumnReader::ByteArrayColumnReader(r) => {
-                pull(r, most, levels, held, |b| from_bytes(b, meaning))
+                pull(r, most, levels, take, |b| from_bytes(b, meaning))
             }
             ColumnReader::FixedLenByteArrayColumnReader(r) => {
-                pull(r, most, levels, held, |b| from_bytes(b.into(), meaning))
+                pull(r, most, levels, take, |b| from_bytes(b.into(), meaning))
             }
         }
     }
@@ -279,6 +305,12 @@ fn flat(reader: &SerializedFileReader<File>) -> (Vec<(usize, String)>, Vec<Strin
     (out, nested)
 }
 
+/// A column has to have as many values as the file says.
+fn whole_batch(count: usize, wanted: usize) -> Result<(), ParquetError> {
+    let message = "a column has fewer values than the file says it has";
+    if count == wanted { Ok(()) } else { Err(ParquetError::General(message.into())) }
+}
+
 /// Goes through the rows of some columns until `row` says no.
 fn rows(
     reader: &SerializedFileReader<File>,
@@ -290,39 +322,16 @@ fn rows(
     for group in 0..reader.num_row_groups() {
         let group = reader.get_row_group(group)?;
         let mut left = group.metadata().num_rows().max(0) as usize;
-        let open = |i: &usize| {
-            let column = schema.column(*i);
-            let unsigned = matches!(
-                column.logical_type_ref(),
-                Some(LogicalType::Integer(integer)) if !integer.is_signed
-            ) || matches!(
-                column.converted_type(),
-                ConvertedType::UINT_8
-                    | ConvertedType::UINT_16
-                    | ConvertedType::UINT_32
-                    | ConvertedType::UINT_64
-            );
-            Ok(Reading {
-                reader: group.get_column_reader(*i)?,
-                meaning: meaning(&column),
-                unsigned,
-                most: column.max_def_level(),
-                levels: Vec::new(),
-                held: Vec::new(),
-            })
-        };
+        let open =
+            |i: &usize| Ok(Reading::new(&schema.column(*i), group.get_column_page_reader(*i)?));
         let mut readings =
             columns.iter().map(open).collect::<Result<Vec<Reading>, ParquetError>>()?;
         let mut held: Vec<Vec<Held>> = columns.iter().map(|_| Vec::new()).collect();
         while left > 0 {
             let batch = left.min(BATCH);
             for (reading, held) in readings.iter_mut().zip(&mut held) {
-                reading.fill()?;
-                std::mem::swap(&mut reading.held, held);
-                if held.len() != batch {
-                    let message = "a column has fewer values than the file says it has";
-                    return Err(ParquetError::General(message.into()));
-                }
+                held.clear();
+                whole_batch(reading.next(&mut |value| held.push(value))?, batch)?;
             }
             for i in 0..batch {
                 at += 1;
@@ -423,21 +432,115 @@ pub fn scan(file: &Path, from: &Reads, columns: &mut [Wanted], row: Row) -> Resu
     let mut spare = vec![String::new(); columns.len()];
     rows(&reader, &places, |at, held, i| {
         let each = columns.iter_mut().zip(held).zip(&mut spare);
-        let values: Vec<Datum> = each
-            .map(|((column, held), spare)| match (&held[i], column.reading.kind) {
-                // A sum may take in a long number to the nearest one.
-                (Held::Long(text), DataType::Number) => {
-                    column.remark(|| {
-                        format!(
-                            "`{text}` is too long to be kept exactly; choose text if it is a code"
-                        )
-                    });
-                    text.parse().map_or(Datum::Error(ErrorCode::Num), Datum::Number)
-                }
-                (held, _) => column.typed(at, held.kept(), &from.empty, spare),
-            })
-            .collect();
+        let values: Vec<Datum> =
+            each.map(|((column, held), spare)| value(column, at, &held[i], from, spare)).collect();
         row(&values)
     })
     .map_err(|e| bad(path, e))
+}
+
+fn value<'a>(
+    column: &mut Wanted,
+    at: u64,
+    held: &'a Held,
+    from: &Reads,
+    spare: &'a mut String,
+) -> Datum<'a> {
+    match (held, column.reading.kind) {
+        // A sum may take in a long number to the nearest one.
+        (Held::Long(text), DataType::Number) => {
+            column.remark(|| {
+                format!("`{text}` is too long to be kept exactly; choose text if it is a code")
+            });
+            text.parse().map_or(Datum::Error(ErrorCode::Num), Datum::Number)
+        }
+        (held, _) => column.typed(at, held.kept(), &from.empty, spare),
+    }
+}
+
+/// The same in parts side by side, see `scan_parts` in `delimited.rs`.
+pub fn scan_parts<T: Send>(
+    file: &Path,
+    from: &Reads,
+    columns: &[Wanted],
+    least: u64,
+    start: &(impl Fn() -> T + Sync),
+    cell: &(impl Fn(&mut T, usize, Cell) -> u32 + Sync),
+) -> Option<Vec<Part<T>>> {
+    let path = &from.source.path;
+    let reader = open(file, path).ok()?;
+    let (all, _) = flat(&reader);
+    let headers = all.iter().map(|(_, name)| name.clone()).collect();
+    let places = places(path, headers, columns).ok()?;
+    let places: Vec<usize> = places.into_iter().map(|place| all[place].0).collect();
+    let sizes = reader.metadata().row_groups().iter().map(|group| group.total_byte_size().max(0));
+    let sizes: Vec<u64> = sizes.map(i64::unsigned_abs).collect();
+    let step = (sizes.iter().sum::<u64>() / (4 * threads() as u64)).max(least);
+    let mut parts: Vec<Range<usize>> = Vec::new();
+    let mut size = 0;
+    for (group, own) in sizes.iter().enumerate() {
+        match parts.last_mut().filter(|_| size < step) {
+            Some(part) => part.end = group + 1,
+            None => {
+                parts.push(group..group + 1);
+                size = 0;
+            }
+        }
+        size += own;
+    }
+    if parts.len() < 2 {
+        return None;
+    }
+    side_by_side(&parts, |groups| {
+        // Each has the file open for itself, since a file has one place where it is read.
+        let reader = open(file, path).ok()?;
+        let schema = reader.metadata().file_metadata().schema_descr();
+        let (mut made, mut columns) = (start(), columns.to_vec());
+        let (mut spare, mut rows) = (String::new(), 0);
+        for group in groups.clone() {
+            let group = reader.get_row_group(group).ok()?;
+            let count = group.metadata().num_rows().max(0) as u64;
+            // One column after the other, which goes faster than row by row.
+            for (i, (place, column)) in places.iter().zip(&mut columns).enumerate() {
+                let about = schema.column(*place);
+                let mut pages = group.get_column_page_reader(*place).ok()?;
+                let mut at = rows;
+                // Gives the number of a text, and with that number it can come again.
+                let mut take = |held: Result<Held, u32>| {
+                    at += 1;
+                    let held = match held {
+                        Ok(held) => held,
+                        Err(again) => return Some(cell(&mut made, i, Cell::Again(again))),
+                    };
+                    let value = value(column, at, &held, from, &mut spare);
+                    let is_text = matches!(value, Datum::Text(_));
+                    let given = cell(&mut made, i, Cell::Value(value));
+                    is_text.then_some(given)
+                };
+                if about.physical_type() == Physical::BYTE_ARRAY && meaning(&about) == Meaning::Text
+                {
+                    // What was given for each text of the list.
+                    let mut given: Vec<Option<u32>> = Vec::new();
+                    let rest = words(pages, about.max_def_level() > 0, |list, word| {
+                        let Some(word) = word else {
+                            take(Ok(Held::Blank));
+                            return;
+                        };
+                        given.resize(list.len(), None);
+                        let one =
+                            given[word].map_or_else(|| Ok(Held::Text(list[word].clone())), Err);
+                        given[word] = take(one);
+                    })?;
+                    pages = Box::new(rest);
+                }
+                let mut reading = Reading::new(&about, pages);
+                while reading.next(&mut |held| _ = take(Ok(held))).ok()? > 0 {}
+                if at != rows + count {
+                    return None;
+                }
+            }
+            rows += count;
+        }
+        Some(Part { made, columns, rows })
+    })
 }
