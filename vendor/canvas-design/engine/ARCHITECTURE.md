@@ -561,6 +561,9 @@ not.
 - `crates/canvas-source`: the files themselves, one row at a time. CSV, TSV, JSON, Parquet and the sheets of Excel
   workbooks. `discover` says what a file holds, and what it is not sure of comes as a doubt for a person or Claude to
   settle. `scan` reads the columns that are asked for. A path has to lead inside the project, links included.
+  A large CSV, TSV or Parquet file is read in parts on all processors at once (`scan_parts`). It has to give exactly what
+  reading it from start to end gives, which `src/parts_tests.rs` checks on made-up files. A file with anything odd at
+  the end of a part is read from start to end.
 - `crates/canvas-tables`: `read` makes a file into a table of `canvas-metrics`. Numbers are rounded to 15 digits first.
   `settle` goes by the `column` lines of a model first, where somebody said what a doubtful column holds.
   A value that does not fit is an error in its place, and so is a sum with it. `examples/ask.rs` answers questions about

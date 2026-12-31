@@ -4,16 +4,19 @@
 //! A value that does not fit its column's type is an error in its place, and a file that cannot be
 //! read as it was described gives no rows at all. Nothing is skipped without a word.
 
+pub mod beside;
 mod delimited;
 mod excel;
 mod json;
 mod parquet_file;
+mod parquet_words;
 
 use std::path::{Component, Path, PathBuf};
 use std::time::SystemTime;
 
 use canvas_data::grid::distinct;
 use canvas_data::infer::Kept;
+use canvas_data::memo::Memo;
 use canvas_data::pivot::Unsummed;
 use canvas_data::{Answer, Column, Datum, Got, Grid, Query, Reading, Reads, Tally};
 use canvas_values::files::{DataColumn, DataType, SourceFile, SourceFormat};
@@ -138,7 +141,9 @@ impl Found {
 pub fn discover(root: &Path, source: &SourceFile, empty: &[String]) -> Result<Found, Unread> {
     let file = locate(root, &source.path)?;
     let mut found = match source.format {
-        SourceFormat::Csv | SourceFormat::Tsv => delimited::discover(&file, source, empty),
+        SourceFormat::Csv | SourceFormat::Tsv => {
+            delimited::discover(&file, source, empty, beside::LEAST)
+        }
         SourceFormat::Parquet => parquet_file::discover(&file, source, empty),
         SourceFormat::Xlsx => excel::discover(&file, source, empty),
         SourceFormat::Json => json::discover(&file, source, empty),
@@ -159,8 +164,82 @@ pub fn first_sheet(root: &Path, path: &str) -> Result<String, Unread> {
 /// Hands every row to `row` until it says no: the values of the columns named in `wanted`, in order.
 /// Gives what a person should know about the file.
 pub fn scan(root: &Path, from: &Reads, wanted: &[String], row: Row) -> Result<Vec<String>, Unread> {
-    let columns = go_through(root, from, wanted, row)?;
-    Ok(columns.into_iter().flat_map(|c| c.note().into_iter().chain(c.remark)).collect())
+    Ok(notes_of(go_through(root, from, wanted, row)?))
+}
+
+/// What came of the values of a file, in parts that stand one after the other, and what a person should know about it.
+pub type Parts<T> = (Vec<T>, Vec<String>);
+
+/// One value of a column, as [`scan_parts`] hands it on.
+#[derive(Clone, Copy, Debug)]
+pub enum Cell<'a> {
+    Value(Datum<'a>),
+    /// The same text as one before it in this column and this part, by what `cell` gave for that.
+    Again(u32),
+}
+
+/// Hands every value to `cell` with the place of its column in `wanted`. Those of a column come in the order of their rows. A
+/// large file is read in parts side by side: each has something of its own from `start`, and they come back in the order of
+/// the file. What `cell` gives for a text stands for it in [`Cell::Again`].
+pub fn scan_parts<T: Send>(
+    root: &Path,
+    from: &Reads,
+    wanted: &[String],
+    start: impl Fn() -> T + Sync,
+    cell: impl Fn(&mut T, usize, Cell) -> u32 + Sync,
+) -> Result<Parts<T>, Unread> {
+    parts_of(root, from, wanted, beside::LEAST, &start, &cell)
+}
+
+fn parts_of<T: Send>(
+    root: &Path,
+    from: &Reads,
+    wanted: &[String],
+    least: u64,
+    start: &(impl Fn() -> T + Sync),
+    cell: &(impl Fn(&mut T, usize, Cell) -> u32 + Sync),
+) -> Result<Parts<T>, Unread> {
+    let file = locate(root, &from.source.path)?;
+    let columns = wanted_of(from, wanted)?;
+    let parts = match from.source.format {
+        SourceFormat::Csv | SourceFormat::Tsv => {
+            delimited::scan_parts(&file, from, &columns, least, start, cell)
+        }
+        SourceFormat::Parquet => {
+            parquet_file::scan_parts(&file, from, &columns, least, start, cell)
+        }
+        SourceFormat::Xlsx | SourceFormat::Json => None,
+    };
+    let Some(parts) = parts else {
+        let mut made = start();
+        let notes = scan(root, from, wanted, &mut |values| {
+            values.iter().enumerate().for_each(|(i, value)| {
+                cell(&mut made, i, Cell::Value(*value));
+            });
+            true
+        })?;
+        return Ok((vec![made], notes));
+    };
+    let (mut all, mut rows) = (columns, 0);
+    let mut out = Vec::with_capacity(parts.len());
+    for part in parts {
+        all.iter_mut().zip(part.columns).for_each(|(own, next)| own.follow(next, rows));
+        rows += part.rows;
+        out.push(part.made);
+    }
+    Ok((out, notes_of(all)))
+}
+
+/// A part of a file that was read beside the others.
+struct Part<T> {
+    made: T,
+    /// The columns with what was noted about them.
+    columns: Vec<Wanted>,
+    rows: u64,
+}
+
+fn notes_of(columns: Vec<Wanted>) -> Vec<String> {
+    columns.into_iter().flat_map(|c| c.note().into_iter().chain(c.remark)).collect()
 }
 
 /// What does not fit its column's type, for each of the columns that has such values: the column's name
@@ -174,13 +253,7 @@ pub fn misfits(
     Ok(columns.into_iter().filter_map(|c| c.note().map(|note| (c.name, note))).collect())
 }
 
-fn go_through(
-    root: &Path,
-    from: &Reads,
-    wanted: &[String],
-    row: Row,
-) -> Result<Vec<Wanted>, Unread> {
-    let file = locate(root, &from.source.path)?;
+fn wanted_of(from: &Reads, wanted: &[String]) -> Result<Vec<Wanted>, Unread> {
     if wanted.is_empty() {
         return Err(Unread::new("it names no columns to read"));
     }
@@ -197,10 +270,22 @@ fn go_through(
             name: name.clone(),
             reading,
             empty,
+            dates: Memo::default(),
             misfit: None,
             remark: None,
         });
     }
+    Ok(columns)
+}
+
+fn go_through(
+    root: &Path,
+    from: &Reads,
+    wanted: &[String],
+    row: Row,
+) -> Result<Vec<Wanted>, Unread> {
+    let file = locate(root, &from.source.path)?;
+    let mut columns = wanted_of(from, wanted)?;
     let mut seen = 0u64;
     let mut stop = |values: &[Datum]| {
         seen += 1;
@@ -242,6 +327,7 @@ pub fn count(root: &Path, from: &Reads) -> Result<u64, Unread> {
 }
 
 /// A column that is being read.
+#[derive(Clone)]
 struct Wanted {
     /// Its name in the file.
     header: String,
@@ -249,6 +335,8 @@ struct Wanted {
     reading: Reading,
     /// Texts that stand for nothing here.
     empty: Vec<String>,
+    /// The dates that its texts stand for.
+    dates: Memo<f64>,
     /// The first value that did not fit, with its row, and how many there were.
     misfit: Option<(u64, String, u64)>,
     /// Something else to know about its values.
@@ -256,6 +344,14 @@ struct Wanted {
 }
 
 impl Wanted {
+    /// Takes in what was noted in the part of the file after `rows` rows.
+    fn follow(&mut self, next: Self, rows: u64) {
+        if let Some((row, text, count)) = next.misfit {
+            self.misfit.get_or_insert((rows + row, text, 0)).2 += count;
+        }
+        self.remark = self.remark.take().or(next.remark);
+    }
+
     fn note(&self) -> Option<String> {
         let (row, text, count) = self.misfit.as_ref()?;
         let kind = match self.reading.kind {
@@ -277,7 +373,14 @@ impl Wanted {
         if !self.empty.is_empty() && canvas_data::text::is_empty(text, &self.empty) {
             return Datum::Blank;
         }
+        let is_date = self.reading.kind == DataType::Date;
+        if is_date && let Some(date) = self.dates.get(text) {
+            return Datum::Number(date);
+        }
         let value = self.reading.read(text, empty);
+        if is_date && let Datum::Number(date) = value {
+            self.dates.put(text, date);
+        }
         if matches!(value, Datum::Error(_)) {
             self.misses(row, text);
         }
@@ -417,3 +520,6 @@ fn owned(value: &Datum) -> CellValue {
         Datum::Error(error) => CellValue::error(*error),
     }
 }
+
+#[cfg(test)]
+mod parts_tests;

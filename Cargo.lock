@@ -365,6 +365,7 @@ dependencies = [
  "csv",
  "encoding_rs",
  "encoding_rs_io",
+ "memchr",
  "parquet",
  "serde",
  "serde_json",
