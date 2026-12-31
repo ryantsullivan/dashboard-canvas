@@ -9,6 +9,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# One run after the other on main, from the build on, so that an older site never replaces a newer one.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   site:
     uses: ryantsullivan/canvas-design-system/.github/workflows/site.yml@ab2ec76439f5d7b92e91270de64748253d786efa
@@ -26,8 +30,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
-    concurrency:
-      group: pages
     steps:
       - id: pages
         uses: actions/deploy-pages@v5
