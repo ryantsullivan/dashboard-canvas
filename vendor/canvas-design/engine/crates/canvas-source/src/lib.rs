@@ -148,12 +148,64 @@ pub fn discover(root: &Path, source: &SourceFile, empty: &[String]) -> Result<Fo
         SourceFormat::Xlsx => excel::discover(&file, source, empty),
         SourceFormat::Json => json::discover(&file, source, empty),
     }?;
-    let (names, columns): (Vec<_>, Vec<_>) = found.columns.into_iter().unzip();
-    found.columns = distinct(names).into_iter().zip(columns).collect();
+    name_apart(&mut found);
     if found.columns.is_empty() {
         return Err(Unread::new(format!("{} has no columns", source.path)));
     }
     Ok(found)
+}
+
+fn name_apart(found: &mut Found) {
+    let (names, columns): (Vec<_>, Vec<_>) = std::mem::take(&mut found.columns).into_iter().unzip();
+    found.columns = distinct(names).into_iter().zip(columns).collect();
+}
+
+/// What [`discover`] and [`scan_parts`] give, of one go through the file.
+pub struct AtOnce<T> {
+    pub found: Found,
+    /// By what the file was read. That comes from a look at some of its rows, and when `found` says something else, the file
+    /// has to be read again.
+    pub reads: Reads,
+    pub parts: Parts<T>,
+}
+
+/// [`discover`] and [`scan_parts`] in one go, for a large CSV or TSV file. `settle` says how to read all the columns of what
+/// was found, and the rest is as for `scan_parts`. Nothing for any other file, or for one that has to be read from start to
+/// end.
+pub fn discover_and_scan<T: Send>(
+    root: &Path,
+    source: &SourceFile,
+    empty: &[String],
+    settle: impl Fn(&Found) -> Reads,
+    start: impl Fn(&Reads) -> T + Sync,
+    cell: impl Fn(&mut T, usize, Cell) -> u32 + Sync,
+) -> Option<AtOnce<T>> {
+    at_once(root, source, empty, beside::LEAST, &settle, &start, &cell)
+}
+
+fn at_once<T: Send>(
+    root: &Path,
+    source: &SourceFile,
+    empty: &[String],
+    least: u64,
+    settle: &impl Fn(&Found) -> Reads,
+    start: &(impl Fn(&Reads) -> T + Sync),
+    cell: &(impl Fn(&mut T, usize, Cell) -> u32 + Sync),
+) -> Option<AtOnce<T>> {
+    if !matches!(source.format, SourceFormat::Csv | SourceFormat::Tsv) {
+        return None;
+    }
+    let file = locate(root, &source.path).ok()?;
+    let settle = |mut found| {
+        name_apart(&mut found);
+        settle(&found)
+    };
+    let made = delimited::discover_and_scan(&file, source, empty, least, &settle, start, cell)?;
+    let (mut found, reads, parts) = made;
+    name_apart(&mut found);
+    let names: Vec<String> = reads.columns.iter().map(|column| column.name.clone()).collect();
+    let parts = in_order(parts, wanted_of(&reads, &names).ok()?);
+    Some(AtOnce { found, reads, parts })
 }
 
 /// The sheet of an Excel file that is read when none is named.
@@ -220,14 +272,18 @@ fn parts_of<T: Send>(
         })?;
         return Ok((vec![made], notes));
     };
-    let (mut all, mut rows) = (columns, 0);
+    Ok(in_order(parts, columns))
+}
+
+fn in_order<T>(parts: Vec<Part<T>>, mut columns: Vec<Wanted>) -> Parts<T> {
+    let mut rows = 0;
     let mut out = Vec::with_capacity(parts.len());
     for part in parts {
-        all.iter_mut().zip(part.columns).for_each(|(own, next)| own.follow(next, rows));
+        columns.iter_mut().zip(part.columns).for_each(|(own, next)| own.follow(next, rows));
         rows += part.rows;
         out.push(part.made);
     }
-    Ok((out, notes_of(all)))
+    (out, notes_of(columns))
 }
 
 /// A part of a file that was read beside the others.

@@ -18,8 +18,8 @@ use canvas_metrics::{
     ColumnData, ColumnLine, First, Holds, Kind, Raw, RawValues, TableData, Values,
 };
 use canvas_source::beside;
-use canvas_source::{Cell, Found, Unread, scan_parts};
-use canvas_values::files::{DataColumn, DataType, DateOrder};
+use canvas_source::{Cell, Found, Unread, discover_and_scan, scan_parts};
+use canvas_values::files::{DataColumn, DataType, DateOrder, SourceFile};
 use canvas_values::{Date, ErrorCode};
 
 /// A file as a table, and what a person should know about it.
@@ -79,13 +79,40 @@ pub fn settle(found: &Found, table: &str, lines: &[ColumnLine]) -> Settled {
 /// Reads all the columns that `from` names. To read fewer, leave them out there.
 pub fn read(root: &Path, from: &Reads, name: &str) -> Result<Loaded, Unread> {
     let wanted: Vec<String> = from.columns.iter().map(|c| c.name.clone()).collect();
-    let start = || Building::new(name, &from.columns);
     let (parts, notes) =
-        scan_parts(root, from, &wanted, start, |table, column, value| match value {
-            Cell::Value(value) => table.columns[column].give(&value),
-            Cell::Again(text) => table.columns[column].again(text),
-        })?;
+        scan_parts(root, from, &wanted, || Building::new(name, &from.columns), Building::take)?;
     Ok(Loaded { table: joined(name, parts), notes })
+}
+
+/// A table that was read before it was certain what its columns hold.
+pub struct Ahead {
+    reads: Reads,
+    loaded: Loaded,
+}
+
+impl Ahead {
+    /// The table, when `from` is what it was read by.
+    pub fn when(self, from: &Reads) -> Option<Loaded> {
+        (self.reads == *from).then_some(self.loaded)
+    }
+}
+
+/// The same as `discover` of `canvas-source`. A large CSV or TSV file is read as a table in the same go, by what `settle`
+/// makes of the first rows of its parts.
+pub fn discover(
+    root: &Path,
+    source: &SourceFile,
+    name: &str,
+    settle: impl Fn(&Found) -> Settled,
+) -> Result<(Found, Option<Ahead>), Unread> {
+    let start = |from: &Reads| Building::new(name, &from.columns);
+    let settle = |found: &Found| settle(found).reads;
+    let Some(all) = discover_and_scan(root, source, &[], settle, start, Building::take) else {
+        return Ok((canvas_source::discover(root, source, &[])?, None));
+    };
+    let (parts, notes) = all.parts;
+    let loaded = Loaded { table: joined(name, parts), notes };
+    Ok((all.found, Some(Ahead { reads: all.reads, loaded })))
 }
 
 /// A table that grows row by row, for whoever has the rows from somewhere else, such as a sheet.
@@ -140,6 +167,13 @@ impl Building {
         assert_eq!(values.len(), self.columns.len(), "a row has a value for each column");
         for (column, value) in self.columns.iter_mut().zip(values) {
             column.push(value);
+        }
+    }
+
+    fn take(&mut self, column: usize, value: Cell) -> u32 {
+        match value {
+            Cell::Value(value) => self.columns[column].give(&value),
+            Cell::Again(text) => self.columns[column].again(text),
         }
     }
 
