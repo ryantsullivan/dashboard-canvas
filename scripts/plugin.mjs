@@ -4,7 +4,7 @@
  * What is particular to this plugin, for the release and check scripts that all canvases share. Those are in
  * vendor/canvas-design/plugin, and canvas.mjs there lists them:
  *
- *   node scripts/plugin.mjs assemble|check|notices|advisories|names|windows-tests|publish
+ *   node scripts/plugin.mjs assemble|check|notices|advisories|names|readme|windows-tests|publish
  */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

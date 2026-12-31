@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/canvas-engine", "crates/canvas-browser", "crates/canvas-calc", "crates/canvas-calc-wasm", "crates/canvas-chart", "crates/canvas-chart-wasm", "crates/canvas-chart-file", "crates/canvas-chart-callouts", "crates/canvas-tsx", "crates/canvas-look", "crates/canvas-motion", "crates/canvas-sound", "crates/canvas-talk", "crates/canvas-metrics", "crates/canvas-metrics-wasm", "crates/canvas-model", "crates/canvas-values", "crates/canvas-data", "crates/canvas-source", "crates/canvas-tables"]
+members = ["crates/canvas-engine", "crates/canvas-browser", "crates/canvas-calc", "crates/canvas-calc-wasm", "crates/canvas-chart", "crates/canvas-chart-wasm", "crates/canvas-chart-file", "crates/canvas-chart-callouts", "crates/canvas-tsx", "crates/canvas-look", "crates/canvas-motion", "crates/canvas-sound", "crates/canvas-talk", "crates/canvas-metrics", "crates/canvas-metrics-wasm", "crates/canvas-model", "crates/canvas-values", "crates/canvas-data", "crates/canvas-source", "crates/canvas-tables", "crates/step-plan", "crates/step-run"]
 exclude = ["patches"]
 
 [workspace.package]
