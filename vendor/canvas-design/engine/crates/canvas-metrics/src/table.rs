@@ -338,6 +338,12 @@ fn numbers_to_data(numbers: &[Number]) -> Data {
     exact.unwrap_or_else(|| Data::Float(numbers.iter().map(|n| n.to_f64()).collect()))
 }
 
+/// The same as `round`, which WebAssembly has no instruction for. It differs only just below 0.5, and whoever calls this
+/// looks at a half in another way.
+fn whole(x: f64) -> f64 {
+    if x.abs() < 1e15 { (x + 0.5f64.copysign(x)).trunc() } else { x.round() }
+}
+
 /// Binary fractions as the decimals that were meant. As a spreadsheet does, only 15 digits count, so
 /// 0.1 + 0.2 is 0.3. `None` if they are no decimals, such as thirds.
 fn decimals(v: &[f64], places: Option<u8>) -> Option<Data> {
@@ -350,7 +356,7 @@ fn decimals(v: &[f64], places: Option<u8>) -> Option<Data> {
                 if scaled.is_nan() || scaled.abs() >= 9e15 {
                     return None;
                 }
-                let near = scaled.round();
+                let near = whole(scaled);
                 // Just at a half, the fraction may lie a hair to the wrong side.
                 if ((scaled - scaled.trunc()).abs() - 0.5).abs() > 1e-6 {
                     return Some(near as i64);
@@ -374,7 +380,7 @@ fn decimals(v: &[f64], places: Option<u8>) -> Option<Data> {
             if scaled.is_nan() || scaled.abs() >= 9e15 {
                 return None;
             }
-            let near = scaled.round();
+            let near = whole(scaled);
             if (scaled - near).abs() > near.abs() * 5e-15 {
                 continue 'more;
             }
@@ -530,6 +536,17 @@ fn from_raw(raw: Raw, kind: Kind, places: Option<u8>) -> Option<Col> {
             // Each text stands once, whatever the list that came in.
             let mut own = Words::default();
             let new: Vec<u32> = words.iter().map(|word| own.code(word)).collect();
+            // Most lists have each text once, and then the numbers stay as they are.
+            if !blank.contains(&true)
+                && new.iter().enumerate().all(|(at, code)| at == *code as usize)
+            {
+                codes.iter().all(|code| (*code as usize) < new.len()).then_some(())?;
+                return Some(Col {
+                    data: Data::Text(codes, own.list),
+                    blank: Vec::new(),
+                    bad: Vec::new(),
+                });
+            }
             let mut out = Vec::with_capacity(codes.len());
             for (i, code) in codes.iter().enumerate() {
                 let empty = blank.get(i).copied().unwrap_or(false);

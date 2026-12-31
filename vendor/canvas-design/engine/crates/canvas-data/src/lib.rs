@@ -4,6 +4,7 @@
 
 pub mod grid;
 pub mod infer;
+pub mod memo;
 pub mod pivot;
 pub mod query;
 pub mod text;

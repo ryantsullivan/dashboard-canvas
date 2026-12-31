@@ -32,7 +32,12 @@ impl Reading {
     }
 }
 
+#[inline]
 pub fn is_empty(text: &str, empty: &[String]) -> bool {
+    // Most texts have something at their start, and nothing stands for a blank.
+    if empty.is_empty() && text.as_bytes().first().is_some_and(u8::is_ascii_graphic) {
+        return false;
+    }
     let text = text.trim();
     text.is_empty() || empty.iter().any(|e| e.trim().eq_ignore_ascii_case(text))
 }

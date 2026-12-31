@@ -142,8 +142,8 @@ To see every file in your project, choose All files at the top left. You can mak
   cannot delete or add anything. Turn it off with “Readers can rearrange it” before you save.
 - **A reader’s copy comes back as suggestions.** In the canvas, open the menu beside Review and choose Take in a changed copy. A widget that
   somebody moved here since stays where it is. Under Review, “Show it this way” shows the page as the reader had it before you accept anything.
-- **Large files take a moment.** The page says that it is loading the data. A file of a million rows takes a few seconds, and more on a
-  slow computer.
+- **Large files take a moment.** The page says that it is loading the data. A file of a million rows takes about a second, and more on a
+  slow computer. For many millions of rows, Parquet opens much faster than CSV.
 - **A dashboard holds about 40 million rows of five columns,** or fewer rows with more columns. The browser needs memory for all of them, so
   a small computer holds less. Above that, the page says that the data is too large.
 - **A wide table scrolls sideways.** Its right edge fades while there is more. Rest the pointer on a cut name to read all of it.
