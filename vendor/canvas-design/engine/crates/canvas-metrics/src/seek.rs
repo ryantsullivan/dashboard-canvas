@@ -6,6 +6,7 @@ use serde::Serialize;
 use crate::error::{Code, Result as Found, fail};
 use crate::lines::Input;
 use crate::number::Number;
+use crate::ops;
 use crate::question::{Answer, Question, Value};
 use crate::table::same_name;
 
@@ -252,7 +253,7 @@ impl<E, F: FnMut(f64) -> Result<Option<f64>, E>> Search<F> {
             if start > low && start < high {
                 looks.push(start);
             }
-            looks.sort_unstable_by(f64::total_cmp);
+            ops::sort_floats(&mut looks);
             looks.dedup();
             // From the value there is now, so of several answers the nearest one is found.
             let far = |pair: &(f64, f64)| {
