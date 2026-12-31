@@ -18,10 +18,10 @@ import { startPage } from '@dashboard-canvas/dash-page';
 import wasm from '@dashboard-canvas/dash-page/module.wasm?url';
 
 const module = await WebAssembly.compileStreaming(fetch(wasm));
-const { metrics, sentences } = await startPage(module);
+const { metrics, sentences, take } = await startPage(module);
 
 metrics.model(MODEL);
-for (const table of tables) metrics.table(table); // or metrics.load(…) for a large one
+for (const table of tables) metrics.table(table); // or metrics.load(…) for a large one, or take(…) while it comes
 
 const drawing = sentences.draw('Show Revenue by Month as lines');
 const answer = metrics.ask(drawing.question);

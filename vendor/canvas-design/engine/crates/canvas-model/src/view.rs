@@ -53,6 +53,9 @@ pub struct ViewMark {
 pub struct ViewLink {
     pub from: Vec<FieldName>,
     pub to: Vec<FieldName>,
+    /// Many to many, so the two sides do not mean the same.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub both: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -131,7 +134,11 @@ impl ModelFile {
                             verified = mark.map(|m| ViewMark { by: m.by.clone(), on: m.on });
                         }
                         Entry::Metrics(Line::Link(link)) => {
-                            links.push(ViewLink { from: link.from.clone(), to: link.to.clone() });
+                            links.push(ViewLink {
+                                from: link.from.clone(),
+                                to: link.to.clone(),
+                                both: link.both,
+                            });
                         }
                         Entry::Metrics(Line::Table(table)) => {
                             dates.extend(table.date.as_ref().map(|date| FieldName {

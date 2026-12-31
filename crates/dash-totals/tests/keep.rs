@@ -827,3 +827,109 @@ fn the_rows_of_a_metric_per_customer_can_be_in_the_file() {
     let ask = serde_json::from_value(json!({ "metric": "regulars" })).unwrap();
     assert_eq!(page.behind(&ask).unwrap_err().code, Code::NoData);
 }
+
+/// People have several tags, and some have none, so an order counts for each tag of its customer.
+fn tagged(askers: Value, rows: Value) -> Dashboard {
+    let mut company = company();
+    let link = json!({ "from": ["Orders[Customer]"], "to": ["Tags[Customer]"], "both": true });
+    company["model"]["links"].as_array_mut().unwrap().push(link);
+    company["model"]["metrics"].as_array_mut().unwrap().extend([
+        metric("new", "SUM(Orders[Amount] WHERE Tags[Tag] = \"New\")"),
+        metric("tags", "COUNTUNIQUE(Tags[Tag])"),
+    ]);
+    let (mut people, mut tags) = (Vec::new(), Vec::new());
+    for i in 0..40 {
+        for (at, tag) in ["New", "Loyal", "Online"].into_iter().enumerate() {
+            if i % (at + 2) == 0 {
+                people.push(format!("Person {i}"));
+                tags.push(tag);
+            }
+        }
+    }
+    company["tables"].as_array_mut().unwrap().push(json!({ "name": "Tags", "columns": [
+        { "name": "Customer", "kind": "text", "values": people },
+        { "name": "Tag", "kind": "text", "values": tags },
+    ] }));
+    company["pages"] =
+        json!([{ "id": "page", "askers": askers, "filters": [{ "field": "Tags[Tag]" }] }]);
+    company["rows"] = rows;
+    serde_json::from_value(company).unwrap()
+}
+
+#[test]
+fn a_link_from_many_to_many_is_as_with_the_rows_or_refused() {
+    let askers = json!([
+        { "id": "a", "question": { "metrics": ["revenue", "orders"], "by": ["Tags[Tag]"] } },
+        { "id": "b", "question": { "metrics": ["revenue"], "by": ["Shops[Region]"] } },
+        { "id": "c", "question": { "metrics": ["revenue"], "where": ["Tags[Tag] <> \"New\""] } },
+        { "id": "d", "question": { "metrics": ["new"], "by": ["Calendar[Month]"] } },
+        { "id": "e", "question": { "metrics": ["revenue"] } },
+    ]);
+    let dashboard = tagged(askers.clone(), json!([]));
+    let kept = keep(&dashboard).unwrap();
+    assert!(!has(&kept, "Person"));
+    let page = &mut kept.pages[0].open(&[]).unwrap();
+    let mut engine = engine_of(&dashboard);
+    let noted = |answer: &Value| answer["notes"].to_string().contains("overlap");
+    for asker in &dashboard.pages[0].askers {
+        let ask = serde_json::to_value(&asker.question).unwrap();
+        let answer = both(page, &mut engine, &ask);
+        assert_eq!(noted(&answer), asker.id == "a", "{ask}");
+        for picked in [
+            json!({ "field": "Tags[Tag]", "is": ["Loyal"] }),
+            json!({ "field": "Tags[Tag]", "is": [null] }),
+            json!({ "field": "Shops[Region]", "is": ["North"] }),
+        ] {
+            let mut ask = ask.clone();
+            let mut filters = ask["where"].as_array().cloned().unwrap_or_default();
+            filters.push(picked);
+            ask["where"] = json!(filters);
+            both(page, &mut engine, &ask);
+        }
+    }
+    let two = json!([
+        { "field": "Tags[Tag]", "is": ["Loyal"] },
+        { "field": "Shops[Region]", "is": ["North"] },
+    ]);
+    both(page, &mut engine, &json!({ "metrics": ["revenue"], "where": two }));
+    // What goes by no tag is added up as ever, however much is picked.
+    let three = json!([
+        { "field": "Shops[Region]", "is": ["North"] },
+        { "field": "Calendar[Year]", "is": [2026] },
+        { "field": "Calendar[Month of year]", "is": ["April"] },
+    ]);
+    let ask = json!({ "metrics": ["revenue"], "by": ["Shops[Region]"], "where": three });
+    both(page, &mut engine, &ask);
+    let fields = page.describe("revenue").unwrap()["fields"].to_string().to_lowercase();
+    assert!(fields.contains("shops[region]") && fields.contains("tags[tag]"), "{fields}");
+    // The totals of the regions are there, and by tag they would count an order twice without saying so.
+    for ask in [
+        json!({ "metrics": ["revenue"], "by": ["Tags[Tag]", "Calendar[Month]"] }),
+        json!({ "metrics": ["orders"], "by": ["Shops[Region]"], "where": ["Tags[Tag] = \"New\""] }),
+        json!({ "metrics": [{ "name": "x", "is": "SUM(revenue BY Tags[Tag])" }] }),
+    ] {
+        assert_eq!(page.ask(&question(ask.clone())).unwrap_err().code, Code::NoData, "{ask}");
+    }
+
+    // With the rows of the orders in the file it is the same.
+    let rows = json!([{ "table": "orders", "columns": ["Orders[Day]", "Orders[Amount]"] }]);
+    let kept = keep(&tagged(askers, rows)).unwrap();
+    let page = &mut kept.pages[0].open(&kept.rows).unwrap();
+    for ask in [
+        json!({ "metrics": ["revenue", "orders"], "by": ["Tags[Tag]"] }),
+        json!({ "metrics": ["revenue"], "by": ["Shops[Region]"], "where": [{ "field": "Tags[Tag]", "is": ["New"] }] }),
+    ] {
+        both(page, &mut engine, &ask);
+    }
+    for picked in [json!([]), json!([{ "field": "Tags[Tag]", "is": ["Loyal"] }])] {
+        let ask = json!({ "metric": "revenue", "where": picked, "fields": ["Orders[Amount]"] });
+        let ask: canvas_metrics::Behind = serde_json::from_value(ask).unwrap();
+        let known = engine.behind(&ask).unwrap().count;
+        match page.behind(&ask) {
+            Ok(rows) => assert_eq!(rows.count, known, "{picked}"),
+            Err(problem) => {
+                assert!(picked != json!([]) && problem.code == Code::NoData, "{problem}")
+            }
+        }
+    }
+}

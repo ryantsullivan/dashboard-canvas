@@ -22,6 +22,8 @@ export interface LinkIn {
   key: string;
   from: string[];
   to: string[];
+  /** A row of either table can match several of the other. Without it, each row of the first matches one. */
+  both?: boolean;
   /** How it fits the rows. */
   fits?: MetricLink;
 }
@@ -63,8 +65,40 @@ export function linkInKey(key: string): Pick<LinkIn, 'from' | 'to'> | null {
 }
 
 type Way = [from: string, to: string];
-const waysOf = (links: Pick<LinkIn, 'from' | 'to'>[]): Way[] =>
+type Sides = Pick<LinkIn, 'from' | 'to' | 'both'>;
+const waysOf = (links: Sides[]): Way[] =>
   links.map(({ from, to }) => [tableOfSide(from).toLowerCase(), tableOfSide(to).toLowerCase()]);
+/** From many rows to one. */
+const plainOf = (links: Sides[]): Way[] => waysOf(links.filter(({ both }) => !both));
+const bothOf = (links: Sides[]): Way[] =>
+  waysOf(links.filter(({ both }) => both)).flatMap(([a, b]): Way[] => [
+    [a, b],
+    [b, a],
+  ]);
+
+/**
+ * Two tables between which numbers could go in two ways, as the engine counts them: over links that lead to one row
+ * where it can, and otherwise over all of them.
+ */
+function twoWays(links: Sides[]): Way | null {
+  const [plain, both] = [plainOf(links), bothOf(links)];
+  if (!both.length) return null;
+  const count = (at: string, to: string, ways: Way[], seen: string[]): number =>
+    at === to
+      ? 1
+      : ways
+          .filter(([a, b]) => a === at && !seen.includes(b))
+          .reduce((sum, [, b]) => sum + count(b, to, ways, [...seen, b]), 0);
+  const names = [...new Set([...plain, ...both].flat())];
+  const beside = both.find(([from, to]) => reach(from, plain).has(to));
+  if (beside) return beside;
+  for (const from of names) {
+    const own = reach(from, plain);
+    for (const to of names)
+      if (!own.has(to) && count(from, to, [...plain, ...both], [from]) > 1) return [from, to];
+  }
+  return null;
+}
 
 /** Everything that a table leads to, itself included. */
 function reach(from: string, ways: Way[]): Set<string> {
@@ -77,12 +111,17 @@ function reach(from: string, ways: Way[]): Set<string> {
  * Why two tables cannot be linked as well, or null. A table that leads to another in two ways could give two answers,
  * and the engine refuses such a question. So it is said here, before there is one.
  */
-export function linkProblem(links: LinkIn[], from: string[], to: string[]): string | null {
+export function linkProblem(
+  links: LinkIn[],
+  from: string[],
+  to: string[],
+  both = false,
+): string | null {
   const [a, b] = [tableOfSide(from), tableOfSide(to)];
   if (alike(a, b)) return 'A table cannot be linked to itself.';
-  const ways = waysOf(links);
+  const ways = plainOf(links);
   const [low, high] = [a.toLowerCase(), b.toLowerCase()];
-  if (ways.some(([x, y]) => (x === low && y === high) || (x === high && y === low)))
+  if (waysOf(links).some(([x, y]) => (x === low && y === high) || (x === high && y === low)))
     return `${a} and ${b} are linked already.`;
   if (reach(high, ways).has(low)) return `${b} leads to ${a} already, through other tables.`;
   const names = new Map(
@@ -91,6 +130,12 @@ export function linkProblem(links: LinkIn[], from: string[], to: string[]): stri
       .map((one) => [one.toLowerCase(), one]),
   );
   names.set(low, a).set(high, b);
+  if (both && reach(low, ways).has(high))
+    return `${a} leads to ${b} already, through other tables.`;
+  const twice = twoWays([...links, { from, to, both }]);
+  if (twice && !twoWays(links))
+    return `${names.get(twice[0])} would lead to ${names.get(twice[1])} in two ways, and they could give different answers.`;
+  if (both) return null;
   const beyond = reach(high, ways);
   for (const [table] of names) {
     const own = reach(table, ways);
@@ -104,9 +149,9 @@ export function linkProblem(links: LinkIn[], from: string[], to: string[]): stri
 
 /** What a new link becomes: its fields from the many rows to the one, or why it cannot be. */
 export type Linked =
-  | { from: string[]; to: string[] }
+  | { from: string[]; to: string[]; both?: true }
   | { problem: string }
-  /** Both have a value more than once, so it takes another field to tell their rows apart. */
+  /** Both have a value more than once, so it takes another field to tell their rows apart, or a row can match several. */
   | { repeats: string };
 
 /**
@@ -139,12 +184,23 @@ export function linkOf(
     .sort((a, b) => matched(b.fits!) - matched(a.fits!) || b.fits!.rows - a.fits!.rows);
   if (good[0]) return { from: good[0].from, to: good[0].to };
   const repeats = ways.find(({ fits }) => fits?.problem?.code === 'repeated_key');
-  if (repeats) return { repeats: repeats.fits!.problem!.message };
+  if (repeats) return { repeats: saysOnce(repeats.fits!.problem!.message) };
   const [first] = ways
     .map(({ problem, fits }) => problem ?? fits?.problem?.message)
     .filter(Boolean);
   return { problem: first ?? 'These two fields cannot be linked.' };
 }
+
+/** Two fields of which a row of either table can match several of the other. */
+export function severalOf(from: string[], to: string[], links: LinkIn[]): Linked {
+  if ([...from, ...to].some((field) => splitField(field).table === CALENDAR))
+    return { problem: 'The calendar has each day once, so a row cannot match several.' };
+  const problem = linkProblem(links, from, to, true);
+  return problem ? { problem } : { from, to, both: true };
+}
+
+/** The engine's words, without how it is written in the model file. The panel has a button for that. */
+export const saysOnce = (message: string): string => message.replace(/ If a row can .*$/, '');
 
 // Where the tables stand.
 

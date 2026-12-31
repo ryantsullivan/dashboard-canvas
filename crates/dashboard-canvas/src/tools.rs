@@ -13,14 +13,14 @@ use serde_json::{Map, Value, json};
 use crate::asked::{
     self, Asked, add, change, change_pages, page_about, page_title, pages, widget_json, widgets_on,
 };
-use crate::data;
 use crate::desk::{self, Back, Desk, Landed, Way, Wish, named, not_approved, proposed};
 use crate::drafting::{self, Lines};
 use crate::model::{self, Step, Wanted};
-use crate::numbers;
+use crate::requests::of_draft;
 use crate::store::Folder;
 use crate::talk::dashboards;
 use crate::{DashboardModule, ENDING, by_path, first, live, text, title_of, waiting};
+use crate::{adding, data, numbers, tables};
 
 /// The origin of what Claude changes with a tool.
 pub const ORIGIN_CLAUDE: &str = "claude";
@@ -162,6 +162,21 @@ pub fn specs() -> Vec<ToolSpec> {
                     "rename": { "type": "array", "description": "Done first, so that `metrics` has the new names.", "items": object(json!({ "name": { "type": "string" }, "to": { "type": "string" } }), &["name", "to"]) },
                     "remove": ids("Names of metrics, inputs or scenarios that nothing uses."),
                     "confirmed": { "type": "boolean", "description": "Needed to change, rename or remove what is there already. Only when the person asked for that change." }
+                }),
+                &["path"],
+            ),
+        ),
+        ToolSpec::new(
+            "change_model",
+            "Change the data under a dashboard, as the person can in its Data model view: add a file as a table, link tables, work out a field, say what a column holds, set the calendar or the currency, and build hierarchies. In the language of draft.md. Also gives an empty dashboard its first data. The page keeps all that is on it, so use this and not a new draft when a dashboard is there. All of it is checked on the files, and nothing changes while something is wrong. The answer has how each link fits the rows and how many rows of a field have a value: tell the person when much is without a match.",
+            object(
+                json!({
+                    "path": path(),
+                    "batch": batch,
+                    "lines": ids("Whole lines, such as `table Shops from shops.csv`, `link Sales[Shop] -> Shops[Shop]`, `link Sales[Customer] <-> Tags[Customer]` where a row can match several, `Sales[Profit] = Sales[Revenue] - Sales[Cost]`, `column Sales[Placed] is date, day first`, `calendar year:Feb`, `currency EUR` or `level Shops[Region] > Shops[Shop] \"Places\"`. One about the same thing as a line that is there takes its place, so write all that it says. read_data shows the lines of every model."),
+                    "rename": { "type": "array", "description": "Worked out fields only: `Sales[Profit]` to `Gain`. Done first, so that `lines` and `remove` have the new names.", "items": object(json!({ "name": { "type": "string" }, "to": { "type": "string" } }), &["name", "to"]) },
+                    "remove": ids("Whole lines, or the name of a table, a worked out field or a hierarchy. The links, fields and hierarchies of a table go with it."),
+                    "confirmed": { "type": "boolean", "description": "Needed to change or remove what is there already, and when numbers that are there can change. Only when the person asked for that change." }
                 }),
                 &["path"],
             ),
@@ -498,7 +513,9 @@ impl DashboardModule {
             "add_widgets" | "change_widgets" | "change_pages" => {
                 self.land(engine, &path, &live, name, args)?
             }
-            "change_metrics" => self.change_metrics(engine, &path, &live, args).await?,
+            "change_metrics" | "change_model" => {
+                self.change_metrics(engine, &path, &live, args, name == "change_model").await?
+            }
             "undo_change" => self.undo(engine, &path, &live, args).await?,
             "resolve_suggestion" => self.resolve(engine, &path, &live, args).await?,
             _ => {
@@ -688,39 +705,66 @@ impl DashboardModule {
         Ok(answer(out))
     }
 
-    /// Changes the metrics of a dashboard's model for Claude.
+    /// Changes the metrics of a dashboard's model for Claude, or with `under` the data that they count.
     async fn change_metrics(
         &self,
         engine: &Arc<Engine>,
         path: &str,
         live: &LiveDoc,
         args: &Value,
+        under: bool,
     ) -> Result<Value, ToolError> {
         let parts = live::read(live.doc()).0;
         not_approved(&parts)?;
-        let at = model::path_in(&parts).map_err(ToolError::new)?.ok_or_else(|| {
-            asked::no("this dashboard has no data yet. Draft it with draft_dashboard first.")
-        })?;
+        let named = model::path_in(&parts).map_err(ToolError::new)?;
+        let is_new = named.is_none();
+        let at = match named {
+            Some(at) => at,
+            None if under => adding::new_model(&self.root, of_draft(path).unwrap_or(path)),
+            None => {
+                return Err(asked::no(
+                    "this dashboard has no data yet. Draft it with draft_dashboard, or add tables with change_model.",
+                ));
+            }
+        };
         let (module, own, model_at) = (self.clone(), engine.clone(), at.clone());
         let own_args = args.clone();
         let planned = move || {
             let all = module.on_model(&own, &model_at);
-            model::plan(&module.root, &model_at, &own_args, &all, &module.kept)
+            let plan = if under { tables::plan } else { model::plan };
+            plan(&module.root, &model_at, &own_args, &all, &module.kept)
         };
         let planned = tokio::task::spawn_blocking(planned).await;
         let planned = planned
-            .map_err(|_| ToolError::new("The metrics could not be worked out."))?
+            .map_err(|_| ToolError::new("The change could not be worked out."))?
             .map_err(|why| ToolError::new(format!("Nothing was changed. {why}")))?;
+        if under && self.root.join(&at).symlink_metadata().is_err() {
+            let folder = self.root.join(&at);
+            let begun = folder.parent().map_or(Ok(()), std::fs::create_dir_all);
+            let begun = begun.map_err(|err| err.to_string()).and_then(|()| {
+                canvas_model::disk::change(&self.root, &at, &[]).map_err(|err| err.to_string())
+            });
+            begun.map_err(|why| ToolError::new(format!("Nothing was changed. {why}")))?;
+        }
         let wanted = Wanted::Edits(planned.edits);
         let made = self.change_model(engine, &at, wanted, ORIGIN_CLAUDE).await;
         let made = made.map_err(|why| ToolError::new(format!("Nothing was changed. {why}")))?;
         // A line of its own that is another text now is still its own when it drafts again.
         let now = model::lines(&made.file);
         let id = self.at_desk(path, live, |desk, parts| {
-            let id = desk.note(parts, parts, &[], wish(args).batch);
+            let (mut then, mut edits) = (parts.clone(), Vec::new());
+            if is_new {
+                let (part, value) = (MAIN.to_string(), at.as_str().into());
+                edits.push(Edit::Set { part, field: "model".into(), value });
+                dash_model::apply(&mut then, &edits);
+            }
+            let id = desk.note(parts, &then, &edits, wish(args).batch);
+            if is_new {
+                desk.read(&then, [MAIN]);
+            }
             let landed = Landed { way: Way::Direct, ids: vec![id.clone()], edits: Vec::new() };
             desk.with_model(
-                parts,
+                &then,
                 &landed,
                 Some(Step { at, back: made.back, lines: desk.lines.clone() }),
             );
@@ -729,9 +773,10 @@ impl DashboardModule {
                     text.clone_from(new);
                 }
             }
-            Ok((Vec::new(), id))
+            Ok((edits, id))
         })?;
-        self.show(engine, path, "Changing the metrics".into(), Value::Null);
+        let doing = if under { "Changing the data model" } else { "Changing the metrics" };
+        self.show(engine, path, doing.into(), Value::Null);
         let mut out = planned.about;
         out["change"] = id.into();
         put(&mut out, "keepOldName", made.left_behind.into_iter().map(Value::from).collect());

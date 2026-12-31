@@ -77,11 +77,13 @@ export class About {
   ) {
     this.engine = engine;
     this.lines = view.metrics ?? '';
-    this.links = partsIn<Pick<LinkIn, 'from' | 'to'>>(view, 'link').map(({ key, parts }) => {
-      const link = engine.write({ link: parts });
-      const own = fits.find((one) => one.link === link);
-      return { key, ...parts, ...(own && { fits: own }) };
-    });
+    this.links = partsIn<Pick<LinkIn, 'from' | 'to' | 'both'>>(view, 'link').map(
+      ({ key, parts }) => {
+        const link = engine.write({ link: parts });
+        const own = fits.find((one) => one.link === link);
+        return { key, ...parts, ...(own && { fits: own }) };
+      },
+    );
     this.levels = levelsIn(view);
     const wrong = engine.wrongFields();
     this.wrongDates = engine.wrongDates();

@@ -19,7 +19,7 @@ export async function startFile(
 ): Promise<(totals: Uint8Array, rows?: Uint8Array[]) => FileMetrics> {
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports as unknown as Exports;
-  const send = sending(exports);
+  const { send } = sending(exports);
   const said = <T>(to: (ptr: number, len: number) => bigint, parts: Uint8Array[]): T => {
     const answer = send<T, MetricProblem>(to, parts);
     if ('error' in answer) throw new MetricsError(answer.error);

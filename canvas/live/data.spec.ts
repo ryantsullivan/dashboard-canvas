@@ -195,6 +195,34 @@ test('the year, the week and the currency are set in menus', async ({ page }) =>
   await expect(data.getByLabel('Currency')).toHaveValue('');
 });
 
+test('a choice goes on from the one before, also while the page still loads what that one changed', async ({
+  page,
+}) => {
+  await withData(page);
+  await settings(page).click();
+  const data = panel(page, 'Data');
+  await data.getByLabel('Year from').selectOption('February');
+  await expect.poll(() => lines()).toContain('calendar year:Feb week:Monday');
+  let asked = 0;
+  let go = () => {};
+  const slow = new Promise<void>((done) => (go = done));
+  await page.route('**/api/dashboard/data?*', async (route) => {
+    asked++;
+    await slow;
+    await route.continue();
+  });
+  // A change from outside makes the page load, and the choices come while it does.
+  write('sales.csv', `${file('sales.csv').trimEnd()}\n`);
+  write('shops.model', `${file('shops.model').trimEnd()}\n\n`);
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await data.getByLabel('Named by').selectOption('The year it starts in');
+  await expect.poll(() => lines()).toContain('calendar year:Feb week:Monday named:start');
+  await data.getByLabel('Week from').selectOption('Sunday');
+  await expect.poll(() => lines()).toContain('calendar year:Feb week:Sunday named:start');
+  go();
+  await expect(data.getByLabel('Week from')).toHaveValue('6');
+});
+
 test('only a person marks a metric as verified, and a change to what it is made of takes the mark', async ({
   page,
 }) => {

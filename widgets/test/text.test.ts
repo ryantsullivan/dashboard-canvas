@@ -11,6 +11,7 @@ import {
   numberText,
   placesFor,
   placesForAll,
+  saysOf,
   shortText,
   valueText,
 } from '../src/text.ts';
@@ -101,4 +102,30 @@ test('a range of numbers is written with its ends, or the one that it has', () =
   assert.equal(valueText({ least: 1000, below: 1500 }), '1,000 to 1,500');
   assert.equal(valueText({ least: 500 }, money), '$500 and up');
   assert.equal(valueText({ below: 0 }), 'Below 0');
+});
+
+test('rows that count more than once are said in a few words, with the reason behind them', () => {
+  const say = (end: string) =>
+    saysOf([
+      {
+        code: 'overlap',
+        metric: 'Revenue',
+        field: 'Tags[Tag]',
+        message: `Some rows of Sales count for more than one Tags[Tag], ${end}`,
+      },
+    ]);
+  assert.deepEqual(say('so the parts do not add up to the whole.'), [
+    {
+      short: 'Parts overlap, so they do not add up to the total',
+      all: [
+        'Some rows of Sales have more than one Tag. They count under each, and once in the total.',
+      ],
+    },
+  ]);
+  assert.deepEqual(say('so this counts those rows more than once.'), [
+    {
+      short: 'Some rows count more than once',
+      all: ['Some rows of Sales have more than one Tag, and this number counts them for each.'],
+    },
+  ]);
 });

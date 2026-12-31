@@ -140,7 +140,17 @@ import type { Shown } from './widgets';
 /** A table, where a column can say what a person has to settle about it. */
 type DataTable = Omit<MetricTable, 'columns'> & {
   columns: (MetricTable['columns'][number] & { doubt?: string })[];
+  /** The rows are not in `values` but come after this, in so many bytes. A column with a doubt has some of its texts there. */
+  bytes?: number;
 };
+
+/** The rows of the tables that have `bytes`, one after the other. */
+export interface Rows {
+  /** The next so many bytes. */
+  next: (length: number) => AsyncIterable<Uint8Array>;
+  /** Nobody wants the rest. */
+  stop: () => void;
+}
 
 /** What `GET /api/dashboard/data` answers. */
 export interface Data {
@@ -547,7 +557,9 @@ export class Numbers {
   /** `open` gives the module and the data, what a saved file has of them, or null where the dashboard has none. */
   constructor(
     private readonly open: () => Promise<
-      { module: WebAssembly.Module; charts: WebAssembly.Module; data: Data } | FromFile | null
+      | { module: WebAssembly.Module; charts: WebAssembly.Module; data: Data; rows?: Rows }
+      | FromFile
+      | null
     >,
   ) {
     void this.start();
@@ -575,8 +587,10 @@ export class Numbers {
   private async start(): Promise<void> {
     const start = ++this.starts;
     this.loading = true;
+    let rows: Rows | undefined;
     try {
       const found = await this.open();
+      if (found && 'rows' in found) rows = found.rows;
       // Another change came meanwhile, and its data is on the way.
       if (start !== this.starts) return;
       const data = found && 'data' in found ? found.data : undefined;
@@ -592,12 +606,14 @@ export class Numbers {
       else {
         this.charts ??= await createCharts(found.charts);
         if ('saved' in found) this.useFile(found);
-        else await this.load(start, found.module, found.data);
+        else await this.load(start, found.module, found.data, found.rows);
       }
       if (start !== this.starts) return;
     } catch (error) {
       if (start !== this.starts) return;
       this.isGone(error instanceof Error ? error.message : FAILED);
+    } finally {
+      rows?.stop();
     }
     this.loading = false;
     this.plans.clear();
@@ -616,6 +632,7 @@ export class Numbers {
     start: number,
     module: WebAssembly.Module,
     { model, tables, missing = [] }: Data,
+    rows?: Rows,
   ): Promise<void> {
     const problem = model.stopped ?? (model.metrics === undefined ? model.problems[0] : undefined);
     if (problem) throw new Error(problem.message);
@@ -624,7 +641,11 @@ export class Numbers {
     // One that ends late must not put old data in the place of newer.
     if (start !== this.starts) return;
     let fits = engine.metrics.model(model.metrics);
-    for (const table of tables) fits = engine.metrics.table(table);
+    for (const table of tables) {
+      if (table.bytes === undefined) fits = engine.metrics.table(table);
+      else fits = await engine.take(table.bytes, rows!.next(table.bytes));
+      if (start !== this.starts) return;
+    }
     this.shapes = tables.map(({ name, columns }) => ({
       name,
       columns: columns.map(({ name, kind, doubt, values }) => ({
@@ -898,8 +919,10 @@ export class Numbers {
       fields.map(tableOf).find((table) => table !== 'calendar');
     // A set goes on with what is added meanwhile.
     for (const table of all)
-      for (const { from, to } of this.model!.view.links)
+      for (const { from, to, both } of this.model!.view.links) {
         if (tableIn(from) === table) all.add(tableIn(to) ?? table);
+        if (both && tableIn(to) === table) all.add(tableIn(from) ?? table);
+      }
     return names.filter((name) => all.has(name.toLowerCase()));
   }
 
@@ -2228,7 +2251,8 @@ export class Numbers {
     this.asked = undefined;
     if (!(error instanceof MetricsError)) console.error(error);
     if (this.restarted) {
-      this.isGone(FAILED);
+      // It says whether there was too much data.
+      this.isGone(error instanceof MetricsError ? error.message : FAILED);
       this.plans.clear();
       this.plan();
       return this.changed();

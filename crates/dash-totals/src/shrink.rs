@@ -785,7 +785,7 @@ fn write(
             data.columns.push(column(from.field.clone(), Kind::Number, &values));
             holds.push(Holds::Way);
             let to = names.field(&tables[to].name, "number");
-            model.links.push(Link { from: vec![from], to: vec![to] });
+            model.links.push(Link { from: vec![from], to: vec![to], both: false });
         }
         if numbered.contains(&one.key[..]) || data.columns.is_empty() {
             let field = names.field(&name, "number").field;
@@ -822,7 +822,7 @@ fn write(
                 name: other.clone(),
                 columns: vec![column(from.field.clone(), kind, &[])],
             };
-            model.links.push(Link { from: vec![from], to: vec![to] });
+            model.links.push(Link { from: vec![from], to: vec![to], both: false });
             out.push(Small {
                 key: other.to_lowercase(),
                 name: other,

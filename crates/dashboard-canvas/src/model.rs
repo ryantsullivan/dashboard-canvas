@@ -71,7 +71,11 @@ pub fn lines(file: &ModelFile) -> BTreeMap<String, String> {
 
 fn hash(file: &ModelFile) -> String {
     let mut hasher = DefaultHasher::new();
-    file.text().hash(&mut hasher);
+    // A line that came and went can leave an empty one behind.
+    file.text()
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .for_each(|line| line.hash(&mut hasher));
     format!("{:x}", hasher.finish())
 }
 
@@ -208,10 +212,13 @@ impl Back {
         kept: &data::Kept,
     ) -> (Option<Self>, bool) {
         let mut needs = Needs::new(root, at, file, all, kept);
+        // Nobody touched the model since, so every number becomes what it was before.
+        needs.may_move = hash(file) == self.left;
         let whole = self.edits_on(file).is_ok() && needs.are_met(&self.edits);
         if whole {
             return (Some(self), false);
         }
+        needs.may_move = false;
         // A new name goes with all that came with it, or not at all.
         if self.edits.iter().any(|edit| matches!(edit, Edit::Rename { .. })) {
             return (None, true);
@@ -275,18 +282,30 @@ impl Back {
 }
 
 /// What the dashboards on a model say of it, so that taking a line back breaks none of them.
-struct Needs<'a> {
+pub struct Needs<'a> {
     file: &'a ModelFile,
     was: Option<Model>,
     /// None when the data cannot be read. Then nobody can tell what a sentence speaks of.
     columns: Option<Columns>,
+    /// Those of the tables that can be read, where another one cannot.
+    there: Columns,
     sentences: BTreeSet<String>,
     /// What stands in braces in the words.
     braces: BTreeSet<String>,
+    /// The columns afterwards, where the edits change them too.
+    then: Option<Columns>,
+    /// Whether numbers may move.
+    may_move: bool,
 }
 
 impl<'a> Needs<'a> {
-    fn new(root: &Path, at: &str, file: &'a ModelFile, all: &[Parts], kept: &data::Kept) -> Self {
+    pub fn new(
+        root: &Path,
+        at: &str,
+        file: &'a ModelFile,
+        all: &[Parts],
+        kept: &data::Kept,
+    ) -> Self {
         let (mut sentences, mut braces) = (BTreeSet::new(), BTreeSet::new());
         for part in all.iter().flat_map(|parts| parts.values()) {
             sentences.extend(
@@ -296,17 +315,29 @@ impl<'a> Needs<'a> {
             braces.extend(pieces.filter_map(|piece| Some(piece.split_once('}')?.0.to_string())));
         }
         let was = file.metrics().ok();
-        let columns = match &was {
-            Some(model) if !sentences.is_empty() => data::columns(root, at, model, kept).ok(),
-            _ => None,
+        let (columns, there) = match &was {
+            Some(model) if !sentences.is_empty() => {
+                match data::columns_there(root, at, model, kept) {
+                    (all, wrong) if wrong.is_empty() => (Some(all), Vec::new()),
+                    (some, _) => (None, some),
+                }
+            }
+            _ => (None, Vec::new()),
         };
-        Self { file, was, columns, sentences, braces }
+        Self { file, was, columns, there, sentences, braces, then: None, may_move: false }
+    }
+
+    /// With the columns afterwards. The change may be what makes a file readable again, so here a table that cannot be
+    /// read holds up nothing: a sentence that needs it does not work now either.
+    pub fn with_columns(self, then: Columns) -> Self {
+        let columns = self.columns.or(Some(self.there));
+        Self { then: Some(then), columns, there: Vec::new(), ..self }
     }
 
     /// Whether the edits leave everything working that works now, and the numbers of others as they are.
     fn are_met(&mut self, edits: &[Edit]) -> bool {
         let Ok(changed) = self.file.change(edits) else { return false };
-        let (Some(was), Ok(now)) = (&self.was, changed.file.metrics()) else { return false };
+        let (Some(_), Ok(now)) = (&self.was, changed.file.metrics()) else { return false };
         if !changed.problems.is_empty() {
             return false;
         }
@@ -330,19 +361,30 @@ impl<'a> Needs<'a> {
         if moved.iter().any(|name| {
             !own.contains(&*name.to_lowercase())
                 && now.metrics.iter().any(|metric| metric.name.eq_ignore_ascii_case(name))
-        }) {
+        }) && !self.may_move
+        {
             return false;
         }
+        self.broken(edits).is_empty()
+    }
 
+    /// What the dashboards say that works now and would not after the edits.
+    pub fn broken(&mut self, edits: &[Edit]) -> Vec<String> {
         if self.sentences.is_empty() && self.braces.is_empty() {
-            return true;
+            return Vec::new();
         }
+        let every = || self.sentences.iter().cloned().collect::<Vec<_>>();
+        let Ok(changed) = self.file.change(edits) else { return every() };
+        let (Some(was), Ok(now)) = (&self.was, changed.file.metrics()) else { return every() };
         let columns = match &self.columns {
             Some(columns) => columns.as_slice(),
             None if self.sentences.is_empty() => &[],
-            None => return false,
+            None => return every(),
         };
-        let still: Columns = columns
+        let still: Columns = self
+            .then
+            .as_deref()
+            .unwrap_or(columns)
             .iter()
             .filter(|(table, _)| now.tables.iter().any(|one| one.name.eq_ignore_ascii_case(table)))
             .cloned()
@@ -360,18 +402,20 @@ impl<'a> Needs<'a> {
                 changed.is_ok_and(|changed| changed.problems.is_empty())
             }
         };
-        self.sentences.iter().all(|text| {
-            !reads(text, &was) || {
+        let said = self.sentences.iter().filter(|text| {
+            reads(text, &was) && {
                 let new = rewriter.sentence(text);
-                reads(new.as_deref().unwrap_or(text), &now)
+                !reads(new.as_deref().unwrap_or(text), &now)
             }
-        }) && self.braces.iter().all(|inner| {
-            !works(inner, &was, self.file) || {
+        });
+        let counted = self.braces.iter().filter(|inner| {
+            works(inner, &was, self.file) && {
                 let new = rewriter.words(&format!("{{{inner}}}"));
-                let new = new.as_deref().map_or(&**inner, |new| new.trim_matches(['{', '}']));
-                works(new, &now, &changed.file)
+                let new = new.as_deref().map_or(&***inner, |new| new.trim_matches(['{', '}']));
+                !works(new, &now, &changed.file)
             }
-        })
+        });
+        said.chain(counted).cloned().collect()
     }
 }
 
@@ -467,6 +511,8 @@ struct Rewriter<'a> {
     /// Only the renames.
     renames: Vec<Edit>,
     labels: Vec<[String; 4]>,
+    /// Whether something has another name. Otherwise a sentence that still reads stays as it is.
+    is_renamed: bool,
 }
 
 impl<'a> Rewriter<'a> {
@@ -476,10 +522,12 @@ impl<'a> Rewriter<'a> {
             let new = now.metric(&called(&old.name))?;
             Some([old.name, new.name.clone(), old.label, new.shown().into()])
         });
-        let labels = labels.collect();
-        let renames =
+        let labels: Vec<[String; 4]> = labels.collect();
+        let renames: Vec<Edit> =
             edits.iter().filter(|edit| matches!(edit, Edit::Rename { .. })).cloned().collect();
-        Self { was, now, renames, labels }
+        let named = labels.iter().any(|[name, new, label, shown]| name != new || label != shown);
+        let is_renamed = named || !renames.is_empty();
+        Self { was, now, renames, labels, is_renamed }
     }
 
     /// The new name for an old one, or the new label for an old label.
@@ -569,7 +617,14 @@ impl<'a> Rewriter<'a> {
                 Filter::All { .. } => {}
             }
         }
-        dash_sentence::text(&own, self.now).ok().filter(|after| *after != before)
+        let after = dash_sentence::text(&own, self.now).ok().filter(|after| *after != before)?;
+        // Where a table is gone, the same words can still mean the column of another one.
+        let reads = |text: &str| {
+            dash_sentence::read(text, self.now)
+                .is_ok_and(|own| dash_sentence::problems(&own, self.now).is_empty())
+        };
+        let stays = reads(text) && !(self.is_renamed && reads(&after));
+        (!stays).then_some(after)
     }
 
     /// Words with metrics in braces: `Revenue is {gap} against target.`
@@ -686,7 +741,16 @@ fn change(root: &Path, at: &str, wanted: &Wanted, kept: &data::Kept) -> Result<C
                     wrong.join(" ")
                 )
             })?;
-            Some((names(&was, &columns), names(&now, &columns)))
+            let new = data::columns(root, at, &now, kept).unwrap_or_else(|_| columns.clone());
+            Some((names(&was, &columns), names(&now, &new)))
+        }
+        // A second field of the same name, and a widget has to say which one it means.
+        (Ok(was), Ok(now))
+            if (&was.tables, &was.links, &was.fields) != (&now.tables, &now.links, &now.fields) =>
+        {
+            let columns = |model: &Model| data::columns(root, at, model, kept).ok();
+            let both = columns(&was).zip(columns(&now));
+            both.map(|(old, new)| (names(&was, &old), names(&now, &new)))
         }
         _ => None,
     };
@@ -897,7 +961,7 @@ pub fn plan(
             return Err(if line.text().trim() != ModelFile::new().text().trim() {
                 format!(
                     "`{text}` is a line of the model, and no metric. `change_metrics` has metrics, inputs and scenarios only. Tables, links, \
-                     fields and what a column holds go into `model` of draft_dashboard, with the rest of the draft."
+                     fields, hierarchies and what a column holds go with change_model."
                 )
             } else {
                 format!("`{text}` is no metric: write a name, `=` and a formula.")

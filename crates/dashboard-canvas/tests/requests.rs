@@ -38,9 +38,8 @@ impl Page {
     /// With the example as [`PATH`].
     fn new() -> Self {
         let root = tempfile::tempdir().unwrap();
-        let example =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/harbour-shops.dash");
-        copy(&example, &root.path().join(PATH));
+        let example = Path::new("../../examples/harbour-shops.dash");
+        copy(example, &root.path().join(PATH));
         let mut config = EngineConfig::from_env("dashboard-canvas-test", "0.1.0", "test", 0);
         config.root = root.path().to_path_buf();
         config.state_dir = root.path().join(".dashboard-canvas");
@@ -57,7 +56,13 @@ impl Page {
         let request = request.body(Body::from(body.to_string())).unwrap();
         let answer = self.router.clone().oneshot(request).await.unwrap();
         let status = answer.status();
-        let bytes = to_bytes(answer.into_body(), 1 << 20).await.unwrap();
+        let is_in_parts = answer.headers()["content-type"] == "application/octet-stream";
+        let mut bytes = to_bytes(answer.into_body(), 1 << 20).await.unwrap();
+        if is_in_parts {
+            // The JSON at the front of the data. The rows come after it.
+            let length = u32::from_le_bytes(bytes.split_to(4)[..].try_into().unwrap());
+            bytes.truncate(length as usize);
+        }
         let text = String::from_utf8(bytes.to_vec()).unwrap();
         match status.is_success() {
             true => Ok(serde_json::from_str(&text).unwrap()),

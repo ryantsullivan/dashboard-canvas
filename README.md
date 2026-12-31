@@ -47,6 +47,8 @@ To see every file in your project, choose All files at the top left. You can mak
   Code is open.
 - **The AI can look at its work.** It gets a picture of a page as you see it, with what is cut off or empty, and can pick in filters
   and tables to try them. Your own page stays as it is, and nothing is saved.
+- **The AI can set up the data model too.** Ask it to add a file, link tables, work out a field or build a hierarchy on a dashboard that is there.
+  It tries all of it on your files first, tells you when rows find no match, and changes what is there only when you ask.
 - **Undo the AI's last change** is in the AI menu, or press Alt+Z. It takes back all of the last request, and what you
   changed since stays.
 
@@ -133,7 +135,7 @@ To see every file in your project, choose All files at the top left. You can mak
 - **An HTML file has totals in place of rows.** Whoever has it can read everything in it, so the screen before saving says what to look
   at, such as columns with names of people. Totals of very detailed pages can come to the same as the rows, and it says that too.
 - **Rows go into an HTML file only when you tick them.** A right-click on a number there then offers Show rows.
-- **A median in an HTML file cannot follow every pick.** The same goes for percentiles, counts of different things, averages per customer, and stages. A number that is not in
+- **A median in an HTML file cannot follow every pick.** The same goes for percentiles, counts of different things, averages per customer, stages, and tags where a row can have several. A number that is not in
   the file says so. Readers cannot change its
   numbers.
 - **Readers can move and resize the widgets of an HTML file,** and save a copy that says so. It needs a window that is not narrow. They
@@ -142,6 +144,8 @@ To see every file in your project, choose All files at the top left. You can mak
   somebody moved here since stays where it is. Under Review, “Show it this way” shows the page as the reader had it before you accept anything.
 - **Large files take a moment.** The page says that it is loading the data. A file of a million rows takes a few seconds, and more on a
   slow computer.
+- **A dashboard holds about 40 million rows of five columns,** or fewer rows with more columns. The browser needs memory for all of them, so
+  a small computer holds less. Above that, the page says that the data is too large.
 - **A wide table scrolls sideways.** Its right edge fades while there is more. Rest the pointer on a cut name to read all of it.
 - **A first draft reads CSV, TSV, JSON, Parquet and Excel files in the project.** It reads the ranges that a live workbook has published too. Databases and commands come later. From
   untidy files, such as names in two spellings or a list inside each row, the AI makes a tidy copy with a script beside it. After a change to your
@@ -156,6 +160,11 @@ To see every file in your project, choose All files at the top left. You can mak
 - **Link two tables by dragging a field onto the same field of the other.** It is checked against all rows at once: the line turns red when
   rows have no match, and the panel on the right says which. Files with a column of the same name are linked by themselves where the
   values fit. A link that would give two answers to one question is refused, and it says why.
+- **A row can match several rows of another table,** such as a customer with two tags or an employee in two teams. When you link two fields
+  that both repeat, choose Let a row match several. With a list that has each customer once, open its link and choose Divide Customers by Tags too.
+  A sale then counts under each tag of its customer, and once in the total. The chart or table says “Parts overlap, so they do not add up to
+  the total” when that happens, and never adds such parts up itself. Fields over such a link divide and filter your numbers. They cannot stand
+  in a field that is worked out for each row.
 - **Tables stand where you drag them,** on your computer only. Arrange tables in the right-click menu puts them back. A table is called as
   in the model file, and cannot be renamed here.
 - **Put fields into a hierarchy,** such as Region, City and Shop. In the data model, press + beside Hierarchies, pick the fields, and drag

@@ -12,9 +12,10 @@ export interface ModelView {
   levels: MetricField[][];
   /**
    * Which fields mean the same in two tables, from the many rows to the one. On the first side, a part of the calendar
-   * can stand among them, such as `Calendar[Weekday]`.
+   * can stand among them, such as `Calendar[Weekday]`. With `both`, a row of either table can belong to many of the
+   * other, and the two sides do not mean the same.
    */
-  links: { from: MetricField[]; to: MetricField[] }[];
+  links: { from: MetricField[]; to: MetricField[]; both?: boolean }[];
   /** The dates that lines of the file name. `PageMetrics.dates` has those of all tables. */
   dates: MetricField[];
   problems: MetricProblem[];

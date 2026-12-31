@@ -30,6 +30,8 @@ pub(crate) struct Answers {
     pub all: BTreeMap<String, Json>,
     /// For each formula that has saved answers: the fields by which it can be divided and filtered.
     pub follows: BTreeMap<String, HashSet<FieldName>>,
+    /// Those among them that a row can have several values of, which totals never have.
+    pub many: BTreeMap<String, HashSet<FieldName>>,
 }
 
 /// What came of one widget.
@@ -183,12 +185,22 @@ struct Work<'a, 'b> {
     out: &'a mut Answers,
     came: Came,
     homes: Vec<String>,
+    /// The totals answer what goes over no link from many to many.
+    adds: bool,
     left: usize,
 }
 
 impl Work<'_, '_> {
     /// Asks for all of them, or for none when they are too many.
     fn save(&mut self, question: &Question, picks: &[Vec<Filter>]) -> Result<bool> {
+        let by = question.by.iter().map(|group| level_of(group).field);
+        let (by, shape): (Vec<_>, _) = (by.collect(), self.source.shape);
+        let is_far = |field: &FieldName| self.homes.iter().any(|home| shape.is_many(home, field));
+        let is_wanted = |pick: &&Vec<Filter>| {
+            let mut fields = pick.iter().flat_map(|one| filter_key(one).1).chain(by.clone());
+            !self.adds || fields.any(|field| is_far(&field))
+        };
+        let picks: Vec<_> = picks.iter().filter(is_wanted).collect();
         if picks.len() > self.left {
             return Ok(false);
         }
@@ -308,7 +320,7 @@ pub(crate) fn save(
             small: 0,
             fields: Vec::new(),
         };
-        let mut work = Work { source, out: &mut out, came, homes, left: MOST };
+        let mut work = Work { source, out: &mut out, came, homes, adds: asking.adds, left: MOST };
         let bases: Vec<Vec<Filter>> =
             if start.is_empty() { vec![Vec::new()] } else { vec![Vec::new(), start] };
         let with = |base: &[Filter], picks: &[Vec<Filter>]| -> Vec<Vec<Filter>> {
@@ -375,6 +387,18 @@ pub(crate) fn save(
     for (formula, not) in fails {
         if let Some(own) = out.follows.get_mut(&formula) {
             own.retain(|field| !not.contains(field));
+        }
+    }
+    for asking in &needs.askings {
+        for x in &asking.metrics {
+            let Some(own) = out.follows.get(&key(x)) else { continue };
+            let is_far = |field: &&FieldName| {
+                asking.homes.iter().any(|home| source.shape.is_many(home, field))
+            };
+            let far: HashSet<_> = own.iter().filter(is_far).cloned().collect();
+            if !far.is_empty() {
+                out.many.insert(key(x), far);
+            }
         }
     }
     Ok((out, all))

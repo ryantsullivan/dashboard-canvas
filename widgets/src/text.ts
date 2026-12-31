@@ -181,6 +181,25 @@ export const dataTo = ({ code, until }: MetricNote): string | undefined =>
     ? `data to ${dayText(until).split(' ').slice(0, 2).join(' ')}`
     : undefined;
 
+const nameIn = (field: string) => field.slice(field.indexOf('[') + 1).replace(/\]$/, '');
+/** Whether a number takes such rows together itself, and not only the parts of a chart do. */
+const isInNumber = ({ message }: MetricNote) => message.includes('more than once');
+
+export const OVERLAP = 'Parts overlap, so they do not add up to the total';
+
+/** That rows count under more than one value, such as the sales of a customer with two tags. */
+export const sharedShort = (note: MetricNote): string =>
+  isInNumber(note) ? 'Some rows count more than once' : OVERLAP;
+
+/** The same in a sentence, with the name of the field. */
+export function sharedText(note: MetricNote): string {
+  const [, table] = /^Some rows of (.+?) count for/.exec(note.message) ?? [];
+  const rows = `Some rows${table ? ` of ${table}` : ''} have more than one ${nameIn(note.field ?? '')}`;
+  return isInNumber(note)
+    ? `${rows}, and this number counts them for each.`
+    : `${rows}. They count under each, and once in the total.`;
+}
+
 /** What a reader should know: a sentence, or a few words for one or more sentences. */
 export type Said = string | { short: string; all: string[] };
 
@@ -188,8 +207,17 @@ export type Said = string | { short: string; all: string[] };
 export function saysOf(notes: MetricNote[]): Said[] {
   const all = (some: MetricNote[]) => [...new Set(some.map(({ message }) => message))];
   const shorts = [...new Set(notes.flatMap((note) => dataTo(note) ?? []))];
+  const shared = notes.filter(({ code }) => code === 'overlap');
   return [
-    ...all(notes.filter((note) => !dataTo(note))),
+    ...all(notes.filter((note) => !dataTo(note) && note.code !== 'overlap')),
+    ...[...new Set(shared.map(sharedShort))].map((short) => ({
+      short,
+      all: [
+        ...new Set(
+          shared.filter((note) => sharedShort(note) === short).map((note) => sharedText(note)),
+        ),
+      ],
+    })),
     ...shorts.map((short) => ({
       short: short[0]!.toUpperCase() + short.slice(1),
       all: all(notes.filter((note) => dataTo(note) === short)),

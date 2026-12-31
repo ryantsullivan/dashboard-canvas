@@ -175,12 +175,39 @@ best_month = MAX(revenue BY Calendar[Month])
 - `behind` gives the rows of those who count. Where it depends on more than one field who does, it says that the rows
   cannot be listed.
 
+## Links from many to many
+
+A customer can have more than one tag, and a tag more than one customer. `link Tags[Customer] <-> Customers[Customer]` says
+so: a row of either table can belong to many of the other. Then sales can be divided and filtered by tag, although a sale
+has only a customer.
+
+- **A row counts once for each value that it has, and once in a total.** A sale to somebody who is “New” and “Local”
+  counts under both. The total counts it once, so it is less than the sum of its parts. Two rows with the same tag for the same customer
+  count as one.
+- **The answer says when that happens:** the note `overlap` names the metric and the field whose values share rows. It is
+  there only when a row in this answer really counts twice, and not for an average or a rate, whose parts never add up.
+  `SUM(revenue BY Tags[Tag])` takes such parts together on purpose, and its note says that it counts some rows more than once.
+- **All filters on the other table are about one and the same row of it.** `Tags[Tag] = "New" AND Tags[Since] > 2025-06-01`
+  finds the customers who became new after that day. `Tags[Tag] <> "New"` finds those who have some other tag, also when
+  they have that one as well. A filter that mixes a field of that table with one from this side is refused.
+- **Its fields divide and filter, and no more.** A row has no single value for them, so they cannot stand in a formula for
+  rows, after the `BY` of `LAST`, in `REACHING` or in `OPEN UNTIL`. The problem is `several`. Where no row has more than one match,
+  as from a tag to its customer, they can.
+- **It never changes a number that was there without it.** A way over links with `->` goes first. Between two tables
+  without one, two ways are refused as always.
+- **No date comes back over it.** The first table can go by a date of the second where each of its rows has one match. The
+  second never goes by a date of the first, unless its line says so.
+- Rows without a match count under a blank, as with any link. The report on the link says for both directions how many
+  there are, how many match more than one (`several`), and how many the largest number of matches is (`most`).
+- The calendar cannot be in such a link.
+
 ## The rules
 
 - **Everything is worked out anew for each row of an answer.** An average or a share in a total is that of all the
   rows, and never the sum or the mean of the numbers above it.
 - **Each table is added up on its own, and then matched.** Three sales of one month never count its target three times.
-  A link leads from many rows to one. When the one side has a value twice, the question is refused.
+  A link with `->` leads from many rows to one. When the one side has a value twice, the question is refused. For
+  that there is a link from many to many, below.
 - **A part of the calendar can be in a link,** before the arrow and beside a field of the table whose date it is:
   `link Meals[Rota], Calendar[Weekday] -> Menu[Week], Menu[Day]`. For a link by the calendar alone, give the table a field
   first: `Visits[Weekday] = Calendar[Weekday]`. Weekdays and months match their short forms, so `Mon` is `Monday`.

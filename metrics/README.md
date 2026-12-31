@@ -69,5 +69,6 @@ pnpm test:metrics        builds the engine too, and drives the page in a browser
 - **A hierarchy is a `level` line** of the model file, with its name at the end. The file needs two fields, so one with a single field is only
   open in its panel, under the key of `beginKeyOf`. A column that is linked to another table stands there as the one that it leads to, as in sentences.
 - **A link is tried before it is saved.** `About.fitOf` gives the metrics engine a model with the link and takes it back, so its words
-  about the rows are the same before and after.
+  about the rows are the same before and after. Only a person or the AI makes a link in which a row can match several (`severalOf`), since
+  a value that repeats can also be a mistake in the file.
 - **An earlier time needs a period.** In the panel, such a metric shows its last year and says which.

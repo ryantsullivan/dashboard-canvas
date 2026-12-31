@@ -151,8 +151,10 @@ export function Data({ view, about, editable = true, onEdit }: DataProps) {
     setProblem(null);
     try {
       await onEdit(edits);
+      return true;
     } catch (failed) {
       setProblem(says(failed));
+      return false;
     }
   };
   const put = (sort: 'calendar' | 'currency', parts: unknown, isNew: boolean) => {
@@ -161,14 +163,21 @@ export function Data({ view, about, editable = true, onEdit }: DataProps) {
   };
   const calendar = partsIn<Calendar>(view, 'calendar')[0]?.parts ?? USUAL;
   const currency = partsIn<string>(view, 'currency')[0];
-  // One choice can follow the other before the first is saved, and goes on from it.
+  // One choice can follow the other before the model here has the first, and goes on from it. A saved one can take a
+  // while to come back, as while the page loads its data.
   const sent = useRef<Calendar | null>(null);
+  const saving = useRef(0);
+  useEffect(() => {
+    if (!saving.current) sent.current = null;
+  }, [view]);
   const set = (change: Partial<Calendar>) => {
     const next = { ...(sent.current ?? calendar), ...change };
     const isNew = !sent.current && !partsIn(view, 'calendar').length;
     sent.current = next;
-    void put('calendar', next, isNew).finally(() => {
-      if (sent.current === next) sent.current = null;
+    saving.current++;
+    void put('calendar', next, isNew).then((isSaved) => {
+      saving.current--;
+      if (!isSaved && sent.current === next) sent.current = null;
     });
   };
   return (

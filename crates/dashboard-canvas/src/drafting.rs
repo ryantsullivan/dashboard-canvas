@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 
 use crate::asked::AI_TITLE;
 use crate::say;
-use crate::{data, numbers};
+use crate::{data, numbers, tables};
 
 /// The lines that a draft put into the model, by what they are called there. The next draft of the same request may
 /// change them.
@@ -140,6 +140,12 @@ pub fn work(
     }
     let edits = edits(file, own, &lines).map_err(refuse)?;
     let changed = file.change(&edits).map_err(|problem| refuse(vec![problem.to_string()]))?;
+    let before = tables::level_problems(file);
+    let crossed = tables::level_problems(&changed.file);
+    let crossed: Vec<String> = crossed.into_iter().filter(|one| !before.contains(one)).collect();
+    if !crossed.is_empty() {
+        return Err(refuse(crossed));
+    }
     let named = |name: &String| {
         let key = format!("metric {}", name.to_lowercase());
         lines.get(&key).is_some() || own.contains_key(&key)

@@ -137,6 +137,8 @@ pub(crate) struct Asking {
     pub still: bool,
     /// It has a median, or something else that cannot be added up, so its answers are saved.
     pub saved: bool,
+    /// Only what is picked elsewhere can need saved answers. Everything else is added up.
+    pub adds: bool,
     /// It asks about time, if only by what it is compared with.
     timed: bool,
 }
@@ -378,6 +380,25 @@ impl Needs {
                 }
                 found.conditions.push(Said1 { key, filter, fields, homes: asking.homes.clone() });
             }
+            // A sale counts under each tag of its customer, so what is by tag does not add up.
+            let shape = source.shape;
+            let is_many = |homes: &[String], field: &FieldName| {
+                homes.iter().any(|home| shape.is_many(home, field))
+            };
+            let is_shown = |field: &FieldName| {
+                asking.chains.iter().flatten().any(|level| level.field == *field)
+            };
+            let far = own.iter().filter(|field| is_many(&asking.homes, field));
+            let (shown, picked): (Vec<_>, Vec<_>) = far.partition(|field| is_shown(field));
+            found.needs_rows |= !shown.is_empty();
+            let follows_many = !picked.is_empty();
+            found.conditions.retain(|one| {
+                let is_far = one.fields.iter().any(|field| is_many(&one.homes, field));
+                found.needs_rows |= is_far;
+                !is_far
+            });
+            own.retain(|field| !is_many(&asking.homes, field));
+            found.by.retain(|(home, field)| !shape.is_many(home, field));
             // How many different shops there are is known where the shops are.
             let is_there =
                 |of: &Expr| matches!(of, Expr::Field(field) if own.contains(&low(field)));
@@ -391,7 +412,8 @@ impl Needs {
                 || found.conditions.iter().any(|one| one.fields.iter().any(dated));
             let asking = &mut needs.askings[i];
             asking.timed = timed;
-            asking.saved = saved;
+            asking.saved = saved || follows_many;
+            asking.adds = !saved;
             // The rows behind a median are found by what divides them, once they are in the file.
             if saved && !asking.homes.iter().any(|home| ticked.contains(home)) {
                 continue;
@@ -551,6 +573,7 @@ fn read(source: &mut Source, levels: &[Vec<FieldName>], asker: &crate::Asker) ->
         chains,
         still: asker.still,
         saved: false,
+        adds: false,
         timed: false,
     })
 }

@@ -1,5 +1,5 @@
 // The data model: the picture of the tables and their links, and that everything about the data is changed there.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -19,7 +19,7 @@ const view = (page: Page) => page.getByRole('button', { name: 'Data model', exac
 const undo = (page: Page) => page.getByRole('button', { name: 'Undo', exact: true });
 const joint = (page: Page, name: RegExp) => page.locator('.dm-joint').and(page.getByLabel(name));
 
-async function open(page: Page, more = '') {
+async function open(page: Page, more = '', files: Record<string, string> = {}) {
   const put = (name: string, text: string) => writeFileSync(join(engine.root, 'data', name), text);
   writeShops(engine.root, 'shops.dash', { lines: more });
   put('places.csv', 'Place,City,Opened\nHarbour,Lund,2019-04-01\nStation,Ystad,2020-05-01\n');
@@ -28,6 +28,7 @@ async function open(page: Page, more = '') {
     'meals.csv',
     'Shop,Day,Meals\nHarbour,Mon,30\nHarbour,Tue,41\nHarbour,Tue,5\nStation,Mon,22\n',
   );
+  for (const [name, text] of Object.entries(files)) put(name, text);
   const { canvas } = await engine.call('open_dashboard', { path: 'shops.dash' });
   await page.goto(canvas);
   await expect(page.locator('[data-widget="revenue"]')).toContainText('$');
@@ -113,6 +114,41 @@ test('where both tables have a value more than once, a second field is asked for
   await expect.poll(lines).toContain('link Meals[Shop], Meals[Day] -> Rota[Shop], Rota[Day]');
   await expect(link).toContainText('All 4 rows of Meals have a match.');
   await expect(page.locator('.dm-joint')).toHaveCount(3);
+});
+
+test('a shop with two tags counts under both, and the chart says so', async ({ page }) => {
+  const tags = 'Shop,Tag\nHarbour,Old\nHarbour,Large\nStation,Old\nNowhere,New\n';
+  await open(page, 'table Tags from tags.csv\n', { 'tags.csv': tags });
+  // A list with each shop once: what the tags divide has to be asked for.
+  await drag(page, field(page, 'Shops', 'Shop'), field(page, 'Tags', 'Shop'));
+  await page.mouse.up();
+  const link = panel(page, 'Link');
+  await expect.poll(lines).toContain('link Tags[Shop] -> Shops[Shop]');
+  await link.getByRole('button', { name: 'Divide Shops by Tags too' }).click();
+  await expect.poll(lines).toContain('link Tags[Shop] <-> Shops[Shop]');
+  await expect(link).toContainText('1 of 12 rows of Shops match more than one of Tags, up to 2.');
+  // “Shop” alone means two fields from now on, so the widgets that had it say which.
+  const sentences = () => {
+    const at = join(engine.root, 'shops.dash/widgets');
+    return readdirSync(at).map((one) => readFileSync(join(at, one), 'utf8'));
+  };
+  await expect.poll(() => sentences().join()).toContain('by Shops[Shop]');
+  expect(sentences().filter((one) => /\bby Shop\b(?!s)/.test(one))).toEqual([]);
+  await expect(link).toContainText('Such a row counts under each of them, and once in the total.');
+  await expect(page.locator('.dm-end', { hasText: 'one' })).toHaveCount(1);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/several.png` });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await link.getByRole('button', { name: 'Remove the link' }).click();
+  await expect.poll(() => lines().join()).not.toContain('<->');
+
+  // Both have the shop more than once, so a row matches several or another field is missing.
+  await drag(page, field(page, 'Sales', 'Shop'), field(page, 'Tags', 'Shop'));
+  await page.mouse.up();
+  await expect(link).toContainText('Add another field that both have');
+  await expect(link).not.toContainText('<->');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/repeats.png` });
+  await link.getByRole('button', { name: 'Let a row match several' }).click();
+  await expect.poll(lines).toContain('link Sales[Shop] <-> Tags[Shop]');
 });
 
 test('a table goes by another date, moves, and is taken out with its links', async ({ page }) => {

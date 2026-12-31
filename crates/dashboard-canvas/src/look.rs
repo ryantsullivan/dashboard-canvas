@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use canvas_browser::{Failed, Reply, Seen, Sight};
+use canvas_engine::axum::body::Bytes;
 use canvas_engine::tools::arg_opt_str;
 use canvas_engine::{Engine, LiveDoc, ToolError, ToolOutput, encode_query};
 use dash_model::{Parts, split};
@@ -39,7 +40,16 @@ fn said(failed: Failed) -> String {
 struct Desk {
     web: PathBuf,
     asked: Vec<u8>,
-    data: Result<String, requests::Refused>,
+    /// What the page gets of the data, or the sentence that says why there is none, in pieces of at most [`PART`].
+    data: Vec<Bytes>,
+}
+
+fn pieces(all: Vec<Bytes>) -> Vec<Bytes> {
+    let cut = |one: Bytes| {
+        let starts = (0..one.len()).step_by(PART);
+        starts.map(|at| one.slice(at..one.len().min(at + PART))).collect::<Vec<_>>()
+    };
+    all.into_iter().flat_map(cut).collect()
 }
 
 impl Desk {
@@ -54,10 +64,9 @@ impl Desk {
             "/api/dashboard/see" => reply(200, "application/json", &self.asked),
             "/api/dashboard/data" => {
                 let part = query.strip_prefix("part=").and_then(|part| part.parse().ok());
-                let all = self.data.as_ref().map_or_else(|refused| &refused.1, |text| text);
                 let part: Option<usize> = part;
-                let own = part.and_then(|part| all.as_bytes().chunks(PART).nth(part));
-                reply(200, "application/octet-stream", own.unwrap_or_default())
+                let own = part.and_then(|part| self.data.get(part));
+                reply(200, "application/octet-stream", own.map_or(&[], |own| own))
             }
             _ => match path.strip_prefix("/k/dashboard/").and_then(|file| self.file(file)) {
                 Some((kind, body)) => Reply { status: 200, kind: kind.into(), body },
@@ -172,9 +181,11 @@ impl DashboardModule {
                 Ok(None) => Err(requests::no_data()),
                 Err(why) => Err(requests::refused(why)),
             };
-            let status = data.as_ref().map_or_else(|refused| refused.0.as_u16(), |_| 200);
-            let length = data.as_ref().map_or_else(|refused| refused.1.len(), String::len);
-            let asked = told(&parts, &page, &args, (status, length.div_ceil(PART)));
+            let (status, data) = match data {
+                Ok(data) => (200, pieces(data)),
+                Err(refused) => (refused.0.as_u16(), pieces(vec![refused.1.into()])),
+            };
+            let asked = told(&parts, &page, &args, (status, data.len()));
             let desk = Desk { web, asked: asked.to_string().into_bytes(), data };
             canvas_browser::see(&browser, PATIENCE, &sight, move |address| desk.answer(address))
                 .map_err(said)

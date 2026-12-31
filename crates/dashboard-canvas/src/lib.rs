@@ -32,6 +32,7 @@ mod rules;
 mod say;
 mod sheet;
 pub mod store;
+mod tables;
 mod talk;
 mod tools;
 mod traps;

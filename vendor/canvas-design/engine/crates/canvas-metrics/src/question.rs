@@ -296,6 +296,9 @@ pub struct Note {
     /// With `uneven_end`: how much shorter the one table is.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lacks: Option<Lacks>,
+    /// With `overlap`: the field whose values share rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub field: Option<String>,
 }
 
 /// How many days one table is without, of those that another one counts.
@@ -321,6 +324,8 @@ pub enum NoteCode {
     OutsideStages,
     /// Some of what is open ends long after the last of it began, so these ends may only be planned.
     LaterEnds,
+    /// Some rows count under more than one value of a field, so the parts do not add up to the whole.
+    Overlap,
 }
 
 /// What a check found.

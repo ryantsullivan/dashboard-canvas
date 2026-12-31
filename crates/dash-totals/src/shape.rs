@@ -11,7 +11,10 @@ use crate::walk::{CALENDAR, is_calendar, is_scenario, low};
 /// All names in here are in lower case.
 #[derive(Default)]
 pub(crate) struct Shape {
+    /// From many rows to one.
     pub links: Vec<Way>,
+    /// The tables that a link from many to many brings together.
+    both: Vec<(String, String)>,
     /// The date that each table goes by.
     pub dates: HashMap<String, FieldName>,
     pub kinds: HashMap<FieldName, Kind>,
@@ -56,6 +59,10 @@ impl Shape {
         let reports = engine.links();
         for link in &engine.model().links {
             // A pair with Calendar[Weekday] is no field that a value can be looked for in, but its rows are matched.
+            if link.both {
+                shape.both.push((link.from_table().to_lowercase(), link.to_table().to_lowercase()));
+                continue;
+            }
             let known = |f: &FieldName| is_calendar(f) || shape.kinds.contains_key(&low(f));
             if !link.from.iter().chain(&link.to).all(known) {
                 continue;
@@ -81,6 +88,10 @@ impl Shape {
 
     /// The tables that a table's rows lead to, itself among them.
     pub fn reach(&self, table: &str) -> HashSet<String> {
+        self.found(table, false)
+    }
+
+    fn found(&self, table: &str, with_both: bool) -> HashSet<String> {
         let mut found = HashSet::from([table.to_string()]);
         let mut next = vec![table.to_string()];
         while let Some(at) = next.pop() {
@@ -89,8 +100,23 @@ impl Shape {
                     next.push(way.to.clone());
                 }
             }
+            for (a, b) in self.both.iter().filter(|_| with_both) {
+                for to in [(a, b), (b, a)].into_iter().filter(|(a, _)| **a == at).map(|(_, b)| b) {
+                    if found.insert(to.clone()) {
+                        next.push(to.clone());
+                    }
+                }
+            }
         }
         found
+    }
+
+    /// Whether a row of a table can have more than one value of a field. Totals by such a field do not add up, since a
+    /// row counts under each of its values.
+    pub fn is_many(&self, table: &str, field: &FieldName) -> bool {
+        !self.both.is_empty()
+            && !self.reach(table).contains(&field.table)
+            && self.found(table, true).contains(&field.table)
     }
 
     /// Whether some table goes by this date.
@@ -141,7 +167,9 @@ impl Shape {
 pub(crate) fn canonical(links: &[Link], field: &FieldName) -> FieldName {
     let mut field = low(field);
     for _ in 0..links.len() {
-        let next = links.iter().find(|link| link.from.len() == 1 && low(&link.from[0]) == field);
+        let next = links
+            .iter()
+            .find(|link| !link.both && link.from.len() == 1 && low(&link.from[0]) == field);
         let Some(link) = next else { break };
         field = low(&link.to[0]);
     }

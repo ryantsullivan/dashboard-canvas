@@ -132,6 +132,7 @@ export interface MetricNote {
    * `short_window`: some windows would begin before the data does, so they are blank.
    * `outside_stages`: some rows have a stage that the model does not name, so they count for no other.
    * `later_ends`: what is open is counted up to an end long after the last beginning, which may only be planned.
+   * `overlap`: some rows count for more than one value of `field`, so the parts do not add up to the whole.
    */
   code:
     | 'part_period'
@@ -139,13 +140,16 @@ export interface MetricNote {
     | 'uneven_start'
     | 'short_window'
     | 'outside_stages'
-    | 'later_ends';
+    | 'later_ends'
+    | 'overlap';
   metric: string;
   message: string;
   /** The last day that is counted, or that every table has. */
   until?: MetricDay;
   /** With `uneven_end`: how many days the one table is without, of those that the other counts. */
   lacks?: { days: number; of: number };
+  /** With `overlap`: the field whose values share rows. */
+  field?: MetricField;
 }
 
 export interface MetricProblem {
@@ -158,6 +162,7 @@ export interface MetricProblem {
     | 'no_link'
     | 'two_ways'
     | 'repeated_key'
+    | 'several'
     | 'no_date'
     | 'no_data'
     | 'unsupported';
@@ -177,6 +182,12 @@ export interface MetricLink {
   rows: number;
   unmatched: number;
   examples: string[];
+  /** Of a link with `<->`: how many rows of its first table match more than one of its second. */
+  several?: number;
+  /** The most rows that one of them matches. */
+  most?: number;
+  /** The same link from its second table to its first. */
+  back?: MetricLink;
   problem?: MetricProblem;
 }
 

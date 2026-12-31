@@ -22,9 +22,9 @@ import { resolve } from 'node:path';
 export const LABEL = 'ready to merge';
 
 /**
- * What a check reads: everything but what `not` matches, or only what `only` matches. When in doubt, leave a
+ * What a check reads: everything but what `not` matches. When in doubt, leave a
  * path out of `not`: a check that runs once too often costs minutes, and one that is left out can hide a mistake.
- * @typedef {{ slow: boolean, not?: RegExp, only?: RegExp }} Check
+ * @typedef {{ slow: boolean, not?: RegExp }} Check
  */
 
 /** The names are those of the jobs in ci.yml. @type {Record<string, Check>} */
@@ -36,12 +36,8 @@ export const CHECKS = {
   },
   // Puts the whole plugin together and opens its page, so almost everything counts.
   engine: { slow: true, not: /^docs\/|^CLAUDE\.md$/ },
-  // Installing the plugin on Linux and Windows. A release does this for every change, so here only the
-  // packaging counts.
-  package: {
-    slow: true,
-    only: /^(\.claude-plugin|hooks|vendor\/canvas-design\/plugin)\/|^\.mcp\.json$|^scripts\/plugin\.mjs$|^\.github\/workflows\/(package|release)\.yml$/,
-  },
+  // The tests and the plugin on Windows, where a change to nearly anything can break.
+  package: { slow: true, not: /^docs\/|^CLAUDE\.md$/ },
 };
 
 /**
@@ -53,10 +49,8 @@ export function keysOf(tree) {
   const files = tree.split('\n').filter(Boolean);
   const pathOf = (/** @type {string} */ line) => line.slice(line.indexOf('\t') + 1);
   return Object.fromEntries(
-    Object.entries(CHECKS).map(([name, { not, only }]) => {
-      const read = files.filter((line) =>
-        only ? only.test(pathOf(line)) : !not?.test(pathOf(line)),
-      );
+    Object.entries(CHECKS).map(([name, { not }]) => {
+      const read = files.filter((line) => !not?.test(pathOf(line)));
       return [name, createHash('sha256').update(read.join('\n')).digest('hex').slice(0, 20)];
     }),
   );

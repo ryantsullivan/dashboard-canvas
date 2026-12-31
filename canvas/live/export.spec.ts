@@ -1,5 +1,5 @@
 // A dashboard saved as one HTML file, which is then opened from the disk: it has to show what the canvas shows.
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
@@ -578,4 +578,67 @@ test('a file with the switch off stays as it is, and other files are refused', a
   writeFileSync(other, '<!doctype html><p>Hello</p>');
   await (await chooser).setFiles(other);
   await expect(unchanged.getByRole('alert')).toContainText('This is not a dashboard');
+});
+
+test('a shop with two tags counts under both, on the page and in the file, and both say so', async ({
+  page,
+  browser,
+}) => {
+  const at = (x: number, y: number) => ({ page: 'tags', place: { x, y, w: 16, h: 14 } });
+  const show = (x: number, y: number, sentence: string, more = {}) => ({
+    ...at(x, y),
+    ...{ type: 'data', sentence, ...more },
+  });
+  mkdirSync(join(engine.root, 'data'), { recursive: true });
+  const tags = 'Shop,Tag\nHarbour,Old\nHarbour,Large\nStation,Old\nNowhere,New\n';
+  writeFileSync(join(engine.root, 'data/tags.csv'), tags);
+  await open(page, {
+    lines:
+      'table Tags from tags.csv\nlink Tags[Shop] <-> Shops[Shop]\n' +
+      'by_tag = SUM(revenue BY Tags[Tag]) "Every tag" currency\n',
+    pages: { tags: { title: 'Tags', order: 3 } },
+    widgets: {
+      tag: { ...at(0, 0), type: 'filter', sentence: 'Filter by Tag as buttons' },
+      // How many steps an axis has goes by its room, so the values are compared.
+      bars: show(16, 0, 'Show Revenue by Tag as bars', {
+        ...{ 'chart.value.show': false, 'chart.labels.show': 'all' },
+      }),
+      ring: show(32, 0, 'Show Revenue by Tag as a doughnut', { 'chart.pie.middle': 'total' }),
+      stack: show(0, 14, 'Show Revenue by Region and Tag as stacked columns', {
+        ...{ 'chart.value.show': false },
+      }),
+      table: show(16, 14, 'Show Revenue and Orders by Tag as a table'),
+      each: show(32, 14, 'Show Every tag as a big number'),
+      region: show(0, 28, 'Show Revenue by Region as a table'),
+      plain: show(16, 28, 'Show Revenue as a big number'),
+    },
+  });
+  const note = 'Parts overlap, so they do not add up to the total';
+  const widget = (where: Page, id: string) => where.locator(`[data-widget="${id}"]`);
+  await page.locator('.db-page-open', { hasText: 'Tags' }).click();
+  for (const id of ['bars', 'ring', 'stack', 'table'])
+    await expect(widget(page, id)).toContainText(note);
+  await expect(widget(page, 'each')).toContainText('Some rows count more than once');
+  for (const id of ['region', 'plain']) await expect(widget(page, id)).not.toContainText(note);
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/tags.png`, fullPage: true });
+
+  await toSave(page);
+  const file = await save(page, browser);
+  await file.getByRole('link', { name: 'Tags' }).click();
+  await alike(page, file);
+  const before = await said(file);
+  const press = async (id: string, name: string) => {
+    for (const where of [page, file])
+      await widget(where, id).getByRole('button', { name, exact: true }).click();
+    await alike(page, file);
+  };
+  await press('tag', 'Old');
+  expect((await said(file)).region).not.toEqual(before.region);
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/tags-old.png`, fullPage: true });
+  await press('tag', 'Old');
+  expect(await said(file)).toEqual(before);
+  await press('table', 'Large');
+  expect((await said(file)).plain).not.toEqual(before.plain);
 });

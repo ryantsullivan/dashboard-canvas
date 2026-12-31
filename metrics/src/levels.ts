@@ -30,12 +30,12 @@ export const beginInKey = (key: string): string | null =>
   key.startsWith('begins ') ? key.slice('begins '.length) : null;
 
 /** A column that means the same as one of another table is that one, as in what widgets say. */
-export function settled(field: string, links: Pick<LinkIn, 'from' | 'to'>[]): string {
+export function settled(field: string, links: Pick<LinkIn, 'from' | 'to' | 'both'>[]): string {
   const seen = new Set<string>();
   let now = field;
   while (!seen.has(now.toLowerCase())) {
     seen.add(now.toLowerCase());
-    const next = links.find(({ from }) => from.length === 1 && alike(from[0]!, now));
+    const next = links.find(({ from, both }) => !both && from.length === 1 && alike(from[0]!, now));
     if (!next) break;
     now = next.to[0]!;
   }

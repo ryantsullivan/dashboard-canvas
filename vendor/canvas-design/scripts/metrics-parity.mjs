@@ -168,6 +168,34 @@ best = MAX(revenue BY Calendar[Month])`,
   }
   requests.push(['ask', { metrics: ['never'], by: ['Customers[Kind]'] }]);
   requests.push(['behind', { metric: 'again', limit: 20 }], ['describe', 'each']);
+  // A link from many to many: each customer has some of five tags.
+  const tags = (of) => Array.from({ length: 70 }, (_, i) => of(i));
+  requests.push([
+    'table',
+    {
+      name: 'Tags',
+      columns: [
+        { name: 'Customer', kind: 'text', values: tags((i) => `C${(i * i) % 53}`) },
+        { name: 'Tag', kind: 'text', values: tags((i) => `T${i % 5}`) },
+      ],
+    },
+  ]);
+  requests.push([
+    'model',
+    `link Orders[Customer] -> Customers[Name]
+link Customers[Name] <-> Tags[Customer]
+orders = COUNT(Orders)
+revenue = SUM(Orders[Value])
+by_tag = SUM(revenue BY Tags[Tag])
+last_year = revenue AT LAST YEAR`,
+  ]);
+  for (const by of [[], ['Tags[Tag]'], ['Tags[Tag]', 'Calendar[Year]'], ['Customers[Kind]']]) {
+    for (const where of [[], ['Tags[Tag] IN ("T1", "T3")'], ['orders > 9 BY Tags[Tag]']]) {
+      requests.push(['ask', { metrics: ['orders', 'revenue', 'by_tag'], by, where, total: true }]);
+    }
+  }
+  requests.push(['ask', { metrics: ['last_year'], by: ['Tags[Tag]', 'Calendar[Year]'] }]);
+  requests.push(['behind', { metric: 'orders', where: ['Tags[Tag] = "T1"'], limit: 20 }]);
 }
 // Problems, and formulas as deep as they may be, and deeper: the stack is smaller in a page.
 for (const is of ['SUM(Sales[Nothing])', 'revenue +', '1 / 0']) {

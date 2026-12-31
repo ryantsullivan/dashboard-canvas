@@ -346,7 +346,7 @@ fn one_page(source: &mut Source, whole: &Whole, page: &Page) -> Result<(KeptPage
     let mut notes = BTreeMap::new();
     {
         let mut totals = Totals::open(&made.0, &[])?;
-        for asking in needs.askings.iter_mut().filter(|one| !one.saved) {
+        for asking in needs.askings.iter_mut().filter(|one| one.adds) {
             let known = serde_json::to_value(source.engine.ask(&asking.question)?);
             let known = known.unwrap_or_default();
             let key = metrics_key(&asking.question)?;
@@ -361,7 +361,7 @@ fn one_page(source: &mut Source, whole: &Whole, page: &Page) -> Result<(KeptPage
                     }
                 }
                 _ => {
-                    asking.saved = true;
+                    (asking.saved, asking.adds) = (true, false);
                     closed.insert(key);
                 }
             }
@@ -448,7 +448,7 @@ fn totals_of(source: &mut Source, whole: &Whole, page: &Page, needs: &Needs) -> 
     written.sort_by_key(|metric| place(&metric.name));
     // Only these make two fields count as one. The names in the others are nobody's business.
     let links = whole.dashboard.model.links.iter();
-    let single = links.filter(|link| link.from.len() == 1).cloned().collect();
+    let single = links.filter(|link| !link.both && link.from.len() == 1).cloned().collect();
     let book = Book {
         sums: shrunk.sums.clone(),
         flags: shrunk.flags.clone(),
