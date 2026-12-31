@@ -13,7 +13,7 @@ use crate::text;
 /// The fields of a widget that are text, and that a call can set or take away.
 /// The title as the AI wrote it. While the widget still has that title, the page may drop it when it no longer fits.
 pub const AI_TITLE: &str = "aiTitle";
-const TEXTS: [&str; 4] = ["title", "sentence", "words", "group"];
+const TEXTS: [&str; 5] = ["title", "sentence", "words", "look", "group"];
 
 /// The dashboard as the call wants it.
 #[derive(Debug)]
@@ -347,8 +347,12 @@ fn fill(id: &str, part: &mut Part, given: &Value) -> Done<()> {
     if !has(needs) {
         return Err(no(format_args!("`{id}` is of the type `{kind}`, which needs `{needs}`.")));
     }
-    if has(without) {
+    // The words of a chart stand under its title.
+    if has(without) && !(kind == "data" && without == "words") {
         return Err(no(format_args!("`{id}` is of the type `{kind}`, which has no `{without}`.")));
+    }
+    if has("look") && (kind, text(part, "look")) != ("words", "answer") {
+        return Err(no("a `look` is `answer`, and only for a widget of the type `words`."));
     }
     Ok(())
 }

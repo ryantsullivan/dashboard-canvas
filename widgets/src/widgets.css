@@ -110,7 +110,7 @@
   max-width: 100%;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--size-sm);
+  font-size: var(--size-md);
   line-height: var(--leading-snug);
 }
 .db-change > b {
@@ -156,7 +156,7 @@
   flex-direction: column;
   min-width: 0;
   height: 100%;
-  font-size: var(--size-sm);
+  font-size: var(--size-md);
 }
 .db-wide {
   position: relative;

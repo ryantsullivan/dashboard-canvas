@@ -73,6 +73,7 @@ export async function startPage(module: WebAssembly.Module): Promise<PageModule>
       change: (text, change) => say({ op: 'change', text, change }),
       pictures: (text) => say({ op: 'pictures', text }),
       draw: (text) => say({ op: 'draw', text }),
+      said: (text) => say({ op: 'said', text }),
       list: () => say({ op: 'list' }),
     },
     take: async (length, parts) => said(await sendAll(exports.load, length, parts)),

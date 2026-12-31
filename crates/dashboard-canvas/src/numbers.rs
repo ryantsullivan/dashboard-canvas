@@ -226,6 +226,12 @@ fn answered(
     Ok(out)
 }
 
+/// What stands in braces, and what it asks.
+struct Braces {
+    inner: String,
+    said: dash_sentence::Said,
+}
+
 /// Works out a call of `read_numbers`. The error is a whole sentence.
 pub fn work(root: &Path, at: &str, parts: &Parts, args: &Value) -> Result<Value, String> {
     let model = canvas_model::disk::read(root, at)
@@ -244,7 +250,7 @@ pub fn work(root: &Path, at: &str, parts: &Parts, args: &Value) -> Result<Value,
         })?;
         let mut one = json!({ "widget": id, "name": widget_name(id, part) });
         // Words show each metric in braces on its own.
-        let mut questions: Vec<(Option<String>, metrics::Question)> = Vec::new();
+        let mut questions: Vec<(Option<Braces>, metrics::Question)> = Vec::new();
         match text(part, "type") {
             "data" => {
                 let drawn = dash_sentence::read(text(part, "sentence"), &names)
@@ -256,22 +262,23 @@ pub fn work(root: &Path, at: &str, parts: &Parts, args: &Value) -> Result<Value,
                 }
             }
             "words" => {
-                for piece in text(part, "words").split('{').skip(1) {
-                    let Some((inner, _)) = piece.split_once('}') else { continue };
-                    let asked = match find(&model, inner) {
-                        Some(metric) => json!(metric.name),
-                        None => json!({ "name": inner, "is": inner }),
-                    };
-                    match serde_json::from_value(json!({ "metrics": [asked] })) {
-                        Ok(question) => questions.push((Some(inner.into()), question)),
-                        Err(why) => one["problem"] = format!("{{{inner}}}: {why}").into(),
-                    }
-                }
-                if questions.is_empty() && one.get("problem").is_none() {
+                if dash_sentence::braces(text(part, "words")).next().is_none() {
                     one["problem"] = "These words have no number in braces.".into();
                 }
             }
             _ => one["problem"] = "A filter or a slider shows no numbers.".into(),
+        }
+        // Those of a chart stand under its title.
+        for inner in dash_sentence::braces(text(part, "words")) {
+            match dash_sentence::said(inner, &names) {
+                Ok(said) => {
+                    let question = said.question.clone();
+                    questions.push((Some(Braces { inner: inner.into(), said }), question));
+                }
+                Err(problem) => {
+                    one["problem"] = format!("{{{inner}}}: {}", problem.message).into();
+                }
+            }
         }
         let ignores = |field: &str| {
             let mut all = part.get("ignores").and_then(Value::as_array).into_iter().flatten();
@@ -316,7 +323,18 @@ pub fn work(root: &Path, at: &str, parts: &Parts, args: &Value) -> Result<Value,
             used.extend(own);
             match (word, answered(&mut loaded.engine, &question, &mut notes)) {
                 (_, Err(why)) => one["problem"] = why.into(),
-                (Some(word), Ok(found)) => drop(values.insert(word, found["rows"][0][0].clone())),
+                (Some(Braces { inner, said }), Ok(found)) => {
+                    let is_number = said.texts.is_empty() && said.names.is_none();
+                    let value = match is_number {
+                        true => found["rows"][0][0].clone(),
+                        // As the words say it.
+                        false => {
+                            let said = dash_sentence::Said { question, ..said };
+                            json!(drafting::told(&mut loaded.engine, &said).ok().flatten())
+                        }
+                    };
+                    values.insert(inner, value);
+                }
                 (None, Ok(found)) => {
                     for (key, value) in found.as_object().into_iter().flatten() {
                         one[key] = value.clone();

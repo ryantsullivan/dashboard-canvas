@@ -39,7 +39,7 @@ pub fn problems(parts: &Parts) -> Vec<String> {
                     }
                     Some(_) => {}
                 }
-                for key in ["title", "sentence", "words", "group"] {
+                for key in ["title", "sentence", "words", "look", "group"] {
                     if odd(key) {
                         say(format!("the {key} is not text"));
                     }

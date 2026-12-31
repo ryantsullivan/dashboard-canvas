@@ -110,7 +110,7 @@
       "place": {
         "x": 0,
         "y": 12,
-        "w": 24,
+        "w": 28,
         "h": 16
       },
       "title": "Tickets opened and still open by month",
@@ -144,9 +144,9 @@
       "page": "overview",
       "type": "data",
       "place": {
-        "x": 24,
+        "x": 28,
         "y": 12,
-        "w": 24,
+        "w": 20,
         "h": 16
       },
       "title": "Is the wait getting worse?",

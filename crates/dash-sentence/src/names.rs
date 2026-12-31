@@ -328,6 +328,12 @@ impl Names {
         all.next().filter(|_| all.next().is_none())
     }
 
+    /// The metric that words mean: by its name, or else by its label.
+    pub fn meant(&self, word: &str) -> Option<&MetricInfo> {
+        let word = word.trim();
+        self.metric(word).or_else(|| self.metrics.iter().find(|metric| same(metric.shown(), word)))
+    }
+
     /// By its full name, `Shops[Region]`.
     pub fn field(&self, name: &str) -> Option<&FieldInfo> {
         let name = read_field(name).ok()?;

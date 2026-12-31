@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { CHART_PAGES, CHART_WIDGETS } from '../alone/shops';
+import { CHART_PAGES, CHART_WIDGETS, WIDGETS } from '../alone/shops';
 import { writeShops } from './harbour';
 import { heard, onMark } from './marks';
 import { eachWithAnEngine, engine } from './started';
@@ -641,4 +641,48 @@ test('a shop with two tags counts under both, on the page and in the file, and b
   expect(await said(file)).toEqual(before);
   await press('table', 'Large');
   expect((await said(file)).plain).not.toEqual(before.plain);
+});
+
+test('a filter offers everything beside a number that counts only some, and the file says the same words', async ({
+  page,
+  browser,
+}) => {
+  await open(page, {
+    lines: 'north = SUM(Sales[Revenue] WHERE Shops[Region] = "North") "North alone" currency\n',
+    widgets: {
+      revenue: { ...WIDGETS.revenue, sentence: 'Show North alone as a big number' },
+      headline: {
+        ...WIDGETS.headline,
+        look: 'answer',
+        words:
+          'Sales are {IF(gap < 0, "behind", IF(gap = 0, "on", "ahead of"))} target by {ABS(gap)}.\n' +
+          'The least came from {LOWEST(Shops[Shop], revenue, 2)}, and {HIGHEST(Calendar[Month], margin)} had the best margin.',
+        ignores: ['clicks'],
+      },
+      regions: { ...WIDGETS.regions, words: '{HIGHEST(Shops[Region], revenue)} sold the most.' },
+      months: { ...WIDGETS.months, words: 'The best month was {HIGHEST(Calendar[Month], gap)}.' },
+    },
+  });
+  const region = (where: Page, name: string) =>
+    where.locator('[data-widget="region"]').getByRole('button', { name, exact: true });
+  await expect(region(page, 'South')).toBeVisible();
+  await toSave(page);
+  const file = await save(page, browser);
+  await alike(page, file);
+  const both = async (press: (where: Page) => Promise<void>) => {
+    for (const where of [page, file]) await press(where);
+    await alike(page, file);
+  };
+  const before = await said(file);
+  expect(before.headline).toMatch(/^Sales are (behind|on|ahead of) target by \$/);
+  await both((where) => region(where, 'South').click());
+  const south = await said(file);
+  expect(south.headline).not.toBe(before.headline);
+  // With one region there is no highest. The months go on.
+  expect(south.regions).toContain('Nothing to say for what is picked.');
+  expect(south.months).toMatch(/The best month was \w+ 2026\./);
+  await both((where) =>
+    where.locator('[data-widget="months"]').getByRole('button', { name: 'Mar 2026' }).click(),
+  );
+  expect((await said(file)).headline).toBe(south.headline);
 });

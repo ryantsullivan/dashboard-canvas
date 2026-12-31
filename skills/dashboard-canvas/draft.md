@@ -10,7 +10,7 @@ places and filters. Aim for a page that the person keeps nearly as it is.
 3. **Ask only when an answer changes the numbers and the files do not have it**, such as which of two amounts counts. Ask
    everything in one message. Otherwise decide, draft, and say what you took for granted.
 4. **Call `draft_dashboard`** with the model lines and the questions. When it refuses, mend everything it lists and call again.
-5. **Look at the title of each widget and what it shows** in the answer. Is it possible, does it answer the question, and do the numbers agree with
+5. **Look at the title of each widget, what its words read as (`reads`) and what it shows** in the answer. Is it possible, does it answer the question, and do the numbers agree with
    each other? Does each filter help the reader? Follow up the `notes`. If something is wrong or missing, call again with the whole draft.
 6. **Look at the page with `look_at_page`**, and at the pictures it gives. Mend what `problems` says and what looks wrong to you: cut text, a crowded or empty
    widget, a title that does not fit what is below it. Where there are filters, try one with `steps`, and click a row of the main table too: the numbers should
@@ -133,11 +133,39 @@ Five to ten, the most important first. Each is one thing that the person wants t
 - `title` for every chart and table. See below.
 - **Say each thing once.** A number beside its target already says by how many percent it is over or under, so a number for the difference needs no `change`
   that says the same percentage again.
-- `headline` in one sentence that stays true when the numbers or the filters change: no words such as “well” or “behind”, and no
-  period such as “this year”. It cannot name the best shop. Only for what no big number on the page
-  says already, such as two numbers that belong together. Most pages need none.
+- `headline`, `summary` and `says` give the answers in words. See “The answers in words”.
 - `note` when the reader has to know something to trust the numbers: what was left out and why, what you took for granted, and what they asked that the files
   cannot answer. One to three short sentences. They stand at the end of the page.
+
+## The answers in words
+
+People open a page to get an answer, and most of them read no further than the first line. So **the page opens with it**: `headline` is one
+short sentence that answers the request, with a clear yes, no, better or worse and the number that shows it. `summary` adds one to three short sentences: what is behind
+it, and where to look or whom to talk to. Then each chart and table has its own answer in `says`, one short sentence under its title.
+
+They have to stay true under every filter and with the next file. So **every number, every name and every word that depends on the numbers stands in braces**:
+
+| In braces                                                     | On the page                                                                        |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `{revenue}`                                                   | The number, in the format of the metric                                            |
+| `{IF(gap < 0, "behind", IF(gap = 0, "on", "ahead of"))}`      | One of these texts. The condition is that of a metric. No braces within the texts  |
+| `{LOWEST(Shops[Shop], gap)}` `{HIGHEST(Shops[Shop], gap, 2)}` | The name that comes last or first by a metric, or up to five: “Harbor and Station” |
+
+- `"headline": "We are {IF(gap < 0, \"behind\", \"ahead of\")} target by {ABS(gap)}, or {ABS(gap_share)}."`,
+  `"summary": "Most of it comes from {LOWEST(Shops[Shop], gap)}, at {MIN(gap BY Shops[Shop])}. Without it the others are {IF(gap_others < 0, \"behind too\", \"on target\")}."`
+- A formula works too, and is written like the metric in it: `{ABS(gap)}` is the size without its sign, and `{MIN(gap BY Shops[Shop])}` the number of
+  the shop that comes last.
+- **Leave room for “about the same”.** Three ways need two limits: `IF(change > 0.01, "better", IF(change < -0.01, "worse", "about the same"))`. Take a limit
+  that chance alone does not reach: with 50 cases a rate moves by ten points for no reason. Say how many cases it is about when they are few.
+- **Name only what has enough cases.** Rank by a metric that is blank for the others: `rate_enough = IF(COUNT(Trips) >= 20, on_time)`.
+- **Say what the reader would get wrong**: that the total hides one part, that one large gift makes the whole difference, that the last week is not over.
+  When a total and its parts say different things, the headline says both. This is what somebody who knows the data would say first. So look into the numbers with `read_data`,
+  a script or a first draft before you write it: by each field, before and after a change, with and without the largest one.
+- The words follow the filters of the page, but not the `where` of a question. For a question with a condition, use metrics that have the same condition.
+  `HIGHEST` and `LOWEST` take a field of a table or `Calendar[Month]`, and leave out what has no number. By month, use a rate or an average: a month that is not over is low in every sum.
+- Read `reads` in the answer: it is what the page says when it opens. Is it right, does it answer the request, and is it good English with each text of an `IF`?
+- Short, plain words, as you would say it across a table. The headline has at most 20 words, `says` at most 15. No chart's `says` repeats the headline.
+- Leave `says` out where a table is only there to look things up, and for a big number, which is its own answer.
 
 ## The titles
 
@@ -154,7 +182,7 @@ and not which columns are in it. The axes and the heads of the columns name thos
 | Median days to first answer by month | How long people wait for an answer |
 
 - Two to seven words, with a capital at the start only. A short question is fine for one or two of them, where the answer is yes or no.
-- It stays true whatever the filters are and whatever the data does. So no number, no name of the best or worst, and no “falling”,
+- A title names the question, and `says` below it the answer. A title has no braces, so it holds no number, no name of the best or worst, and no “falling”,
   “behind” or “better”. “Shops against their target” is right on every day, and “Harbor is behind” is not.
 - Use the words of the request. When they write “plots” and “crops”, so do you.
 - When the question has a condition, a period or a `top` of its own, say it: “Weekend nights by building”, “New tickets, last 12 weeks”.
@@ -282,6 +310,12 @@ Only when they ask what happens if something changes, such as prices, costs or s
 - **Is it getting worse**, with less than a year of dates: one metric for the last weeks and one for as many weeks before, or a line
   by week. Take periods long enough that chance does not decide, and both within the dates of the file: a window that begins before the
   data has nothing in it. A season that goes over New Year needs a column of its own, since `Calendar[Year]` cuts it in two.
+- **A week or a month that is not over** stands beside full ones as if everything had fallen. “The last 7 days” does not help when it goes across two weeks, of which each looks
+  different by week. For “last week”, end every number on the same last day: in the model `WHERE Sales[Date] <= 2026-12-27` for the last Sunday when the file is a one-off, or for a page that gets new files a field
+  of the copy that says which rows are in full weeks. When you use the last 7 days all the same, compare them with the 7 before, `x OVER LAST 7 DAYS` and
+  `(x OVER LAST 7 DAYS) AT 7 DAYS AGO`, and say in `summary` or `says` which days they are.
+- **Two years or two groups side by side**, by month or by thing: one metric for each, `raised_2025 = raised WHERE Calendar[Year] = 2025` and `raised_2026`, by that field. For what moved, one
+  metric with the difference and `good:up` or `good:down`: its bars then have one color above zero and another below.
 - **Things of different age or size** need the same measure: downloads in the first four weeks of each episode (a field `Age`, and `WHERE Downloads[Age] < 28`) and not all so far, loans for an hour at
   the stop and not all loans. Leave out those that have not had their four weeks.
 - **An average over groups that were looked at unequally often** follows whoever was looked at most. When more visits went to the small sites, the average of

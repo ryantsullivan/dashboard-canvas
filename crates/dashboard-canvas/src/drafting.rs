@@ -190,6 +190,7 @@ pub fn work(
     let mut request = Request {
         title: title.into(),
         headline: args["headline"].as_str().map(String::from),
+        summary: args["summary"].as_str().map(String::from),
         note: args["note"].as_str().map(String::from),
         filters: texts("filters"),
         no_filters: texts("noFilters")
@@ -404,9 +405,12 @@ fn deaf(model: &metrics::Model, draft: &Draft, engine: &mut Engine) -> BTreeSet<
     let names = |widget: &dash_draft::Widget| -> Vec<String> {
         let shown =
             widget.question.iter().flat_map(|one| &one.metrics).map(dash_draft::metric_name);
-        let said = widget.words.iter().flat_map(|words| words.split('{').skip(1));
-        let said = said.filter_map(|piece| Some(piece.split_once('}')?.0));
-        shown.chain(said).map(str::to_lowercase).collect()
+        // The line under a title goes by its chart. In a formula, what is no metric is passed over later.
+        let words = widget.words.iter().filter(|_| widget.kind == "words");
+        let said = words.flat_map(|words| dash_sentence::braces(words));
+        let said =
+            said.flat_map(|inner| inner.split(|one: char| !one.is_alphanumeric() && one != '_'));
+        shown.chain(said).filter(|name| !name.is_empty()).map(str::to_lowercase).collect()
     };
     let by = |widget: &dash_draft::Widget| -> BTreeSet<String> {
         let groups = widget.question.iter().flat_map(|one| &one.by);
@@ -688,16 +692,24 @@ fn parts(
         let mut said = json!({ "id": widget.id, "place": at });
         if let Some(words) = &widget.words {
             file.insert("words".into(), words.as_str().into());
+            said["words"] = words.as_str().into();
+            match reads(engine, words, draft, names) {
+                Ok(text) => said["reads"] = text.into(),
+                Err(Unsaid { inner, why: Some(why) }) => {
+                    wrong.push(format!("“{words}” has {{{inner}}}, which cannot be read: {why}"));
+                }
+                Err(Unsaid { inner, why: None }) => wrong.push(format!(
+                    "“{words}” has nothing to say for {{{inner}}}: it has no value on the page as it opens. A window may \
+                     begin before the data does. Mend the metric, or say something else."
+                )),
+            }
+        }
+        if widget.kind == "words" {
             if let Some(title) = &widget.title {
                 file.insert("title".into(), title.as_str().into());
             }
-            said["words"] = words.as_str().into();
-            match reads(engine, words, draft) {
-                Ok(text) => said["reads"] = text.into(),
-                Err(name) => wrong.push(format!(
-                    "“{words}” has nothing to say for {{{name}}}: it has no value on the page as it opens. A window may \
-                     begin before the data does. Mend the metric, or say something else."
-                )),
+            if let Some(look) = widget.look {
+                file.insert("look".into(), look.into());
             }
         } else {
             let text = say::sentence(widget).and_then(|sentence| {
@@ -744,7 +756,8 @@ fn parts(
         if let Some(field) = &widget.field {
             said["field"] = field.as_str().into();
         }
-        if deaf.contains(&widget.id) {
+        // The answer is that of the page, and not of a row that somebody pressed.
+        if deaf.contains(&widget.id) || widget.look.is_some() {
             file.insert("ignores".into(), json!(["clicks"]));
             said["ignores"] = json!(["clicks"]);
         }
@@ -771,25 +784,81 @@ fn parts(
     if wrong.is_empty() { Ok((parts, about)) } else { Err(wrong) }
 }
 
-/// A text with the values in the place of its metrics, or the first metric that has none.
-fn reads(engine: &mut Engine, words: &str, draft: &Draft) -> Result<String, String> {
+/// What is in braces and cannot be said. Without a reason, there is no value for it.
+struct Unsaid {
+    inner: String,
+    why: Option<String>,
+}
+
+/// A text as the page shows it when it opens.
+fn reads(engine: &mut Engine, words: &str, draft: &Draft, names: &Names) -> Result<String, Unsaid> {
     let mut out = String::new();
     for (n, piece) in words.split('{').enumerate() {
         match piece.split_once('}') {
-            Some((name, rest)) if n > 0 => {
-                let question = Question { metrics: vec![name.into()], ..Question::default() };
-                let value = shows(engine, &question, draft)[name].clone();
-                let metric = engine.model().metrics.iter().find(|one| one.name == name);
-                out += &match value.as_f64() {
-                    Some(number) => said(number, metric.and_then(|one| one.format)),
-                    None => value.as_str().ok_or(name)?.into(),
-                };
+            Some((inner, rest)) if n > 0 => {
+                let unsaid = |why| Unsaid { inner: inner.into(), why };
+                let mut said = dash_sentence::said(inner, names)
+                    .map_err(|problem| unsaid(Some(problem.message)))?;
+                for (field, value) in starts(draft) {
+                    let start = json!({ "field": field, "is": [value] });
+                    said.question.filters.extend(serde_json::from_value(start).ok());
+                }
+                let text = told(engine, &said).map_err(|why| unsaid(Some(why)))?;
+                out += &text.ok_or_else(|| unsaid(None))?;
                 out += rest;
             }
             _ => out += piece,
         }
     }
     Ok(out)
+}
+
+/// What the filters of a draft start with.
+fn starts(draft: &Draft) -> impl Iterator<Item = (&String, &Value)> {
+    draft.widgets.iter().filter_map(|filter| filter.field.as_ref().zip(filter.set.as_ref()))
+}
+
+/// What stands on the page in place of a pair of braces, or nothing when there is no value.
+pub fn told(engine: &mut Engine, asked: &dash_sentence::Said) -> Result<Option<String>, String> {
+    let answer = engine.ask(&asked.question).map_err(|problem| problem.to_string())?;
+    let rows: Vec<Vec<Value>> =
+        serde_json::from_value(json!(answer.rows)).map_err(|err| err.to_string())?;
+    let word = |value: &Value| match shown(value, 6) {
+        Value::String(text) => text,
+        Value::Null => "(blank)".into(),
+        other => other.to_string(),
+    };
+    if let Some(most) = asked.names {
+        // What has no number is neither the highest nor the lowest.
+        let rows: Vec<_> = rows.iter().filter(|row| row[1].is_number()).collect();
+        let mut all: Vec<String> = rows.iter().take(most).map(|row| word(&row[0])).collect();
+        // One more that is just as high: naming only some of them would be wrong.
+        if rows.len() > most && rows[most][1] == rows[most - 1][1] {
+            all.push("others".into());
+        }
+        let last = all.pop();
+        return Ok(last.map(|last| match all.is_empty() {
+            true => last,
+            false => format!("{} and {last}", all.join(", ")),
+        }));
+    }
+    let Some(value) = rows.first().and_then(|row| row.first()) else { return Ok(None) };
+    let format = answer.columns.iter().find_map(|column| match column {
+        metrics::Column::Metric { format, .. } => *format,
+        metrics::Column::Field { .. } => None,
+    });
+    let format = format.or(asked.format);
+    Ok(match (value.as_f64(), value) {
+        (Some(place), _) if !asked.texts.is_empty() => {
+            asked.texts.get((place as usize).wrapping_sub(1)).cloned()
+        }
+        (Some(number), _) => Some(said(number, format)),
+        (None, Value::Null) => None,
+        (None, Value::Object(map)) if map.contains_key("error") => {
+            return Err(format!("its value is an error, {}", map["error"]));
+        }
+        (None, value) => Some(word(value)),
+    })
 }
 
 /// A number about as the page says it: `14.1%`, `$1,250`.

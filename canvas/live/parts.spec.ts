@@ -68,7 +68,9 @@ test('a click on an axis shows its few settings, and what is typed shows at once
   const top = settings(page).getByLabel('Top end');
   await top.fill('1,000,000');
   await top.press('Enter');
-  await expect.poll(() => words(page, 'chart-regions')).toContain('$1.0M');
+  await expect
+    .poll(() => words(page, 'chart-regions'))
+    .toContainEqual(expect.stringMatching(/^\$1\.0+M$/));
   // An end that is not above the other one is no end.
   await settings(page).getByLabel('Bottom end').fill('2000000');
   await expect(settings(page).getByLabel('Bottom end')).toHaveAttribute('aria-invalid', 'true');

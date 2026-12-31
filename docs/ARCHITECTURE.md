@@ -79,6 +79,9 @@ opened. It then follows the live document:
   same undo that the title and the pages have. A widget goes to its file with only the fields that changed.
 - `src/Words.tsx` and `src/useWriting.ts` change a title or words where they stand. Each letter goes into the document,
   and all of them until the end are one step of undo. The widget grows with its words.
+- `src/numbers.ts` works out what stands in braces in words, with `said` in `crates/dash-sentence` (`src/said.rs`): a value, a text that is
+  chosen by a value, or the names that lead a list. The line of a chart (`words` of a widget with a sentence) is asked for as a words
+  widget of its own that follows what the chart follows. The engine reads the same words for the AI, so both say the same.
 - `src/adding.ts` is what is copied, and where new widgets go. The menus of it are in `src/Editor.tsx`, and a new kind
   of widget is a line in its `KINDS`, or in `kindsOf` if it has a sentence.
 - `src/OnPage.tsx` shows on the page what waits for the person: outlines for new widgets, words before and after where

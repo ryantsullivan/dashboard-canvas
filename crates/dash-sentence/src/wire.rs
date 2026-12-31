@@ -9,6 +9,7 @@
 //! | `change`   | `text`, `change`                               | [`View`], with `also`                          |
 //! | `pictures` | `text`                                         | the charts to pick from: [`Picture`]s          |
 //! | `draw`     | `text`                                         | the question and what to draw: [`Drawing`]     |
+//! | `said`     | `text`: what stands in braces within words     | what to ask for it: [`Said`]                   |
 //! | `list`     |                                                | what a sentence can speak of: [`Listed`]       |
 
 use std::fmt::Display;
@@ -18,10 +19,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     Change, Code, Names, Piece, Problem, Result, Sentence, change, draw, pictures, problems, read,
-    title, write,
+    said, title, write,
 };
 #[allow(unused_imports)] // Named in the documentation above.
-use crate::{Drawing, Listed, Picture};
+use crate::{Drawing, Listed, Picture, Said};
 
 /// Plain fields, as an enum by `op` makes the module of the page larger.
 #[derive(Deserialize)]
@@ -118,9 +119,10 @@ impl Session {
                 _ => Ok("[]".into()),
             },
             "draw" => json(&draw(&read(&part("text", text)?, &self.names)?, &self.names)?),
+            "said" => json(&said(&part("text", text)?, &self.names)?),
             "list" => json(&self.names.list()),
             _ => Err(unreadable(format_args!(
-                "unknown variant `{op}`, expected one of `names`, `read`, `write`, `change`, `pictures`, `draw`, `list`"
+                "unknown variant `{op}`, expected one of `names`, `read`, `write`, `change`, `pictures`, `draw`, `said`, `list`"
             ))),
         }
     }

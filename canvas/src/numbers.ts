@@ -68,6 +68,7 @@ import {
   SentenceError,
   startPage,
   type PageModule,
+  type SaidInWords,
   type SentenceDrawing,
   type SentenceGroup,
   type SentenceHow,
@@ -320,7 +321,12 @@ type FilterDrawn =
       presets: readonly DatePick[];
     };
 
-export type WordNumber = { text: string; full?: string } | { problem: string };
+/** `isPlain` ones are words like those around them. */
+export type WordNumber =
+  /** `isAlone` is a name without another one to compare it with. */
+  | { text: string; full?: string; isPlain?: boolean; isAlone?: boolean }
+  /** `isBlank` is not wrong: there are no rows for it. */
+  | { problem: string; isBlank?: boolean };
 
 /** A widget as its sentence has it, before anything is asked. It is JSON, as a saved file has it. */
 type Plan =
@@ -355,9 +361,19 @@ type Plan =
   | { is: 'input'; input: Input; as: InputAs }
   | {
       is: 'words';
-      within: { inner: string; metric: MetricQuestion['metrics'][number]; waits?: string[] }[];
+      within: Within[];
       leaves?: string[];
+      /** The widget under whose title they stand. */
+      of?: string;
     };
+
+/** One pair of braces: what it asks, or why it cannot be read. */
+interface Within {
+  inner: string;
+  said: SaidInWords;
+  problem?: string;
+  waits?: string[];
+}
 
 /** What a reader did on one page. */
 interface Reading {
@@ -423,6 +439,8 @@ const OPEN = 'Open it';
 const FEW = 50;
 /** A day that no table has: a period without data is no reason to show everything. */
 const NEVER = '0001-01-01';
+/** What in a formula leaves out rows. */
+const NARROWS = ['where', 'at', 'over', 'up_to', 'reaching', 'open_until'];
 /** Names that no model has. */
 const LAST = 'shown_last';
 
@@ -464,6 +482,24 @@ const isEmpty = (held: Held): boolean =>
       : held.is === 'span'
         ? !held.span
         : !held.typed.trim();
+
+/** What the line under a title goes by, beside its widget. */
+export const lineOf = (id: string): string => `${id} line`;
+const lines = new WeakMap<Shown['fields'], Shown>();
+/** The lines under titles are words of their own, which follow what their widget follows. */
+const withLines = (widgets: Shown[]): Shown[] =>
+  widgets.flatMap((widget) => {
+    const { type, words, ignores } = widget.fields;
+    if (type !== 'data' || !inWords(text(words)).length) return widget;
+    // The same fields each time, so that only a line that changed is read again.
+    const line = lines.get(widget.fields) ?? {
+      ...widget,
+      id: lineOf(widget.id),
+      fields: { type: 'words', words, ignores, of: widget.id },
+    };
+    lines.set(widget.fields, line);
+    return [widget, line];
+  });
 
 /** The fields that a widget does not follow, from its file. */
 function leavesOf({ ignores }: Shown['fields']): { leaves?: string[] } {
@@ -780,7 +816,7 @@ export class Numbers {
     if (page === this.page && about !== this.about) delete this.reading.thing;
     this.page = page;
     this.about = about;
-    this.widgets = widgets;
+    this.widgets = withLines(widgets);
     if (isNew) this.plans.clear();
     if (this.plan() || isNew) this.changed();
   }
@@ -842,12 +878,19 @@ export class Numbers {
       return this.file.saved.plans[id] ?? { is: 'nothing', drawn: WAITING };
     const { type } = fields;
     if (type === 'words') {
-      const within = inWords(text(fields.words)).map((inner) => {
-        const same = (one: string) => one.toLowerCase() === inner.trim().toLowerCase();
-        const known = this.names.metrics.find(({ name, label }) => same(name) || same(label));
-        return { inner, metric: known?.name ?? { name: LAST, is: inner } };
+      const within = inWords(text(fields.words)).map((inner): Within => {
+        const own = { question: { metrics: [{ name: LAST, is: inner }] } };
+        if (this.standing.is === 'none') return { inner, said: own };
+        try {
+          return { inner, said: this.engine!.sentences.said(inner) };
+        } catch (error) {
+          if (error instanceof SentenceError)
+            return { inner, said: own, problem: error.problem.message };
+          throw error;
+        }
       });
-      return { is: 'words', within, ...leavesOf(fields) };
+      const of = text(fields.of);
+      return { is: 'words', within, ...leavesOf(fields), ...(of && { of }) };
     }
     if (this.standing.is === 'none')
       return { is: 'nothing', drawn: { is: 'nothing', about: true } };
@@ -967,7 +1010,7 @@ export class Numbers {
         if (waits.length) plans.set(id, waiting(waits, plan.drawing.title));
       } else if (plan.is === 'words') {
         const within = plan.within.map((one) => {
-          const waits = waitsFor({ id, leaves: plan.leaves, question: { metrics: [one.metric] } });
+          const waits = waitsFor(askerOf(id, plan, one));
           return waits.length ? { ...one, waits: [...new Set(waits)] } : one;
         });
         plans.set(id, { ...plan, within });
@@ -1217,7 +1260,7 @@ export class Numbers {
       plan.is === 'data'
         ? plan.asker.question.metrics
         : plan.is === 'words'
-          ? plan.within.map(({ metric }) => metric)
+          ? plan.within.flatMap(({ said }) => said.question.metrics)
           : [];
     const used = new Set(
       [...this.plans.values()].flatMap(({ plan }) =>
@@ -1365,9 +1408,7 @@ export class Numbers {
     const page = this.asked;
     const { leaves = [] } = leavesOf(fields);
     const questions =
-      plan.is === 'data'
-        ? [plan.asker.question]
-        : plan.within.map(({ metric }) => ({ metrics: [metric] }));
+      plan.is === 'data' ? [plan.asker.question] : plan.within.map(({ said }) => said.question);
     const askers = questions.map((question): Asker => ({ id, leaves, question }));
     const all = new Map<string, Followed>();
     const add = (field: MetricField, name: string) => {
@@ -1972,17 +2013,21 @@ export class Numbers {
       : [...this.madeOf(metric).used];
   }
 
-  /** The fields in a metric, and whether it adds up from parts, as a median does not. */
-  private madeOf(metric: string): { used: Set<string>; addsUp: boolean } {
+  /**
+   * The fields in a metric, whether it adds up from parts, as a median does not, and whether it leaves out rows by itself,
+   * such as those of other days or without a condition.
+   */
+  private madeOf(metric: string): { used: Set<string>; addsUp: boolean; narrows: boolean } {
     const known = this.model?.about.known.metrics ?? [];
     const used = new Set<string>();
     const seen = new Set<string>();
-    let addsUp = true;
+    let [addsUp, narrows] = [true, false];
     const read = (part: unknown): void => {
       if (typeof part !== 'object' || !part) return;
       const { field, name, what } = part as { field?: unknown; name?: unknown; what?: unknown };
       if (['median', 'percentile', 'stdev', 'countunique'].includes(text(what))) addsUp = false;
       if ('reaching' in part || 'open_until' in part) addsUp = false;
+      if (NARROWS.some((key) => key in part)) narrows = true;
       if (typeof field === 'string') used.add(fieldKey(field));
       if (typeof name === 'string') follow(name);
       for (const inner of Object.values(part)) read(inner);
@@ -1993,7 +2038,7 @@ export class Numbers {
       read(known.find((one) => one.name.toLowerCase() === name.toLowerCase())?.is);
     };
     follow(metric);
-    return { used, addsUp };
+    return { used, addsUp, narrows };
   }
 
   /**
@@ -2123,7 +2168,7 @@ export class Numbers {
     { id, about, widgets }: { id: string; about?: MetricField; widgets: Shown[] },
     saved: Saved,
   ): AsksOf {
-    const plans = [...this.plansOf(widgets, about)];
+    const plans = [...this.plansOf(withLines(widgets), about)];
     const data = plans.flatMap(([, plan]) => (plan.is === 'data' ? plan.asker : []));
     const page = pageOf(data, this.ties, this.metrics);
     const askers: AsksOf['askers'] = [];
@@ -2136,9 +2181,9 @@ export class Numbers {
         for (const metric of plan.asker.question.metrics)
           if (typeof metric === 'string') saved.used[metric.toLowerCase()] ??= this.usedIn(metric);
       } else if (plan.is === 'words')
-        for (const { metric, waits } of plan.within) {
-          if (waits) continue;
-          askers.push({ id, leaves: plan.leaves, question: { metrics: [metric] }, still: true });
+        for (const one of plan.within) {
+          if (one.waits || one.problem) continue;
+          askers.push({ ...askerOf(id, plan, one), still: true });
         }
       else if (plan.is === 'filter') {
         const { by, start } = plan;
@@ -2417,11 +2462,13 @@ export class Numbers {
       ...this.names.metrics.map(({ name }) => name),
     ];
     // Which values there are is the same for all of them, and a saved file answers best for one that adds up.
-    const best = all.filter((one) => typeof one === 'string' && this.madeOf(one).addsUp);
+    // But one that counts only the late orders does not have the shops that were always on time.
+    const whole = all.filter((one) => typeof one === 'string' && !this.madeOf(one).narrows);
+    const best = whole.filter((one) => typeof one === 'string' && this.madeOf(one).addsUp);
     const [, table = ''] = /^(.*)\[/.exec(field) ?? [];
     return (
       best.find(reaches) ??
-      all.find(reaches) ?? {
+      whole.find(reaches) ?? {
         name: LAST,
         is: isCalendar(field) ? `COUNT(${this.last?.field})` : `COUNT(${table})`,
       }
@@ -2480,10 +2527,11 @@ export class Numbers {
     return { ...base, as, asked, loose, picked: held?.is === 'values' ? held.values : [] };
   }
 
-  private drawWords(id: string, { within, leaves }: Plan & { is: 'words' }): Drawn {
+  private drawWords(id: string, plan: Plan & { is: 'words' }): Drawn {
     const numbers = new Map<string, WordNumber>();
     const loose = new Set<string>();
-    for (const { inner, metric, waits } of within) {
+    for (const one of plan.within) {
+      const { inner, said, waits, problem } = one;
       if (waits) {
         numbers.set(inner, { problem: waitsText(waits) });
         continue;
@@ -2492,8 +2540,12 @@ export class Numbers {
         numbers.set(inner, { problem: this.standing.says });
         continue;
       }
-      const shown = this.follow({ id, leaves, question: { metrics: [metric] } });
-      numbers.set(inner, wordOf(shown, this.getMoney()));
+      if (problem) {
+        numbers.set(inner, { problem });
+        continue;
+      }
+      const shown = this.follow(askerOf(id, plan, one));
+      numbers.set(inner, wordOf(shown, said, this.getMoney()));
       for (const name of this.looseOf(shown)) loose.add(name);
     }
     return { is: 'words', numbers, loose: [...loose] };
@@ -2585,14 +2637,35 @@ const askedOf = ({ problem, columns, rows, total, more, notes }: Answered): Aske
     ? { problem }
     : { answer: { columns, rows: rows.map(({ values }) => values), total, more, notes } };
 
-function wordOf({ problem, columns, rows }: Answered, money: string | undefined): WordNumber {
+const askerOf = (
+  id: string,
+  { of = id, leaves }: { of?: string; leaves?: string[] },
+  { said: { question } }: Within,
+): Asker => ({ id: of, leaves, question });
+
+function wordOf(
+  { problem, columns, rows }: Answered,
+  { texts, names, format: own }: SaidInWords,
+  money: string | undefined,
+): WordNumber {
   if (problem) return { problem: problem.message };
+  if (names !== undefined) {
+    // What has no number is neither the highest nor the lowest.
+    const has = rows.filter(({ values }) => values[1] !== null && !isError(values[1]!));
+    if (!has.length) return { problem: 'There is nothing to name here.', isBlank: true };
+    const all = has.slice(0, names).map(({ values }) => nameText(values[0]!));
+    // One more that is just as high, or many more: naming only some of them would be wrong.
+    const isEven = has.length > names && has[names]!.values[1] === has[names - 1]!.values[1];
+    const isAlone = has.length === 1;
+    return { text: listed(isEven ? [...all, 'others'] : all), ...(isAlone && { isAlone }) };
+  }
   const value = rows[0]?.values[0] ?? null;
   if (isError(value)) return { problem: ERRORS[value.error] };
-  if (value === null) return { problem: 'There is nothing to count here.' };
+  if (value === null) return { problem: 'There is nothing to count here.', isBlank: true };
+  if (texts) return { text: texts[Number(value) - 1] ?? '', isPlain: true };
   if (typeof value !== 'number') return { text: dayText(String(value)) };
   const column = columns[0] as Extract<MetricColumn, { metric: unknown }>;
-  const { format } = column.metric;
+  const format = column.metric.format ?? own;
   return {
     text: shortText(value, format, { ...(money && { money }) }),
     full: numberText(value, format, { ...(money && { money }) }),

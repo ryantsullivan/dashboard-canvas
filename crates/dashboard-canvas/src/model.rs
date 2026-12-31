@@ -311,8 +311,7 @@ impl<'a> Needs<'a> {
             sentences.extend(
                 Some(text(part, "sentence")).filter(|own| !own.is_empty()).map(String::from),
             );
-            let pieces = text(part, "words").split('{').skip(1);
-            braces.extend(pieces.filter_map(|piece| Some(piece.split_once('}')?.0.to_string())));
+            braces.extend(dash_sentence::braces(text(part, "words")).map(String::from));
         }
         let was = file.metrics().ok();
         let (columns, there) = match &was {
@@ -396,7 +395,13 @@ impl<'a> Needs<'a> {
                 .is_ok_and(|sentence| dash_sentence::problems(&sentence, names).is_empty())
         };
         let works = |inner: &str, names: &Names, file: &ModelFile| {
-            names.metric(inner.trim()).is_some() || {
+            // The number that names go by, and the field where they are.
+            let inner = match dash_sentence::ranked(inner) {
+                Some(Ok(ranked)) if names.field(ranked.field).is_some() => ranked.metric,
+                Some(_) => return false,
+                None => inner,
+            };
+            names.meant(inner).is_some() || {
                 let line = Written::Text(format!("shown_here = {inner}"));
                 let changed = file.change(&[Edit::Add { line }]);
                 changed.is_ok_and(|changed| changed.problems.is_empty())
@@ -627,18 +632,33 @@ impl<'a> Rewriter<'a> {
         (!stays).then_some(after)
     }
 
+    /// A metric or a formula within words, when it is another text now.
+    fn counted(&self, inner: &str) -> Option<String> {
+        // A formula that nothing changes in stays as somebody wrote it.
+        let new = self.word(inner).filter(|new| *new != inner.trim()).map(String::from);
+        new.or_else(|| {
+            let was = formula(inner, &[]).filter(|_| self.word(inner).is_none())?;
+            formula(inner, &self.renames).filter(|new| *new != was)
+        })
+    }
+
     /// Words with metrics in braces: `Revenue is {gap} against target.`
     fn words(&self, text: &str) -> Option<String> {
         let (mut out, mut rest) = (String::new(), text);
         while let Some((before, (inner, after))) =
             rest.split_once('{').and_then(|(before, rest)| Some((before, rest.split_once('}')?)))
         {
-            // A formula that nothing changes in stays as somebody wrote it.
-            let new = self.word(inner).filter(|new| *new != inner.trim()).map(String::from);
-            let new = new.or_else(|| {
-                let was = formula(inner, &[]).filter(|_| self.word(inner).is_none())?;
-                formula(inner, &self.renames).filter(|new| *new != was)
-            });
+            let new = match dash_sentence::ranked(inner) {
+                Some(Ok(own)) => {
+                    let (field, metric) = (self.field(own.field), self.counted(own.metric));
+                    (field.is_some() || metric.is_some()).then(|| {
+                        let field = field.as_deref().unwrap_or(own.field);
+                        let metric = metric.as_deref().unwrap_or(own.metric);
+                        dash_sentence::Ranked { field, metric, ..own }.to_string()
+                    })
+                }
+                _ => self.counted(inner),
+            };
             out.push_str(before);
             out.push('{');
             out.push_str(new.as_deref().unwrap_or(inner));

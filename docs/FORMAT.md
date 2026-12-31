@@ -47,7 +47,8 @@ The format is `dashboard.v0` until the first release. Until then it can change f
 | `place`    | Where it is on the page, see below                                                                                       |
 | `type`     | `data` (a chart, a number or a table: the sentence says which), `filter` or `words`                                      |
 | `sentence` | The one line that says what it shows. Dragging, menus and Claude all change this line                                    |
-| `words`    | The text of a `words` widget. `{gap}` in it is the value of that metric                                                  |
+| `words`    | The text of a `words` widget, or one line under the title of a `data` widget. For what stands in braces, see below       |
+| `look`     | `answer` for a `words` widget that a page opens with. Its first line is large                                            |
 | `start`    | What a `filter` widget starts with, see below                                                                            |
 | `ignores`  | What a `data` or `words` widget does not follow, see below                                                               |
 | `title`    | Its title, when somebody wrote one. Without it, the title comes from the sentence                                        |
@@ -57,6 +58,21 @@ The format is `dashboard.v0` until the first release. Until then it can change f
 | `locked`   | `true` when it is not to be moved or resized                                                                             |
 
 Only `page`, `place` and `type` are always there.
+
+### Words that follow the data
+
+| In braces                             | What the page shows                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `{gap}`                               | The value of a metric, by its name or its label, or of a formula                                           |
+| `{IF(gap < 0, "behind", "ahead of")}` | One of these texts. An `IF` can stand within an `IF`, and both ways are texts                              |
+| `{LOWEST(Shops[Shop], gap)}`          | The name with the lowest value, and with `HIGHEST` the one with the highest. What has no value is left out |
+| `{HIGHEST(Shops[Shop], revenue, 3)}`  | One to five names. When the next one is just as high, “others” stands at the end                           |
+
+They follow the filters of the page like a number, and those that `ignores` names are left out. The words of a `data`
+widget follow what the widget follows, but not the conditions in its sentence. In the words of a `data` widget and in an
+`answer`, one value that is missing replaces the whole text by a line that says so, since half a sentence can say
+something wrong. So does a `HIGHEST` in the words of a `data` widget while there is only one to choose from. A text within
+the braces has no braces of its own.
 
 ### The chart
 

@@ -43,7 +43,7 @@ export interface Asking {
 }
 
 /** The fields of a widget that its page draws. Everything else in its file stays out of what somebody shares. */
-const DRAWN = ['type', 'title', 'sentence', 'words'];
+const DRAWN = ['type', 'title', 'sentence', 'words', 'look'];
 
 /** The dashboard as it is now, as a file has it. It throws a sentence while its numbers are not there. */
 export function contentOf(

@@ -1,10 +1,10 @@
 // What a widget shows on the board: its title, its words, and the number, table or filter that its sentence asks for.
 // What this version has no picture for says what it is about, and never shows something made up in its place.
 import { useContext } from 'react';
-import { Content, Loose, NumbersContext, WithNumbers, useDrawn } from './Content';
+import { Content, Loose, NumbersContext, Told, WithNumbers, useDrawn } from './Content';
 import { AsSuggested, IfSuggested, Waits, useGoes } from './OnPage';
 import { WritingContext, Written } from './Words';
-import type { WordNumber } from './numbers';
+import { lineOf, type WordNumber } from './numbers';
 import type { Shown } from './widgets';
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -32,16 +32,35 @@ function Words({
   title,
   words,
   numbers,
+  isAnswer,
 }: {
   id: string;
   title: string;
   words: string;
   numbers: Map<string, WordNumber>;
+  /** The first line is large. */
+  isAnswer: boolean;
 }) {
   const at = useContext(WritingContext)?.at;
   const isHere = at?.id === id;
   // A heading is only a title.
   if (!words && !(isHere && at.field === 'words') && (title || isHere)) return null;
+  const [first, ...rest] = words.split('\n');
+  if (isAnswer && words)
+    return (
+      <Written id={id} field="words" value={words} empty={EMPTY}>
+        <AsSuggested id={id} field="words">
+          <p className="db-answer">
+            <Told words={first!} numbers={numbers} />
+          </p>
+          {rest.some(Boolean) && (
+            <p className="db-words">
+              <Told words={rest.join('\n').trim()} numbers={numbers} />
+            </p>
+          )}
+        </AsSuggested>
+      </Written>
+    );
   return (
     <Written id={id} field="words" value={words} empty={EMPTY}>
       <p className={words ? 'db-words' : 'db-quiet'}>
@@ -54,6 +73,26 @@ function Words({
 }
 
 const NO_NUMBERS = new Map<string, WordNumber>();
+
+/** What the numbers below say, in words, under the title. */
+function Line({ id, words }: { id: string; words: string }) {
+  const drawn = useDrawn(lineOf(id));
+  const at = useContext(WritingContext)?.at;
+  if (!words && !(at?.id === id && at.field === 'words')) return null;
+  return (
+    <Written id={id} field="words" value={words} empty={EMPTY}>
+      <p className="db-line">
+        <AsSuggested id={id} field="words">
+          <Told
+            compares
+            words={words}
+            numbers={drawn.is === 'words' ? drawn.numbers : NO_NUMBERS}
+          />
+        </AsSuggested>
+      </p>
+    </Written>
+  );
+}
 
 export function WidgetContent({ widget }: { widget: Shown }) {
   const { id, name } = widget;
@@ -77,6 +116,7 @@ export function WidgetContent({ widget }: { widget: Shown }) {
           title={title}
           words={words}
           numbers={drawn.is === 'words' ? drawn.numbers : NO_NUMBERS}
+          isAnswer={widget.fields.look === 'answer'}
         />
         <Loose drawn={drawn} />
         <Waits id={id} />
@@ -90,6 +130,7 @@ export function WidgetContent({ widget }: { widget: Shown }) {
       <div className="db-shown db-drawn" data-is={drawn.is} data-plain={plain} data-goes={goes}>
         {/* A filter and an input have their name inside. */}
         <Title id={id} title={title} name={isOwn ? undefined : own} />
+        {!isOwn && <Line id={id} words={words} />}
         <IfSuggested id={id} field="sentence" />
         <Content id={id} name={title || own} drawn={drawn} />
         <Loose drawn={drawn} />

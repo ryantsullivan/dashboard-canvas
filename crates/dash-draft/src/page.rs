@@ -5,7 +5,7 @@ use dash_model::Place;
 use crate::shape::{Along, Shape};
 
 const COLUMNS: usize = Place::COLUMNS as usize;
-/// The height of the headline and of the filters.
+/// The height of the filters.
 pub const TOP: usize = 4;
 pub const FILTER: usize = 8;
 /// The height of a slider, and how many stand in a row.
@@ -43,6 +43,39 @@ pub fn order(sizes: &[Size], kind: &[usize]) -> Vec<usize> {
 pub fn words_height(text: &str) -> usize {
     let lines: usize = text.lines().map(|line| 1 + line.chars().count() / 140).sum();
     4 + (lines * 5).div_ceil(4)
+}
+
+/// About how many letters some words have on the page, where numbers and names stand for what is in braces.
+fn letters(words: &str) -> usize {
+    let mut pieces = words.split('{');
+    let first = pieces.next().unwrap_or_default().chars().count();
+    let rest = pieces.map(|piece| {
+        let (inner, after) = piece.split_once('}').unwrap_or(("", piece));
+        // The longest of the texts that a condition chooses from.
+        let text = inner.split('"').skip(1).step_by(2).map(|text| text.chars().count()).max();
+        let name = if inner.contains("HIGHEST(") || inner.contains("LOWEST(") { 14 } else { 7 };
+        text.unwrap_or(name) + after.chars().count()
+    });
+    first + rest.sum::<usize>()
+}
+
+/// The height of the words that a page opens with: one large line, and smaller ones below it.
+pub fn answer_height(words: &str) -> usize {
+    let (first, rest) = words.split_once('\n').unwrap_or((words, ""));
+    // In pixels: 24 for the edges, 32 for a large line and 26 for a small one, and 8 between them.
+    let small = letters(rest).div_ceil(120);
+    let high = 24 + 32 * letters(first).div_ceil(80) + 26 * small + 8 * usize::from(small > 0);
+    high.div_ceil(16)
+}
+
+/// How much higher a chart is with this line under its title.
+pub fn line_height(words: &str, width: Width) -> usize {
+    let across = match width {
+        Width::Narrow => 44,
+        Width::Half => 68,
+        Width::Wide => 130,
+    };
+    (24 * letters(words).div_ceil(across)).div_ceil(16)
 }
 
 /// How a chart wants to stand.
@@ -93,11 +126,11 @@ pub fn size(chart: &str, shape: &Shape, shown: usize, total: bool) -> Size {
             // Scenarios get one more, for where somebody moves the sliders.
             let yours = shape.groups.iter().any(|group| group.field == crate::SCENARIO);
             let rows = rows + usize::from(yours);
-            // In pixels: 94 for the title, the names and the edges, 30 for each row and 26 for a line under them. A row of
+            // In pixels: 98 for the title, the names and the edges, 30 for each row and 26 for a line under them. A row of
             // the grid has 16.
             let under = 26 * usize::from(shape.noted);
             let height =
-                (94 + under + 30 * (rows + usize::from(total))).div_ceil(16).clamp(10, LONGEST);
+                (98 + under + 30 * (rows + usize::from(total))).div_ceil(16).clamp(10, LONGEST);
             // A long one beside a chart would stretch that far beyond its size.
             (if columns > FEW || height > 22 { Wide } else { Half }, height)
         }
@@ -183,6 +216,8 @@ fn rows(charts: &[Size], alone: bool) -> Vec<Vec<usize>> {
     let before = charts.iter().take_while(|size| size.width != Width::Wide).count();
     let mut out: Vec<Vec<usize>> = Vec::new();
     let mut at = 0;
+    // Two halves would say that both weigh the same.
+    let first = [28, 20];
     if alone && !charts.is_empty() {
         // The number takes 12.
         out.push(if narrow(0) && before > 1 { vec![16, 20] } else { vec![36] });
@@ -190,6 +225,8 @@ fn rows(charts: &[Size], alone: bool) -> Vec<Vec<usize>> {
         out.push(vec![32, 16]);
     } else if before > 2 && before % 2 == 1 && !narrow(0) {
         out.push(vec![COLUMNS]);
+    } else if before >= 2 && before % 2 == 0 && !narrow(0) {
+        out.push(first.to_vec());
     }
     at += out.iter().map(Vec::len).sum::<usize>();
     while at < charts.len() {

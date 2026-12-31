@@ -37,6 +37,8 @@ pub struct Metric {
     /// `number`, `currency` or `percent`.
     pub format: String,
     pub good_down: bool,
+    /// Somebody said which way is good.
+    pub has_good: bool,
     /// How many rows have a number.
     pub filled: usize,
     pub below_zero: bool,
@@ -197,6 +199,7 @@ fn measure<'a>(
         },
         adds_up: filled > 1 && format != "percent" && total.is_some_and(close),
         good_down: metric["good"] == "down",
+        has_good: metric["good"].is_string(),
         error: error.filter(|_| filled == 0),
         name,
         format,

@@ -63,8 +63,9 @@ pub fn specs() -> Vec<ToolSpec> {
     let widget = |more: Value, required: &[&str]| {
         let mut properties = json!({
             "type": { "type": "string", "enum": ["data", "filter", "words"] },
-            "sentence": { "type": ["string", "null"], "description": "What a data widget or a filter shows, such as `Show Revenue by Month as a line`. `Set Price rise as a slider` in a filter lets readers move an input of the model. When it shows something else than before, give a `title` that fits, or null." },
-            "words": { "type": ["string", "null"], "description": "The text of a words widget." },
+            "sentence": { "type": ["string", "null"], "description": "What a data widget or a filter shows, such as `Show Revenue by Month as a line`. `Set Price rise as a slider` in a filter lets readers move an input of the model. When it shows something else than before, give a `title` and `words` that fit, or null." },
+            "words": { "type": ["string", "null"], "description": "The text of a words widget. In a data widget, one line under its title with what its numbers say. Braces hold what follows the data: `{gap}`, `{IF(gap < 0, \"behind\", \"ahead\")}` or `{LOWEST(Shops[Shop], gap)}`." },
+            "look": { "type": ["string", "null"], "enum": ["answer", null], "description": "`answer` for the words that a page opens with: the first line is large." },
             "title": optional,
             "place": place,
             "chart": { "type": ["object", "null"], "description": "Settings of its chart, by part: `{ \"labels\": { \"show\": \"all\" }, \"marks\": { \"best\": \"callout highest\" } }`. Only what you name changes." },
@@ -120,7 +121,8 @@ pub fn specs() -> Vec<ToolSpec> {
             object(
                 lands(json!({
                     "title": said("What the dashboard is about, in two to five words."),
-                    "headline": said("The main point in one sentence, with metrics in braces for the numbers: `Revenue is {gap} against target.` It has to be true whatever the numbers are. Leave it out when it only repeats a big number of the page."),
+                    "headline": said("The answer to the request in one short sentence, which the page opens with in large letters: whether it is good or bad, and by how much. Numbers, names and every word that depends on the numbers stand in braces, so that it stays true: `We are {IF(gap < 0, \"behind\", \"ahead of\")} target by {ABS(gap)}, most of all in {LOWEST(Shops[Shop], gap)}.` draft.md has the words. Every page needs one."),
+                    "summary": said("What the reader has to know next, in one to three short sentences under the headline, written the same way."),
                     "note": said("What a reader has to know to trust the numbers, in one to three short sentences at the end of the page: what was left out and why, and what the files cannot answer. Leave it out when there is nothing."),
                     "modelFile": said("The model that the lines go in. Without it, the dashboard's own, or one beside it."),
                     "model": { "type": "array", "items": { "type": "string" }, "description": "The lines that the model needs: tables, links, metrics, inputs and scenarios, each a string." },
@@ -141,6 +143,7 @@ pub fn specs() -> Vec<ToolSpec> {
                                 "total": { "type": "boolean", "description": "Whether a table has a line with the total. By itself it has one where the rows add up. `false` for people or things of which a sum means nothing." },
                                 "limits": ids("Limits that the person named. A question with them is a table, and a number beyond a limit has a color: `margin below 20% danger` or `revenue below target danger`. A rule is a metric of this question, `below` or `above`, a number or another metric of it, and `danger`, `warning` or `success`. The first that holds counts."),
                                 "as": said("Only a chart that the person named: pie, line, bars, table and so on, or `number` for a total that they asked for."),
+                                "says": said("The answer to this question in one short sentence, for every chart and table. It stands under the title and is written like the headline: `{LOWEST(Shops[Shop], gap)} is furthest behind, by {ABS(MIN(gap BY Shops[Shop]))}.` It follows the filters of the page, but not a `where` of this question, so use a metric with that condition."),
                                 "title": said("What the reader finds here, in two to seven words, for every chart and table: `Shops against their target`. No number and no result, since a filter changes both. A single number has its label and needs none."),
                                 "page": said("The title of the page it goes on, only when they want several.")
                             }),

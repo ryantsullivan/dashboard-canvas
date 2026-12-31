@@ -15,18 +15,19 @@
       "place": {
         "x": 0,
         "y": 0,
-        "w": 40,
+        "w": 48,
         "h": 4
       },
-      "words": "What we have lasts {weeks_left} weeks on average, and some of it much less."
+      "words": "What we have lasts {weeks_left} weeks on average, and some of it much less.",
+      "look": "answer"
     },
     {
       "id": "filter-group",
       "page": "overview",
       "type": "filter",
       "place": {
-        "x": 40,
-        "y": 0,
+        "x": 0,
+        "y": 4,
         "w": 8,
         "h": 4
       },
@@ -39,8 +40,8 @@
       "type": "data",
       "place": {
         "x": 0,
-        "y": 4,
-        "w": 24,
+        "y": 8,
+        "w": 28,
         "h": 20
       },
       "title": "Weeks left by product, lowest 10",
@@ -90,9 +91,9 @@
       "page": "overview",
       "type": "data",
       "place": {
-        "x": 24,
-        "y": 4,
-        "w": 24,
+        "x": 28,
+        "y": 8,
+        "w": 20,
         "h": 20
       },
       "title": "In stock by week and group",
@@ -129,7 +130,7 @@
       "type": "data",
       "place": {
         "x": 0,
-        "y": 24,
+        "y": 28,
         "w": 48,
         "h": 28
       },

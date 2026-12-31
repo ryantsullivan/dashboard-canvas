@@ -258,6 +258,9 @@
         },
         "value": {
           "show": false
+        },
+        "good": {
+          "*": "up"
         }
       },
       "asks": [

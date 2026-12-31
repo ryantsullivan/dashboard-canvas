@@ -74,6 +74,9 @@ Say what you want to know and which files have the numbers. The AI makes the who
 - **A first draft is worked out on your files.** The AI writes how each number is calculated, and nothing is made until all of them
   work. The rules of the canvas choose the charts, titles and places. Check the numbers that matter: a calculation can work
   and still answer another question than yours. What was left out, and what your files cannot answer, stands at the end of the page.
+- **The page opens with its answer.** A sentence at the top says what the numbers add up to, and a line under the title of each chart
+  what it shows. Their numbers and names, and words such as “behind” and “ahead of”, follow the data and the filters. Read once whether
+  the rest of the sentence still holds when your files have changed a lot.
 - **A first draft reads CSV, TSV, JSON, Parquet and Excel files in the project.** It reads the ranges that a live workbook has published too. Databases and commands come later. From
   untidy files, such as names in two spellings or a list inside each row, the AI makes a tidy copy with a script beside it. After a change to your
   file, that script has to run again.
@@ -85,6 +88,7 @@ Say what you want to know and which files have the numbers. The AI makes the who
   adds words and headings, and numbers, charts, tables and filters.
 - **A press on a group selects all of it.** Press once more to select one widget in it, such as one number of a first draft.
 - **Words are changed where they stand.** Double-click them, or select the widget and press Enter. F2 changes its title.
+  What stands in braces, such as `{Revenue}`, is worked out from your data.
 - **Copies go to other pages and other dashboards.** Text copied from another program becomes a widget of its own.
 
 ![A selected chart on a dashboard, with handles at its corners and its toolbar under it](assets/readme/arrange.png)

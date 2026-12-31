@@ -156,7 +156,7 @@
   height: 100%;
   padding: var(--space-3) var(--space-4);
   overflow: hidden;
-  font-size: var(--size-sm);
+  font-size: var(--size-md);
 }
 .db-shown h2,
 .db-shown p {
@@ -165,11 +165,43 @@
 }
 .db-shown h2,
 .db-writing[data-field='title'] {
-  font-size: var(--size-md);
+  font-size: var(--size-h6);
   font-weight: 600;
 }
 .db-words {
   white-space: pre-wrap;
+}
+/* What a page opens with: the answer, large enough to be read first. Longer lines than this are hard to read. */
+.db-shown .db-answer {
+  max-width: 62rem;
+  font-size: var(--size-h2);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.db-answer .db-in-words {
+  font-weight: inherit;
+}
+.db-answer + .db-words {
+  max-width: 62rem;
+  margin-top: var(--space-2);
+  font-size: var(--size-body);
+  line-height: 1.5;
+}
+/* The answer under a title is what somebody came for. The title over it is then only the question. */
+.db-shown .db-line {
+  color: var(--color-text);
+  font-size: var(--size-h6);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.db-line .db-in-words {
+  font-weight: inherit;
+}
+.db-shown:has(> .db-written > .db-line) h2 {
+  color: var(--color-text-muted);
+  font-size: var(--size-sm);
+  font-weight: 500;
 }
 /* Words and controls stand on the page itself. What shows data has a card, and so has what lies over others or has a
    suggestion, to be read and found. */

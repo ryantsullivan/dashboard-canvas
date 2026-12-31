@@ -63,7 +63,8 @@ export function useWriting(
   }, []);
   const pointed = (widget: Shown): Field => {
     const { type, title, words } = widget.fields;
-    if (type !== 'words') return 'title';
+    // The line under a title is changed where it stands.
+    if (type !== 'words') return words ? (pointedAt.current ?? 'title') : 'title';
     return pointedAt.current ?? (title && !words ? 'title' : 'words');
   };
   const [id, field] = [at?.id, at?.field];

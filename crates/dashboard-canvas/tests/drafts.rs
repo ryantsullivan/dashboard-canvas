@@ -1027,6 +1027,51 @@ async fn a_headline_that_has_no_value_makes_nothing_and_a_note_stands_at_the_end
     assert!(again["same"].as_str().unwrap().contains("Nothing has changed"), "{again}");
 }
 
+#[tokio::test]
+async fn a_page_opens_with_its_answer_and_a_new_name_reaches_it() {
+    let claude = Claude::new(SHOPS);
+    let mut args = json!({
+        "path": "page.dash", "batch": "b",
+        "headline": "Orders are {IF(orders > 1, \"many\", \"few\")}, and {orders} in all.",
+        "summary": "Most came from {HIGHEST(Sales[Shop], orders)}.",
+        "model": ["table Sales from sales.csv date:Date", "orders = SUM(Sales[Orders]) number"],
+        "questions": [{
+            "asks": "Which shop?", "metrics": ["orders"], "by": ["Sales[Shop]"],
+            "title": "Orders by shop", "says": "{LOWEST(Sales[Shop], orders)} had the fewest."
+        }],
+    });
+    let out = claude.call("draft_dashboard", args.clone()).await.unwrap();
+    let all = out["widgets"].as_array().unwrap();
+    let reads = |n: usize| all[n]["reads"].as_str().unwrap_or_else(|| panic!("{out}")).to_string();
+    let (first, last) = (reads(0), reads(all.len() - 1));
+    assert!(first.starts_with("Orders are many, and "), "{first}");
+    assert!(first.contains("\nMost came from ") && !first.contains('{'), "{first}");
+    assert!(last.ends_with(" had the fewest."), "{last}");
+    let read = claude
+        .call("read_numbers", json!({ "path": "page.dash", "widgets": ["headline"] }))
+        .await
+        .unwrap();
+    let name = read["numbers"][0]["values"]["HIGHEST(Sales[Shop], orders)"].as_str();
+    assert!(name.is_some_and(|name| first.contains(name)), "{read}");
+    assert_eq!(claude.parts()["widgets/headline"]["look"], "answer");
+
+    let renamed = json!({
+        "path": "page.dash", "batch": "c", "confirmed": true,
+        "rename": [{ "name": "orders", "to": "sold" }],
+    });
+    claude.call("change_metrics", renamed).await.unwrap();
+    assert_eq!(
+        claude.parts()["widgets/headline"]["words"],
+        "Orders are {IF(sold > 1, \"many\", \"few\")}, and {sold} in all.\nMost came from \
+         {HIGHEST(Sales[Shop], sold)}."
+    );
+
+    args["path"] = "other.dash".into();
+    args["headline"] = "Orders are {IF(orders > 1, \"many\", 2)}.".into();
+    let why = claude.call("draft_dashboard", args).await.unwrap_err();
+    assert!(why.contains("have to be texts"), "{why}");
+}
+
 /// What the table and the widgets of a draft show, by what they answer.
 fn shown<'a>(out: &'a Value, asks: &str) -> &'a Value {
     let mut all = out["widgets"].as_array().unwrap().iter();

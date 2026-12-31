@@ -22,7 +22,7 @@ import {
   Trend,
   nameText,
 } from '@dashboard-canvas/widgets';
-import type { Drawn, Numbers, WordNumber } from './numbers';
+import { inWords, type Drawn, type Numbers, type WordNumber } from './numbers';
 import { PartsContext } from './ChartParts';
 
 export const NumbersContext = createContext<Numbers | null>(null);
@@ -209,6 +209,25 @@ export function Loose({ drawn }: { drawn: Drawn }) {
   );
 }
 
+/** An answer in words. Where a number of it has no rows, half a sentence would say something wrong. */
+export function Told({
+  words,
+  numbers,
+  compares,
+}: {
+  words: string;
+  numbers: Map<string, WordNumber>;
+  /** It is about what stands below it, where the lowest of one is no news. */
+  compares?: boolean;
+}) {
+  const isEmpty = inWords(words).some((inner) => {
+    const number = numbers.get(inner);
+    return number && ('isBlank' in number || (compares && 'isAlone' in number));
+  });
+  if (isEmpty) return <span className="db-quiet">Nothing to say for what is picked.</span>;
+  return <WithNumbers words={words} numbers={numbers} />;
+}
+
 /** Words with the numbers that stand in braces. */
 export function WithNumbers({
   words,
@@ -235,7 +254,8 @@ export function WithNumbers({
           </span>
         </Tooltip>
       );
-    const { text, full } = number;
+    const { text, full, isPlain } = number;
+    if (isPlain) return text;
     const shown = <strong className="db-in-words">{text}</strong>;
     return full && full !== text ? (
       <Tooltip key={i} content={full}>

@@ -34,6 +34,9 @@ dashboard and has data, also when a new one is still empty. Do not build it widg
 - To change, rename or remove a metric that is there, `change_metrics` needs `confirmed: true`. Set it only when the person asked for that change.
 - **Per customer**, or per anything else: `Show Revenue (average per Customer) by Month as lines`, also with `median per`, `largest per`
   and `smallest per`. `Show Revenue by Month as lines for Customer with Orders over 1` keeps only those with more than one order.
+- **Words say how things stand.** A chart or table can have `words`: one line under its title with its point. Braces follow the data and the
+  filters: `{revenue}`, `{IF(gap < 0, "behind", "ahead of")}`, `{LOWEST(Shops[Shop], gap)}`. The answer at the top of a page is a words
+  widget with `"look": "answer"`. When you change what a widget is about, change its line in the same call, and see whether the answer still holds.
 - Leave `x` and `y` out. Widgets fill rows from the left, 48 columns wide. Set `w` and `h` where a size matters:
   a big number is about 12 by 8, a chart 24 by 16, a table 48 by 24.
 - `chart` has settings of the chart, by its parts, such as `{ "labels": { "show": "all" } }`. Leave it out unless the person asks.

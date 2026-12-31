@@ -199,6 +199,17 @@ export interface SentenceNames {
   fields: { field: MetricField; label: string; kind: MetricKind }[];
 }
 
+/** What to ask for `{gap}`, `{IF(gap < 0, "behind", "ahead")}` or `{LOWEST(Shops[Shop], gap)}` in some words. */
+export interface SaidInWords {
+  question: MetricQuestion;
+  /** The answer is the place of one of these, from 1. */
+  texts?: string[];
+  /** The first of so many rows are names. One more is there to see whether it is as high. */
+  names?: number;
+  /** How the number of a formula is written, such as `ABS(gap)`. */
+  format?: MetricFormat;
+}
+
 export interface Sentences {
   read(text: string): SentenceView;
   write(sentence: Sentence): SentenceView;
@@ -208,6 +219,8 @@ export interface Sentences {
   pictures(text: string): SentencePicture[];
   /** For a widget that shows numbers, and not for a filter or an input. */
   draw(text: string): SentenceDrawing;
+  /** What stands in braces within words. */
+  said(text: string): SaidInWords;
   /** Every metric and field that a sentence can speak of. */
   list(): SentenceNames;
 }

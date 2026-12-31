@@ -13,9 +13,12 @@ use serde_json::{Map, Value};
 pub struct Request {
     /// Of the dashboard.
     pub title: String,
-    /// The main point in one sentence, with metrics in braces: `Revenue is {gap} against target.`
+    /// The answer to the request in one sentence, with metrics in braces: `We are {IF(gap < 0, "behind", "ahead of")} target.`
     #[serde(default)]
     pub headline: Option<String>,
+    /// What else the reader has to know first, in a few short sentences below the headline.
+    #[serde(default)]
+    pub summary: Option<String>,
     /// What the reader has to know of the numbers, such as what was left out. It stands at the end of the first page.
     #[serde(default)]
     pub note: Option<String>,
@@ -67,6 +70,9 @@ pub struct Wanted {
     /// A chart that the person asked for, by its id in the shared list.
     #[serde(default, rename = "as")]
     pub chart: Option<String>,
+    /// The answer to the question in one sentence, under the title. Its numbers stand in braces, as in the headline.
+    #[serde(default)]
+    pub says: Option<String>,
     /// A title that the person gave.
     #[serde(default)]
     pub title: Option<String>,

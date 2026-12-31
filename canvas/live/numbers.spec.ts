@@ -427,3 +427,39 @@ test('a reason from the engine is shown as it is', async ({ page }) => {
   await open(page, { data: 'The file `sales.csv` is not there.' });
   await expect(strip(page)).toHaveText('The file sales.csv is not there.');
 });
+
+test('words say how things stand, and go on being true under a filter', async ({ page }) => {
+  const words =
+    'Revenue is {IF(gap < 0, "behind", "ahead of")} target.\nThe least is sold in {LOWEST(Shops[Region], revenue)}.';
+  await open(page, {
+    widgets: {
+      ...WIDGETS,
+      headline: { ...WIDGETS.headline, look: 'answer', words, ignores: ['clicks'] },
+      regions: {
+        ...WIDGETS.regions,
+        words: '{HIGHEST(Shops[Region], revenue, 2)} sold the most.',
+      },
+    },
+  });
+  const answer = widget(page, 'headline').locator('.db-answer');
+  const rest = widget(page, 'headline').locator('.db-answer + p');
+  const line = widget(page, 'regions').locator('.db-line');
+  await expect(answer).toHaveText(/^Revenue is (behind|ahead of) target\.$/);
+  const all = await rows(page, 'regions');
+  await expect(rest).toHaveText(`The least is sold in ${all.at(-1)}.`);
+  await expect(line).toHaveText(`${all[0]} and ${all[1]} sold the most.`);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await button(page, 'region', 'North').click();
+  await expect(rest).toHaveText('The least is sold in North.');
+  // The first of one is no news.
+  await expect(line).toHaveText('Nothing to say for what is picked.');
+
+  // It is changed where it stands, and goes when the widget shows something else.
+  await button(page, 'region', 'North').click();
+  await line.dblclick();
+  const field = widget(page, 'regions').getByRole('textbox', { name: 'Words' });
+  await field.fill('The best is {HIGHEST(Shops[Region], revenue)}.');
+  await page.keyboard.press('Control+Enter');
+  await expect(line).toHaveText(`The best is ${all[0]}.`);
+});

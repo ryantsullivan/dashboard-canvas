@@ -70,8 +70,12 @@ pub struct Widget {
     pub place: Value,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    /// The text of a `words` widget, or the line under the title of a chart.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub words: Option<String>,
+    /// `answer` for the words that the page opens with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub look: Option<&'static str>,
     /// The chart's id in the shared list.
     #[serde(rename = "as", skip_serializing_if = "Option::is_none")]
     pub shown: Option<&'static str>,
@@ -299,6 +303,7 @@ fn join<'a>(parts: Vec<Part<'a>>, left_out: &mut Vec<LeftOut>) -> Vec<Part<'a>> 
                 }
                 other.wanted.fields.retain(|field| part.wanted.fields.contains(field));
                 other.wanted.title = other.wanted.title.take().or(part.wanted.title);
+                other.wanted.says = other.wanted.says.take().or(part.wanted.says);
                 other.asks.append(&mut part.asks);
             }
             Some(other) => {
@@ -439,19 +444,22 @@ fn lay_out(request: &Request, page: &str, first: bool, parts: &mut Vec<Part>, ou
     let mut taken: BTreeSet<String> = out.widgets.iter().map(|widget| widget.id.clone()).collect();
     let place = |x: usize, y: usize, w: usize, h: usize| json!({ "x": x, "y": y, "w": w, "h": h });
     let mut y = 0;
-    if headline.is_some() || !filters.is_empty() {
+    // The answer comes first, over the whole page. The filters stand between it and what they change.
+    if let Some(words) = headline {
+        let height = page::answer_height(&words);
+        out.widgets.push(Widget {
+            id: words::id("headline", &mut taken),
+            page: page.into(),
+            kind: "words",
+            place: place(0, y, dash_model::Place::COLUMNS as usize, height),
+            words: Some(words),
+            look: Some("answer"),
+            ..Widget::default()
+        });
+        y += height;
+    }
+    if !filters.is_empty() {
         let mut x = 0;
-        if let Some(words) = headline {
-            x = dash_model::Place::COLUMNS as usize - page::FILTER * filters.len();
-            out.widgets.push(Widget {
-                id: words::id("headline", &mut taken),
-                page: page.into(),
-                kind: "words",
-                place: place(0, y, x, page::TOP),
-                words: Some(words),
-                ..Widget::default()
-            });
-        }
         for filter in filters {
             out.widgets.push(Widget {
                 id: words::id(&format!("filter {}", filter.label), &mut taken),
@@ -496,6 +504,7 @@ fn lay_out(request: &Request, page: &str, first: bool, parts: &mut Vec<Part>, ou
     for (part, at) in parts.iter().zip(above.into_iter().chain(below)) {
         let choice = chosen(part);
         let title = title_of(request, part, &choice, &everywhere, &mut titles, &mut out.notes);
+        let says = says(request, parts, part, &mut out.notes);
         let mut fields = Map::new();
         for (role, name) in &choice.fields {
             let all = fields.entry(*role).or_insert_with(|| json!([]));
@@ -511,6 +520,7 @@ fn lay_out(request: &Request, page: &str, first: bool, parts: &mut Vec<Part>, ou
             kind: "data",
             place: place(at.x, at.y, at.w, at.h),
             title: Some(title),
+            words: says,
             shown: Some(choice.chart),
             question: Some(choice.question),
             fields,
@@ -548,10 +558,27 @@ fn size_of(part: &Part) -> page::Size {
     let top = choice.question.top.as_ref();
     // The rest is one more.
     let shown = top.map_or(usize::MAX, |top| top.count + usize::from(top.rest));
-    page::size(choice.chart, &part.shape, shown, choice.question.total)
+    let mut size = page::size(choice.chart, &part.shape, shown, choice.question.total);
+    if let Some(says) = part.wanted.says.as_deref().filter(|_| !part.is_number()) {
+        size.height += page::line_height(says, size.width);
+    }
+    size
 }
 
-/// Whether every metric in braces is there. What is wrong goes into the notes. `what` is the `headline` or the `note`.
+/// The answer under the title of a chart. A big number has none: it is the answer.
+fn says(request: &Request, parts: &[Part], part: &Part, notes: &mut Vec<String>) -> Option<String> {
+    let says = part.wanted.says.as_deref().map(str::trim).filter(|says| !says.is_empty())?;
+    if part.is_number() {
+        notes.push(format!("“{says}” is left out: a big number says it already."));
+        return None;
+    }
+    told(request, parts, says, "line", notes)
+}
+
+const OPEN: &str = "a metric without its closing brace";
+
+/// Whether every metric in braces is there. A formula is tried where the files are. What is wrong goes into the notes.
+/// `what` is the `headline` or the `note`.
 fn whole(
     request: &Request,
     parts: &[Part],
@@ -560,16 +587,19 @@ fn whole(
     notes: &mut Vec<String>,
 ) -> bool {
     let known = |name: &str| {
+        let is_formula = name.contains(|one: char| !one.is_alphanumeric() && one != '_');
+        if is_formula {
+            return true;
+        }
         request.known.iter().any(|one| one == name)
             || parts.iter().any(|part| {
                 let own = part.choice.as_ref().map(|choice| &choice.question.metrics);
                 own.is_some_and(|all| all.iter().any(|one| request::metric_name(one) == name))
             })
     };
-    let names = words.split('{').skip(1).map(|piece| {
-        piece.split_once('}').map_or("a metric without its closing brace", |(name, _)| name)
-    });
-    let unknown = names.into_iter().find(|name| !known(name));
+    let names =
+        words.split('{').skip(1).map(|piece| piece.split_once('}').map_or(OPEN, |(name, _)| name));
+    let unknown = names.into_iter().find(|name| *name == OPEN || !known(name));
     if let Some(name) = unknown {
         notes.push(format!(
             "The {what} is left out: nothing on the page shows {name}, which it needs."
@@ -649,9 +679,26 @@ fn page_filters(request: &Request, parts: &mut [Part], notes: &mut Vec<String>) 
 
 /// The main point. Its numbers are metrics in braces, so that they follow the data and the filters.
 fn headline(request: &Request, parts: &[Part], notes: &mut Vec<String>) -> Option<String> {
-    if let Some(words) = &request.headline
-        && whole(request, parts, words, "headline", notes)
-    {
+    let trimmed = |words: &Option<String>| {
+        words.as_deref().map(|words| words.trim().replace('\n', " ")).filter(|all| !all.is_empty())
+    };
+    // The rules write none: all that they know stands in the tiles below it already.
+    let headline = told(request, parts, &trimmed(&request.headline)?, "headline", notes)?;
+    let summary = trimmed(&request.summary);
+    let summary = summary.and_then(|words| told(request, parts, &words, "summary", notes));
+    Some(summary.into_iter().fold(headline, |all, more| format!("{all}\n{more}")))
+}
+
+/// Words that say something of the numbers, when all that they name is there. A digit in them is pointed out, since it
+/// stays when the numbers change.
+fn told(
+    request: &Request,
+    parts: &[Part],
+    words: &str,
+    what: &str,
+    notes: &mut Vec<String>,
+) -> Option<String> {
+    if whole(request, parts, words, what, notes) {
         let outside: String =
             words
                 .split('{')
@@ -674,12 +721,11 @@ fn headline(request: &Request, parts: &[Part], notes: &mut Vec<String>) -> Optio
         });
         if let Some(word) = digits {
             notes.push(format!(
-                "The headline says {word}, which does not follow the data. Leave it only when it is a fixed limit."
+                "The {what} says {word}, which does not follow the data. Leave it only when it is a fixed limit."
             ));
         }
-        return Some(words.clone());
+        return Some(words.into());
     }
-    // The rules write none: all that they know stands in the tiles below it already.
     None
 }
 

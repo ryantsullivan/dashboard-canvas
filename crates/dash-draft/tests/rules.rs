@@ -202,6 +202,38 @@ fn a_headline_only_has_numbers_that_are_on_the_page() {
 }
 
 #[test]
+fn the_answer_opens_the_page_and_each_chart_says_its_own() {
+    let own = |says: Value| {
+        let shops = with(by_shop("gap", &[5.0, -2.0]), "says", says);
+        let mut shops = with(shops, "title", json!("Shops against their target"));
+        shops["answer"]["columns"][1]["metric"]["good"] = json!("up");
+        asked(json!({
+            "title": "Shops",
+            "headline": "We are {IF(gap < 0, \"behind\", \"ahead\")}.",
+            "summary": "Look at\n{LOWEST(Sales[Shop], gap)}.",
+            "questions": [number("revenue", json!(5)), number("orders", json!(2)), shops]
+        }))
+    };
+    let draft = own(json!("{LOWEST(Sales[Shop], gap)} is last."));
+    let first = &draft.widgets[0];
+    assert_eq!(first.look, Some("answer"));
+    assert_eq!(
+        first.words.as_deref(),
+        Some("We are {IF(gap < 0, \"behind\", \"ahead\")}.\nLook at {LOWEST(Sales[Shop], gap)}.")
+    );
+    assert_eq!((&first.place["y"], &first.place["w"]), (&json!(0), &json!(48)));
+    let last = draft.widgets.last().unwrap();
+    assert_eq!(last.words.as_deref(), Some("{LOWEST(Sales[Shop], gap)} is last."));
+    // Below nothing it has another color, as somebody said which way is good.
+    assert_eq!(last.chart["good"], json!({ "*": "up" }));
+    // The line has room of its own.
+    let bare = own(Value::Null);
+    let height = |draft: &Draft| draft.widgets.last().unwrap().place["h"].as_u64().unwrap();
+    assert_eq!(height(&draft), height(&bare) + 2);
+    assert_eq!(bare.widgets.last().unwrap().words, None);
+}
+
+#[test]
 fn columns_with_long_names_get_room_for_them() {
     let beside = |last: &str| {
         let mut one = by_shop("orders", &[6.0, 5.0, 4.0, 3.0, 2.0, 1.0]);

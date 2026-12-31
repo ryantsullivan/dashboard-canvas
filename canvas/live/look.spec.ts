@@ -88,7 +88,7 @@ test('what is cut off, empty, or out of reach is told', async () => {
     { id: 'roomy', type: 'words', words: 'Short.', place: { x: 8, y: 0, w: 16, h: 20 } },
     table('narrow', 'Show Revenue, Orders and Average order by Shop as table', [0, 20, 8, 16]),
     table('low', 'Show Revenue by Shop as table', [8, 20, 16, 6]),
-    table('nearly', 'Show Revenue by Shop as table', [24, 20, 16, 11]),
+    table('nearly', 'Show Revenue by Shop as table', [24, 20, 16, 12]),
     table('wrong', 'Show Bananas as a number', [24, 0, 16, 10]),
     { id: 'far', type: 'words', words: 'Far below.', place: { x: 0, y: 120, w: 8, h: 4 } },
   );

@@ -443,6 +443,15 @@ fn start(choice: &mut Choice, wanted: &Wanted, shape: &Shape) {
                 set("labels", json!({ "show": "all" }));
                 set("value", json!({ "show": false }));
             }
+            // Less than nothing has a color of its own, when somebody said which way is good.
+            if choice.chart != "target"
+                && metrics.len() == 1
+                && series.is_none()
+                && first.below_zero
+                && first.has_good
+            {
+                set("good", json!({ "*": if first.good_down { "down" } else { "up" } }));
+            }
         }
         "pie" | "doughnut" => {
             if !own_order {

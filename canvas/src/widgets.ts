@@ -38,7 +38,9 @@ export const nameOf = (id: string, get: (field: string) => unknown): string =>
   text(get('title')) ||
   text(get('sentence')) ||
   // The number that stands in braces is on the page, and its name is enough here.
-  text(get('words')).replaceAll(/\{([^{}]+)\}/g, '$1') ||
+  text(get('words')).replaceAll(/\{([^{}]+)\}/g, (_, inner: string) =>
+    /[("]/.test(inner) ? '…' : inner,
+  ) ||
   (get('type') === 'words' ? 'Words' : id);
 
 /** What a sentence is about, whatever chart, order and total it has. */
@@ -57,16 +59,20 @@ function about(sentences: Sentences, text: string): string | null {
   }
 }
 
-/** The fields that another sentence changes. A title that the AI wrote goes once the widget is about something else. */
+/**
+ * The fields that another sentence changes. A title that the AI wrote goes once the widget is about something else, and so
+ * does the line under it, which would speak of what is gone.
+ */
 export function withSentence(
   { fields }: Shown,
   sentence: string,
   sentences: Sentences,
 ): Record<string, string> {
   const isOwn = text(fields.title) && fields.title === fields.aiTitle;
-  return isOwn && about(sentences, text(fields.sentence)) !== about(sentences, sentence)
-    ? { sentence, title: '', aiTitle: '' }
-    : { sentence };
+  const says = text(fields.words);
+  if (!isOwn && !says) return { sentence };
+  if (about(sentences, text(fields.sentence)) === about(sentences, sentence)) return { sentence };
+  return { sentence, ...(isOwn && { title: '', aiTitle: '' }), ...(says && { words: '' }) };
 }
 
 /** Where a widget shows whose file has no place that can be read. It is not written until somebody moves it. */
