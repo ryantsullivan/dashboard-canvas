@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   site:
-    uses: ryantsullivan/canvas-design-system/.github/workflows/site.yml@ab2ec76439f5d7b92e91270de64748253d786efa
+    uses: ryantsullivan/canvas-design-system/.github/workflows/site.yml@d497e9aa6e8ca891ee8c4c6bf8bc8e9348993829
     with:
-      builder: ab2ec76439f5d7b92e91270de64748253d786efa
+      builder: d497e9aa6e8ca891ee8c4c6bf8bc8e9348993829
   publish:
     name: Publish the site
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
