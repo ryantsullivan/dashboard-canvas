@@ -310,6 +310,18 @@ pub(crate) fn call(function: Function, count: usize, arg: impl Fn(usize) -> Valu
     }
 }
 
+/// Puts decimals in the order of `f64::total_cmp`. As whole numbers that come in the same order, since those are sorted
+/// elsewhere too, and each kind of its own would add a few kilobytes to the page.
+pub(crate) fn sort_floats(list: &mut [f64]) {
+    // A negative number has its bits the other way round. Doing it twice gives the number back.
+    let turned = |bits: i64| bits ^ ((bits >> 63) as u64 >> 1) as i64;
+    let mut keys: Vec<i64> = list.iter().map(|n| turned(n.to_bits() as i64)).collect();
+    keys.sort_unstable();
+    for (n, key) in list.iter_mut().zip(keys) {
+        *n = f64::from_bits(turned(key) as u64);
+    }
+}
+
 /// Puts a list in order, and keeps equal ones as they were. One sort for every kind of thing, since each kind of its own
 /// would add a few kilobytes to the page.
 pub(crate) fn put_in_order<T>(list: &mut Vec<T>, by: impl Fn(&T, &T) -> Ordering) {
@@ -354,4 +366,18 @@ pub(crate) fn for_show(a: &Value, b: &Value, down: bool) -> Ordering {
         };
         if down { order.reverse() } else { order }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn decimals_come_in_the_order_of_total_cmp() {
+        let (inf, nan) = (f64::INFINITY, f64::NAN);
+        let mut list = vec![2.5, -0.0, nan, -inf, 1e-310, 0.0, -2.5, -nan, inf, -1e300, 2.5, 1e300];
+        let mut right = list.clone();
+        right.sort_by(f64::total_cmp);
+        super::sort_floats(&mut list);
+        let bits = |list: &[f64]| list.iter().map(|n| n.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&list), bits(&right));
+    }
 }

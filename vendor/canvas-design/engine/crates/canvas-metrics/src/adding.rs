@@ -1,6 +1,7 @@
 //! The adding up: one pass over the rows of a table, into one cell for each group.
 
 use crate::number::Number;
+use crate::ops;
 use crate::question::{Unworkable, Value};
 use crate::syntax::Aggregate;
 use crate::table::{Col, Data, NONE};
@@ -313,7 +314,7 @@ impl Added {
             }
             Sums::AllFloat(all) => {
                 let mut v: Vec<f64> = own.flat_map(|cell| all[cell].iter().copied()).collect();
-                v.sort_unstable_by(f64::total_cmp);
+                ops::sort_floats(&mut v);
                 self.at_part(v.len(), |i| Number::Float(v[i]))
             }
             Sums::Different(all, different) => {
