@@ -33,6 +33,8 @@ Every dashboard is a folder of small text files in the repo, and the main export
 - Plugin files at the root: `.claude-plugin/`, `.mcp.json`, `skills/`, `hooks/`, `assets/`. `scripts/plugin.mjs` says what is
   particular to this plugin for the release and check scripts that all canvases share, which are in
   `vendor/canvas-design/plugin`. `docs/PLUGIN.md` in canvas-design lists them.
+- `site/site.json`: what the documentation site shows beside `README.md`, which it is made from. Its pictures are in
+  `assets/readme/`. `.github/workflows/site.yml` checks it, and publishes it from main.
 - `scripts/checks.mjs`: which checks CI runs for a change, and what each of them reads.
 - `vendor/canvas-design`: the shared design system and engine, vendored with
   `node scripts/design-sync.mjs <tag-or-full-commit>`. Never edit it here: change canvas-design and sync again.

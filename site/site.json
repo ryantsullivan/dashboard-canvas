@@ -1,0 +1,123 @@
+{
+  "title": "Dashboards you arrange with the AI",
+  "thing": "dashboard",
+  "repo": "ryantsullivan/dashboard-canvas",
+  "search": "Documentation of dashboard-canvas, a plugin for Claude Code to build and arrange dashboards from your data files together with the AI in a live canvas. A guide with pictures, commands, keys, file format and help.",
+  "hero": "canvas",
+  "highlights": [
+    {
+      "title": "Click a bar to filter the page",
+      "text": "Pick a shop in one chart, and every other number is about that shop. Click it again to open what is in it.",
+      "picture": "filter",
+      "feature": "Filter with a click"
+    },
+    {
+      "title": "Accept or reject each suggestion",
+      "text": "On your own pages, the AI's changes wait for you where they would go.",
+      "picture": "suggestion",
+      "feature": "Work with the AI on the same dashboards"
+    },
+    {
+      "title": "Move a number and see what follows",
+      "text": "Put a price rise on the page as a slider. The numbers follow while you move it.",
+      "picture": "what-if",
+      "feature": "Try a what if"
+    }
+  ],
+  "guide": [
+    {
+      "title": "Work with the AI",
+      "features": {
+        "Start from a first draft": {
+          "text": "Say what you want to know and which files have the numbers. The AI makes the whole page from them.",
+          "ask": "Are we on target, and which shop is behind? The numbers are in sales.csv and targets.csv.",
+          "picture": "canvas"
+        },
+        "Work with the AI on the same dashboards": {
+          "text": "You both change the same page. On your own pages, the AI's changes wait as suggestions that you accept or reject.",
+          "ask": "Show the months as a line instead of bars.",
+          "picture": "suggestion"
+        },
+        "Ask AI about anything": {
+          "text": "Select a widget and choose **Ask AI**, or write @ai in a comment. The answer comes back in the thread.",
+          "ask": "Which shop is furthest behind?",
+          "picture": "ask-ai"
+        }
+      }
+    },
+    {
+      "title": "Build the page",
+      "features": {
+        "Arrange the page": {
+          "text": "Drag, resize, group and copy widgets, and add pages, words and headings yourself.",
+          "picture": "arrange"
+        },
+        "Charts and tables": {
+          "text": "Choose a chart in the toolbar of a widget. Click a part of it to change that part.",
+          "ask": "Color the shops that are below their target.",
+          "picture": "chart"
+        }
+      }
+    },
+    {
+      "title": "Explore the numbers",
+      "features": {
+        "Filter with a click": {
+          "text": "Click a bar, a point or a slice, and the page shows only that. Escape goes back.",
+          "picture": "filter"
+        },
+        "A page about one thing": {
+          "text": "Give a shop, a region or a customer a page of its own, and open it from any chart or table.",
+          "ask": "Make a page about one shop."
+        },
+        "Try a what if": {
+          "text": "Move a number with a slider, compare scenarios, or find what it takes to reach a target.",
+          "ask": "What if we raise prices by 10%?",
+          "picture": "what-if"
+        }
+      }
+    },
+    {
+      "title": "Data and metrics",
+      "features": {
+        "Set up the data": {
+          "text": "Add files, link tables and make fields under **Data model**. Each link is checked against all rows.",
+          "ask": "Add shops.csv and link it to the sales.",
+          "picture": "model"
+        },
+        "Build your metrics": {
+          "text": "Make a metric once and use it in every widget. A change to it reaches all of them.",
+          "ask": "Add the average revenue per customer."
+        }
+      }
+    },
+    {
+      "title": "Keep and share",
+      "features": {
+        "Export": {
+          "text": "Save a dashboard as one HTML file. It opens in any browser without a connection, and its filters work.",
+          "picture": "export"
+        },
+        "Undo, versions and explorations": {
+          "text": "Keep a version by name and go back to it, or try something on a copy first."
+        },
+        "Light and dark": {
+          "text": "The canvas follows your system, or the theme you choose under **View**.",
+          "picture": "dark"
+        }
+      }
+    }
+  ],
+  "pictures": {
+    "canvas": { "phone": [14.8, 11, 42, 49] },
+    "suggestion": { "crop": [14, 6, 86, 60], "phone": [75, 7, 25, 29] },
+    "ask-ai": { "crop": [40, 6, 60, 60], "phone": [75, 7, 25, 47] },
+    "arrange": { "crop": [14.5, 16, 85.5, 72], "phone": [54.5, 31, 45.5, 36] },
+    "chart": { "crop": [14.5, 16, 85.5, 72], "phone": [54.5, 31, 45.5, 48] },
+    "filter": { "crop": [14.5, 4, 85.5, 84], "phone": [56.5, 31, 42.5, 29] },
+    "model": { "crop": [0, 0, 61, 58], "phone": [15.5, 12, 44, 44] },
+    "what-if": { "crop": [14.5, 5, 85.5, 64], "phone": [14.8, 11, 28, 26] },
+    "export": { "crop": [24, 5, 52, 48], "phone": [32.5, 8, 35, 41] },
+    "dark": { "phone": [14.8, 11, 42, 49] }
+  }
+}
