@@ -256,7 +256,7 @@ Press Ctrl K for the command menu, which finds every action. Ctrl / lists all th
 | Enter                | Edits a widget, or goes into a group         |
 | F2                   | Changes the title of a widget                |
 | Arrow keys           | Move a widget, and with Ctrl change its size |
-| Ctrl D               | Copies a widget beside itself                |
+| Ctrl D               | Copies a widget                              |
 
 ## Where a dashboard is kept
 
@@ -280,7 +280,7 @@ Press Ctrl K for the command menu, which finds every action. Ctrl / lists all th
   the file says so. Readers cannot change its
   numbers.
 - **Large files take a moment.** The page says that it is loading the data. A file of a million rows takes about a second, and more on a
-  slow computer. For many millions of rows, Parquet opens much faster than CSV.
+  slow computer. For many millions of rows, Parquet opens faster than CSV.
 - **A dashboard holds about 40 million rows of five columns,** or fewer rows with more columns. The browser needs memory for all of them, so
   a small computer holds less. Above that, the page says that the data is too large.
 - **In a first draft, two groups side by side do not follow a click**, such as the north and the south beside each other. A click on a row of one
