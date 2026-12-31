@@ -108,6 +108,8 @@ opened. It then follows the live document:
 - **The rows come as bytes,** in the form of `load` of the metrics engine, after the JSON that describes them (`data_of` in
   `requests.rs`, `loading.ts`). They go from the connection into the memory of the module, piece by piece, and are nowhere else in the page. As JSON, a
   table took ten times the memory. A table with an error among its dates, texts or yes and no still comes as JSON, as the bytes have no word for one.
+- **A large CSV, TSV or Parquet file is read on all processors at once** (`scan_parts` of canvas-source), and gives what reading it from start to
+  end gives. The columns become bytes side by side too.
 - **Too much data is refused** by `data.rs`, before anything is sent, with the name of the largest table. The module can hold 4 GB. A browser that
   has less to give stops it earlier, and `memory.ts` in `crates/dash-page` says so.
 - **From widget to number:** the sentence becomes a question, `clicks/` adds what is picked on the page, the engine answers,

@@ -131,32 +131,31 @@ pub(crate) fn add_up(
                 }
             }
         }
-        Aggregate::Min | Aggregate::Max => {
-            let mut least = |v: &mut dyn Iterator<Item = i64>| {
+        Aggregate::Min | Aggregate::Max => match &column.data {
+            Data::Exact(v, _) | Data::Time(v) => {
                 let mut out = vec![if most { i64::MIN } else { i64::MAX }; count];
-                for (i, x) in v.enumerate() {
-                    if cells[i] != OUT && !column.is_blank(i) {
-                        let cell = cells[i] as usize;
-                        filled[cell] += 1;
-                        out[cell] = if most { out[cell].max(x) } else { out[cell].min(x) };
-                    }
-                }
+                each!(v, |cell, x| {
+                    out[cell] = if most { out[cell].max(x) } else { out[cell].min(x) };
+                });
                 Sums::LeastExact(out)
-            };
-            match &column.data {
-                Data::Exact(v, _) | Data::Time(v) => least(&mut v.iter().copied()),
-                Data::Day(v) => least(&mut v.iter().map(|x| i64::from(*x))),
-                Data::Float(v) => {
-                    let start = if most { f64::NEG_INFINITY } else { f64::INFINITY };
-                    let mut out = vec![start; count];
-                    each!(v, |cell, x| {
-                        out[cell] = if most { out[cell].max(x) } else { out[cell].min(x) };
-                    });
-                    Sums::LeastFloat(out)
-                }
-                _ => Sums::Count,
             }
-        }
+            Data::Day(v) => {
+                let mut out = vec![if most { i32::MIN } else { i32::MAX }; count];
+                each!(v, |cell, x| {
+                    out[cell] = if most { out[cell].max(x) } else { out[cell].min(x) };
+                });
+                Sums::LeastExact(out.into_iter().map(i64::from).collect())
+            }
+            Data::Float(v) => {
+                let start = if most { f64::NEG_INFINITY } else { f64::INFINITY };
+                let mut out = vec![start; count];
+                each!(v, |cell, x| {
+                    out[cell] = if most { out[cell].max(x) } else { out[cell].min(x) };
+                });
+                Sums::LeastFloat(out)
+            }
+            _ => Sums::Count,
+        },
         Aggregate::Stdev => {
             let v = as_floats();
             let mut spread = vec![(0.0, 0.0); count];

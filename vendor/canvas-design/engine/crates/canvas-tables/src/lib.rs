@@ -9,15 +9,16 @@
 //!
 //! It is a crate of its own so that a canvas can read files without the metrics engine.
 
-use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
+use canvas_data::memo::Texts;
 use canvas_data::{Datum, Reads};
 use canvas_metrics::{
     ColumnData, ColumnLine, First, Holds, Kind, Raw, RawValues, TableData, Values,
 };
-use canvas_source::{Found, Unread, scan};
+use canvas_source::beside;
+use canvas_source::{Cell, Found, Unread, scan_parts};
 use canvas_values::files::{DataColumn, DataType, DateOrder};
 use canvas_values::{Date, ErrorCode};
 
@@ -78,12 +79,13 @@ pub fn settle(found: &Found, table: &str, lines: &[ColumnLine]) -> Settled {
 /// Reads all the columns that `from` names. To read fewer, leave them out there.
 pub fn read(root: &Path, from: &Reads, name: &str) -> Result<Loaded, Unread> {
     let wanted: Vec<String> = from.columns.iter().map(|c| c.name.clone()).collect();
-    let mut table = Building::new(name, &from.columns);
-    let notes = scan(root, from, &wanted, &mut |row| {
-        table.row(row);
-        true
-    })?;
-    Ok(Loaded { table: table.finish(), notes })
+    let start = || Building::new(name, &from.columns);
+    let (parts, notes) =
+        scan_parts(root, from, &wanted, start, |table, column, value| match value {
+            Cell::Value(value) => table.columns[column].give(&value),
+            Cell::Again(text) => table.columns[column].again(text),
+        })?;
+    Ok(Loaded { table: joined(name, parts), notes })
 }
 
 /// A table that grows row by row, for whoever has the rows from somewhere else, such as a sheet.
@@ -102,9 +104,17 @@ struct Growing {
 
 enum Cells {
     Numbers(Vec<f64>),
-    Texts { codes: Vec<u32>, words: Vec<Arc<str>>, known: HashMap<Arc<str>, u32> },
+    Texts {
+        codes: Vec<u32>,
+        words: Vec<Arc<str>>,
+        known: Texts<Arc<str>, u32>,
+    },
     Bools(Vec<bool>),
-    Dates(Vec<Option<Date>>),
+    /// Days since 1970, and once one has a time the seconds of each after midnight.
+    Dates {
+        days: Vec<i32>,
+        seconds: Vec<u32>,
+    },
 }
 
 impl Building {
@@ -114,10 +124,10 @@ impl Building {
             cells: match column.kind {
                 DataType::Number => Cells::Numbers(Vec::new()),
                 DataType::Text => {
-                    Cells::Texts { codes: Vec::new(), words: Vec::new(), known: HashMap::new() }
+                    Cells::Texts { codes: Vec::new(), words: Vec::new(), known: Texts::default() }
                 }
                 DataType::Boolean => Cells::Bools(Vec::new()),
-                DataType::Date => Cells::Dates(Vec::new()),
+                DataType::Date => Cells::Dates { days: Vec::new(), seconds: Vec::new() },
             },
             blank: Vec::new(),
             bad: Vec::new(),
@@ -139,7 +149,88 @@ impl Building {
     }
 }
 
+/// The table whose rows are in these parts, one after the other.
+fn joined(name: &str, parts: Vec<Building>) -> TableData {
+    let mut parts: Vec<_> = parts.into_iter().map(|part| part.columns.into_iter()).collect();
+    let columns = std::iter::from_fn(|| parts.iter_mut().map(Iterator::next).collect());
+    let columns: Vec<_> = columns.map(Mutex::new).collect();
+    let join = |parts: &Mutex<Vec<Growing>>| {
+        let parts = std::mem::take(&mut *parts.lock().ok()?);
+        Growing::joined(parts).map(Growing::finish)
+    };
+    let columns = beside::side_by_side(&columns, join).unwrap_or_default();
+    TableData { name: name.to_string(), columns }
+}
+
 impl Growing {
+    fn joined(parts: Vec<Growing>) -> Option<Growing> {
+        let rows: usize = parts.iter().map(|part| part.blank.len()).sum();
+        let mut parts = parts.into_iter();
+        let mut all = parts.next()?;
+        all.make_room(rows);
+        parts.for_each(|part| all.follow(part));
+        Some(all)
+    }
+
+    fn make_room(&mut self, rows: usize) {
+        let more = rows - self.blank.len();
+        self.blank.reserve_exact(more);
+        match &mut self.cells {
+            Cells::Numbers(all) => all.reserve_exact(more),
+            Cells::Texts { codes, .. } => codes.reserve_exact(more),
+            Cells::Bools(all) => all.reserve_exact(more),
+            Cells::Dates { days, .. } => days.reserve_exact(more),
+        }
+    }
+
+    /// Takes in the rows after these. The texts get their numbers in the order in which they come, as if read in one go.
+    fn follow(&mut self, next: Growing) {
+        let rows = self.blank.len();
+        self.blank.extend(next.blank);
+        self.bad.extend(next.bad.into_iter().map(|(row, error)| (rows + row, error)));
+        match (&mut self.cells, next.cells) {
+            (Cells::Numbers(all), Cells::Numbers(next)) => all.extend(next),
+            (Cells::Bools(all), Cells::Bools(next)) => all.extend(next),
+            (Cells::Dates { days, seconds }, Cells::Dates { days: next, seconds: times }) => {
+                if !seconds.is_empty() || !times.is_empty() {
+                    seconds.resize(days.len(), 0);
+                    seconds.extend(times);
+                    seconds.resize(days.len() + next.len(), 0);
+                }
+                days.extend(next);
+            }
+            (
+                Cells::Texts { codes, words, known },
+                Cells::Texts { codes: next, words: own, .. },
+            ) => {
+                let new: Vec<u32> =
+                    own.into_iter().map(|word| code_of(words, known, word)).collect();
+                codes.extend(
+                    next.iter().map(|code| new.get(*code as usize).copied().unwrap_or(*code)),
+                );
+            }
+            _ => unreachable!("the parts of a file have the same columns"),
+        }
+    }
+
+    /// Takes a text that came before, by its number.
+    fn again(&mut self, code: u32) -> u32 {
+        if let Cells::Texts { codes, .. } = &mut self.cells {
+            codes.push(code);
+            self.blank.push(false);
+        }
+        code
+    }
+
+    /// Takes a value, and gives the number of a text.
+    fn give(&mut self, value: &Datum) -> u32 {
+        self.push(value);
+        match &self.cells {
+            Cells::Texts { codes, .. } => codes.last().copied().unwrap_or(u32::MAX),
+            _ => u32::MAX,
+        }
+    }
+
     fn push(&mut self, value: &Datum) {
         let mut wrong = match value {
             Datum::Error(error) => Some(*error),
@@ -157,12 +248,7 @@ impl Growing {
             Cells::Texts { codes, words, known } => codes.push(match value {
                 Datum::Text(text) => match known.get(*text) {
                     Some(code) => *code,
-                    None => {
-                        let word: Arc<str> = Arc::from(*text);
-                        words.push(word.clone());
-                        known.insert(word, words.len() as u32 - 1);
-                        words.len() as u32 - 1
-                    }
+                    None => code_of(words, known, Arc::from(*text)),
                 },
                 Datum::Blank | Datum::Error(_) => u32::MAX,
                 _ => {
@@ -178,20 +264,35 @@ impl Growing {
                     false
                 }
             }),
-            Cells::Dates(dates) => dates.push(match value {
-                Datum::Number(n) => {
-                    let date = Date::from_serial(*n);
-                    if date.is_none() {
-                        wrong = Some(ErrorCode::Num);
+            Cells::Dates { days, seconds } => {
+                let mut time = None;
+                days.push(match value {
+                    Datum::Number(n) => match day_of(*n) {
+                        Some(day) => day,
+                        None => match Date::from_serial(*n) {
+                            Some(date) => {
+                                let serial = date.serial();
+                                let own = ((serial - serial.floor()) * 86_400.0).round();
+                                time = date.has_time().then_some(own as u32);
+                                (serial.floor() - EPOCH) as i32
+                            }
+                            None => {
+                                wrong = Some(ErrorCode::Num);
+                                0
+                            }
+                        },
+                    },
+                    Datum::Blank | Datum::Error(_) => 0,
+                    _ => {
+                        wrong = Some(ErrorCode::Value);
+                        0
                     }
-                    date
+                });
+                if time.is_some() || !seconds.is_empty() {
+                    seconds.resize(days.len() - 1, 0);
+                    seconds.push(time.unwrap_or(0));
                 }
-                Datum::Blank | Datum::Error(_) => None,
-                _ => {
-                    wrong = Some(ErrorCode::Value);
-                    None
-                }
-            }),
+            }
         }
         if let Some(error) = wrong {
             self.bad.push((self.blank.len(), error));
@@ -210,16 +311,12 @@ impl Growing {
             }
             Cells::Texts { codes, words, .. } => (Kind::Text, RawValues::Text(codes, words)),
             Cells::Bools(bools) => (Kind::Bool, RawValues::Bool(bools)),
-            Cells::Dates(dates) if dates.iter().flatten().any(|date| date.has_time()) => {
-                let seconds = |date: &Option<Date>| {
-                    date.map_or(0, |date| ((date.serial() - EPOCH) * 86_400.0).round() as i64)
-                };
-                (Kind::DateTime, RawValues::I64(dates.iter().map(seconds).collect()))
+            Cells::Dates { days, seconds } if !seconds.is_empty() => {
+                let each = days.iter().zip(&seconds);
+                let since = each.map(|(day, own)| i64::from(*day) * 86_400 + i64::from(*own));
+                (Kind::DateTime, RawValues::I64(since.collect()))
             }
-            Cells::Dates(dates) => {
-                let day = |date: &Option<Date>| date.map_or(0, |d| (d.serial() - EPOCH) as i32);
-                (Kind::Date, RawValues::I32(dates.iter().map(day).collect()))
-            }
+            Cells::Dates { days, .. } => (Kind::Date, RawValues::I32(days)),
         };
         if bad.is_empty() {
             let values = Values::Raw(Raw { values, blank });
@@ -234,15 +331,32 @@ impl Growing {
     }
 }
 
+/// The number of a text, a new one when it has none.
+fn code_of(words: &mut Vec<Arc<str>>, known: &mut Texts<Arc<str>, u32>, word: Arc<str>) -> u32 {
+    *known.entry(word).or_insert_with_key(|word| {
+        words.push(word.clone());
+        words.len() as u32 - 1
+    })
+}
+
 /// The day that the engine counts from, 1970-01-01, as a sheet counts days.
 const EPOCH: f64 = 25_569.0;
+
+/// The day since 1970 of a date without a time, as nearly all are. Nothing for any other number.
+fn day_of(serial: f64) -> Option<i32> {
+    let day = serial as i32;
+    // From 1900-03-01 to 9999-12-31, as `Date` has them.
+    ((61..=2_958_465).contains(&day) && f64::from(day) == serial).then(|| day - EPOCH as i32)
+}
 
 /// A number as a sheet shows it, with 15 digits at most, so that 0.1 + 0.2 is 0.3.
 fn fifteen(n: f64) -> f64 {
     // Most numbers have few decimals. When whole digits divided by ten to a power give the very same number,
     // it is what those digits stand for already.
     for unit in [1.0, 100.0, 10_000.0] {
-        let digits = (n * unit).round();
+        let digits = n * unit;
+        // The nearest whole number, or one beside it at a half. Then the two differ and it goes on.
+        let digits = (digits + 0.5_f64.copysign(digits)) as i64 as f64;
         if digits.abs() < 1e15 && digits / unit == n {
             return n;
         }
