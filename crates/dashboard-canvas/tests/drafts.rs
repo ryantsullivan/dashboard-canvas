@@ -1608,3 +1608,56 @@ async fn a_table_with_a_column_of_the_same_name_leaves_the_widgets_alone() {
     assert_eq!(now[0]["rows"], was[0]["rows"], "{now}");
     assert!(was[0]["rows"].as_array().unwrap().len() > 2, "{was}");
 }
+
+#[tokio::test]
+async fn a_file_that_moved_is_named_anew_and_holds_up_no_other_change() {
+    let (claude, _) = sales_alone().await;
+    let root = claude.root.path();
+    let lines = ["table Places from places.csv", "link Sales[Shop] -> Places[Shop]"];
+    claude.under(json!({ "batch": "b", "lines": lines })).await.unwrap();
+    std::fs::rename(root.join("places.csv"), root.join("moved.csv")).unwrap();
+
+    let half = json!({ "batch": "b", "lines": ["Sales[Half] = Sales[Revenue] / 2"] });
+    claude.under(half).await.unwrap();
+    let moved =
+        json!({ "batch": "b", "lines": ["table Places from moved.csv"], "confirmed": true });
+    let made = claude.under(moved).await.unwrap();
+    assert_eq!(made["links"].as_array().map_or(0, Vec::len), 0, "{made}");
+    assert!(claude.model().contains("moved.csv") && claude.model().contains("Half"));
+
+    // What a widget shows from a table that can be read is still kept.
+    std::fs::remove_file(root.join("moved.csv")).unwrap();
+    let gone = json!({ "batch": "b", "remove": ["Sales"], "confirmed": true });
+    assert!(claude.under(gone).await.is_err());
+}
+
+#[tokio::test]
+async fn a_link_that_went_wrong_holds_up_no_other_change() {
+    let (claude, shops) = sales_alone().await;
+    let root = claude.root.path();
+    let list = std::fs::read_to_string(root.join("places.csv")).unwrap();
+    std::fs::write(root.join("others.csv"), &list).unwrap();
+    let lines = [
+        "table Places from places.csv",
+        "link Sales[Shop] -> Places[Shop]",
+        "table Others from others.csv",
+        "link Sales[Shop] -> Others[Shop]",
+    ];
+    claude.under(json!({ "batch": "b", "lines": lines })).await.unwrap();
+    let twice = format!("{list}{},North,Again\n", shops[0]);
+    std::fs::write(root.join("places.csv"), &twice).unwrap();
+    std::fs::write(root.join("others.csv"), &twice).unwrap();
+
+    let half = json!({ "batch": "b", "lines": ["Sales[Half] = Sales[Revenue] / 2"] });
+    claude.under(half).await.unwrap();
+    // One of the two is put right, and the other one stays as it was.
+    let args =
+        json!({ "batch": "b", "remove": ["link Sales[Shop] -> Others[Shop]"], "confirmed": true });
+    claude.under(args).await.unwrap();
+    assert!(claude.model().contains("Places[Shop]") && !claude.model().contains("-> Others"));
+
+    // A new link that does not fit is refused as before.
+    let args = json!({ "batch": "b", "lines": ["link Sales[Shop] -> Others[Shop]"] });
+    let why = claude.under(args).await.unwrap_err();
+    assert!(why.contains("Others[Shop]") && !why.contains("Places[Shop]"), "{why}");
+}

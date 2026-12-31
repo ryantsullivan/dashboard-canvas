@@ -743,6 +743,17 @@ pub fn columns(
     model: &Model,
     kept: &Kept,
 ) -> Result<Vec<(String, Columns)>, Vec<String>> {
+    let (out, wrong) = columns_there(root, at, model, kept);
+    if wrong.is_empty() { Ok(out) } else { Err(wrong) }
+}
+
+/// The same for the tables that can be read, with what is wrong with the others.
+pub fn columns_there(
+    root: &Path,
+    at: &str,
+    model: &Model,
+    kept: &Kept,
+) -> (Vec<(String, Columns)>, Vec<String>) {
     let (mut out, mut wrong) = (Vec::new(), Vec::new());
     for line in &model.tables {
         let key = key_of(root, at, model, line);
@@ -761,7 +772,7 @@ pub fn columns(
             Err(why) => wrong.push(why),
         }
     }
-    if wrong.is_empty() { Ok(out) } else { Err(wrong) }
+    (out, wrong)
 }
 
 /// The page gets the rows as bytes. Only a column with errors among texts, dates or yes and no has no such form, and its table
@@ -935,9 +946,40 @@ pub struct Loaded {
     pub missing: Vec<Missing>,
 }
 
+impl Loaded {
+    /// Whether it only lacks rows that cannot be read now, which is said with their table.
+    fn waits(&self, problem: &Problem) -> bool {
+        problem.code == Code::NoData && !self.missing.is_empty()
+    }
+
+    /// What is wrong with the dates and the links of the model, by what it is about.
+    pub fn ties(&mut self) -> Vec<(String, String)> {
+        let mut out = Vec::new();
+        for problem in self.engine.wrong_dates() {
+            if !self.waits(&problem) {
+                let about = problem.field.as_deref().unwrap_or(&problem.message).to_lowercase();
+                out.push((format!("date {about}"), problem.to_string()));
+            }
+        }
+        for link in self.engine.links() {
+            if let Some(problem) = link.problem.filter(|one| !self.waits(one)) {
+                out.push((link.link.to_lowercase(), format!("{}: {problem}", link.link)));
+            }
+        }
+        out
+    }
+}
+
 /// Loads the files that a model names. `at` is the model's own path, from which its files are found. The error has a
 /// sentence for each thing that is wrong. Tables that cannot be read are no error as long as there is another one.
 pub fn load(root: &Path, at: &str, model: &Model) -> Result<Loaded, Vec<String>> {
+    let mut out = open(root, at, model)?;
+    let wrong: Vec<String> = out.ties().into_iter().map(|(_, says)| says).collect();
+    if wrong.is_empty() { Ok(out) } else { Err(wrong) }
+}
+
+/// The same, where wrong dates and links are no error: `ties` has them.
+pub fn open(root: &Path, at: &str, model: &Model) -> Result<Loaded, Vec<String>> {
     let mut out = Loaded {
         engine: Engine::new(),
         tables: vec![],
@@ -983,9 +1025,6 @@ pub fn load(root: &Path, at: &str, model: &Model) -> Result<Loaded, Vec<String>>
     if let Err(problem) = out.engine.set_model(model.clone()) {
         wrong.push(problem.to_string());
     }
-    // What only lacks its rows is said with the table.
-    let waits = |problem: &&Problem| problem.code == Code::NoData && !out.missing.is_empty();
-    wrong.extend(out.engine.wrong_dates().iter().filter(|p| !waits(p)).map(ToString::to_string));
     if !wrong.is_empty() {
         return Err(wrong);
     }
@@ -1001,12 +1040,7 @@ pub fn load(root: &Path, at: &str, model: &Model) -> Result<Loaded, Vec<String>>
         }
     }
     for link in out.engine.links() {
-        if let Some(problem) = link.problem {
-            if waits(&&problem) {
-                continue;
-            }
-            wrong.push(format!("{}: {problem}", link.link));
-        } else if link.unmatched > 0 {
+        if link.problem.is_none() && link.unmatched > 0 {
             out.notes.push(format!(
                 "{}: {} of {} rows have no match, such as {}. They count under a blank.",
                 link.link,
@@ -1016,7 +1050,7 @@ pub fn load(root: &Path, at: &str, model: &Model) -> Result<Loaded, Vec<String>>
             ));
         }
     }
-    if wrong.is_empty() { Ok(out) } else { Err(wrong) }
+    Ok(out)
 }
 
 /// The models of the project with what each has, since a metric that is there is not written twice.

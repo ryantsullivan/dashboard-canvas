@@ -5,9 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
-use canvas_model::canvas_metrics::{
-    Code, FieldName, Kind, Line, LinkReport, Model, Question, TableLine, read_field,
-};
+use canvas_model::canvas_metrics::{FieldName, Kind, Line, Model, Question, TableLine, read_field};
 use canvas_model::{Edit, Entry, Level, ModelFile, Own, Renamed, Written};
 use dash_model::Parts;
 use serde_json::{Value, json};
@@ -295,11 +293,6 @@ fn troubles(loaded: &mut Loaded, model: &Model) -> BTreeMap<String, String> {
         let key = format!("field {}", problem.field.as_deref().unwrap_or_default().to_lowercase());
         out.insert(key, over_a_link(problem.to_string()));
     }
-    for LinkReport { link, problem, .. } in loaded.engine.links() {
-        if let Some(problem) = problem.filter(|one| one.code != Code::NoData) {
-            out.insert(link.to_lowercase(), format!("`{link}`: {problem}"));
-        }
-    }
     out
 }
 
@@ -457,17 +450,26 @@ pub fn plan(
     let mut notes = Vec::new();
     let mut columns = Vec::new();
     if !model.tables.is_empty() {
-        let mut loaded = data::load(root, at, &model).map_err(|wrong| wrong.join(" "))?;
+        let mut loaded = data::open(root, at, &model).map_err(|wrong| wrong.join(" "))?;
         for gone in &loaded.missing {
             if own.contains_key(&format!("table {}", gone.name.to_lowercase())) {
                 wrong.push(gone.says.clone());
             }
         }
-        let mut now = troubles(&mut loaded, &model);
-        if !now.is_empty() && !before.tables.is_empty() {
-            let old = data::load(root, at, &before).ok();
-            let old = old.map(|mut old| troubles(&mut old, &before)).unwrap_or_default();
+        let (mut ties, mut now) = (loaded.ties(), troubles(&mut loaded, &model));
+        if !(ties.is_empty() && now.is_empty())
+            && !before.tables.is_empty()
+            && let Ok(mut old) = data::open(root, at, &before)
+        {
+            let own: BTreeSet<String> = old.ties().into_iter().map(|(key, _)| key).collect();
+            ties.retain(|(key, _)| !own.contains(key));
+            let old = troubles(&mut old, &before);
             now.retain(|key, _| !old.contains_key(key));
+        }
+        // What only follows from a wrong link or date is not said as well.
+        if !ties.is_empty() {
+            wrong.extend(ties.into_iter().map(|(_, says)| says));
+            return Err(wrong.join(" "));
         }
         wrong.extend(now.into_values());
         for entry in own.values() {

@@ -287,6 +287,8 @@ pub struct Needs<'a> {
     was: Option<Model>,
     /// None when the data cannot be read. Then nobody can tell what a sentence speaks of.
     columns: Option<Columns>,
+    /// Those of the tables that can be read, where another one cannot.
+    there: Columns,
     sentences: BTreeSet<String>,
     /// What stands in braces in the words.
     braces: BTreeSet<String>,
@@ -313,15 +315,23 @@ impl<'a> Needs<'a> {
             braces.extend(pieces.filter_map(|piece| Some(piece.split_once('}')?.0.to_string())));
         }
         let was = file.metrics().ok();
-        let columns = match &was {
-            Some(model) if !sentences.is_empty() => data::columns(root, at, model, kept).ok(),
-            _ => None,
+        let (columns, there) = match &was {
+            Some(model) if !sentences.is_empty() => {
+                match data::columns_there(root, at, model, kept) {
+                    (all, wrong) if wrong.is_empty() => (Some(all), Vec::new()),
+                    (some, _) => (None, some),
+                }
+            }
+            _ => (None, Vec::new()),
         };
-        Self { file, was, columns, sentences, braces, then: None, may_move: false }
+        Self { file, was, columns, there, sentences, braces, then: None, may_move: false }
     }
 
+    /// With the columns afterwards. The change may be what makes a file readable again, so here a table that cannot be
+    /// read holds up nothing: a sentence that needs it does not work now either.
     pub fn with_columns(self, then: Columns) -> Self {
-        Self { then: Some(then), ..self }
+        let columns = self.columns.or(Some(self.there));
+        Self { then: Some(then), columns, there: Vec::new(), ..self }
     }
 
     /// Whether the edits leave everything working that works now, and the numbers of others as they are.
