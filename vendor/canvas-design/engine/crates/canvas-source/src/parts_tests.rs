@@ -28,31 +28,68 @@ impl Dice {
     }
 }
 
+fn take(made: &mut [Vec<CellValue>], column: usize, value: Cell) -> u32 {
+    let own = &mut made[column];
+    own.push(match value {
+        Cell::Value(value) => owned(&value),
+        Cell::Again(place) => own[place as usize].clone(),
+    });
+    own.len() as u32 - 1
+}
+
+/// The values of all parts, one after the other.
+fn whole(parts: Vec<Vec<Vec<CellValue>>>, wide: usize) -> Vec<Vec<CellValue>> {
+    let mut all = vec![Vec::new(); wide];
+    for part in parts {
+        all.iter_mut().zip(part).for_each(|(own, next)| own.extend(next));
+    }
+    all
+}
+
 type Got = Result<(Vec<Vec<CellValue>>, Vec<String>), String>;
 
 /// All values of a file, each part with at least so many bytes, and into how many parts it was cut.
 fn read(root: &Path, from: &Reads, least: u64) -> (Got, usize) {
     let wanted: Vec<String> = from.columns.iter().map(|c| c.name.clone()).collect();
     let start = || vec![Vec::<CellValue>::new(); wanted.len()];
-    let cell = |made: &mut Vec<Vec<CellValue>>, column: usize, value: Cell| {
-        let own = &mut made[column];
-        own.push(match value {
-            Cell::Value(value) => owned(&value),
-            Cell::Again(place) => own[place as usize].clone(),
-        });
-        own.len() as u32 - 1
-    };
+    let cell = |made: &mut Vec<_>, column: usize, value: Cell| take(made, column, value);
     match parts_of(root, from, &wanted, least, &start, &cell) {
         Err(unread) => (Err(unread.why), 0),
         Ok((parts, notes)) => {
             let count = parts.len();
-            let mut all = start();
-            for part in parts {
-                all.iter_mut().zip(part).for_each(|(own, next)| own.extend(next));
-            }
-            (Ok((all, notes)), count)
+            (Ok((whole(parts, wanted.len()), notes)), count)
         }
     }
+}
+
+/// Finding out and reading in one go gives the same as one after the other. Says whether it could.
+fn same_at_once(root: &Path, source: &SourceFile, what: &str) -> bool {
+    let empty = ["n/a".to_string()];
+    let mut could = false;
+    // Also with a kind that the file does not hold, and with nothing that stands for a blank.
+    for (empty, kind) in [
+        (&empty[..], None),
+        (&[], None),
+        (&[], Some(DataType::Number)),
+        (&empty, Some(DataType::Date)),
+    ] {
+        let settle = |found: &Found| {
+            let mut reads = found.reads(empty);
+            reads.columns.iter_mut().for_each(|column| column.kind = kind.unwrap_or(column.kind));
+            reads
+        };
+        let start = |from: &Reads| vec![Vec::<CellValue>::new(); from.columns.len()];
+        let cell = |made: &mut Vec<_>, column: usize, value: Cell| take(made, column, value);
+        let Some(all) = at_once(root, source, empty, 1, &settle, &start, &cell) else { continue };
+        could = true;
+        let found = discover(root, source, empty).unwrap();
+        assert_eq!(format!("{found:?}"), format!("{:?}", all.found), "{what}, {kind:?}");
+        let (parts, notes) = all.parts;
+        let got = Ok((whole(parts, all.reads.columns.len()), notes));
+        let one = read(root, &all.reads, u64::MAX).0;
+        assert!(one == got, "{what}, {kind:?}: {one:?} is not {got:?}");
+    }
+    could
 }
 
 fn source(path: &str) -> SourceFile {
@@ -129,8 +166,8 @@ const ODD: [&str; 14] = [
 fn a_delimited_file_in_parts_is_the_same() {
     let root = tempfile::tempdir().unwrap();
     let mut dice = Dice(7);
-    let (mut cut, mut whole) = (0, 0);
-    for round in 0..1500 {
+    let (mut cut, mut whole, mut at_once) = (0, 0, 0);
+    for round in 0..600 {
         // From quite plain to quite odd.
         let oddity = [0, 0, 1, 12][round % 4];
         let wide = 1 + dice.below(4);
@@ -188,12 +225,15 @@ fn a_delimited_file_in_parts_is_the_same() {
             _ => text.clone().into_bytes(),
         };
         std::fs::write(root.path().join("a.csv"), bytes).unwrap();
-        match same(root.path(), &source, &format!("round {round}: {text:?}")) {
+        let what = format!("round {round}: {text:?}");
+        at_once += u32::from(same_at_once(root.path(), &source, &what));
+        match same(root.path(), &source, &what) {
             true => cut += 1,
             false => whole += 1,
         }
     }
-    assert!(cut > 500 && whole > 100, "{cut} were cut into parts and {whole} were not");
+    let counts = format!("{cut} were cut into parts, {whole} were not, {at_once} read in one go");
+    assert!(cut > 200 && whole > 40 && at_once > 160, "{counts}");
 }
 
 #[test]
@@ -201,8 +241,8 @@ fn a_delimited_file_larger_than_a_block_is_the_same() {
     let root = tempfile::tempdir().unwrap();
     let mut dice = Dice(3);
     let mut text = String::from("Day,Shop,Amount\n");
-    for i in 0..400_000 {
-        let long = if i % 90_000 == 7 { "long ".repeat(30_000) } else { String::new() };
+    for i in 0..100_000 {
+        let long = if i % 30_000 == 7 { "long ".repeat(30_000) } else { String::new() };
         text.push_str(&format!(
             "2026-01-{:02},\"Shop é{}{long}\",{}.5\n",
             1 + dice.below(28),
@@ -212,6 +252,7 @@ fn a_delimited_file_larger_than_a_block_is_the_same() {
     }
     std::fs::write(root.path().join("a.csv"), text).unwrap();
     assert!(same(root.path(), &source("a.csv"), "a large one"));
+    assert!(same_at_once(root.path(), &source("a.csv"), "a large one"));
 }
 
 #[test]

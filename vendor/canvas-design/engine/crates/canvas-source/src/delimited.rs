@@ -5,15 +5,17 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
 
+use canvas_data::infer::Seen;
+use canvas_data::memo::Memo;
 use canvas_data::{Datum, Inference, Reads};
-use canvas_values::files::{SourceFile, SourceFormat};
+use canvas_values::files::{DataType, SourceFile, SourceFormat};
 use csv::{ByteRecord, ReaderBuilder};
 use encoding_rs_io::DecodeReaderBytes;
 
-use memchr::{memchr, memchr3_iter, memrchr};
+use memchr::{memchr, memrchr};
 
 use crate::beside::{side_by_side, threads};
-use crate::{Cell, Found, Part, Row, Unread, Wanted, places};
+use crate::{Cell, Found, Part, Row, Unread, Wanted, places, wanted_of};
 
 type Text = BufReader<Box<dyn Read>>;
 type Csv = csv::Reader<Lines<Text>>;
@@ -253,18 +255,35 @@ fn header(csv: &mut Csv, path: &str) -> Result<Vec<String>, Unread> {
     Ok(record.iter().map(|name| field(name).trim().to_string()).collect())
 }
 
-/// The values of a row, as texts.
-enum Fields<'a> {
-    Record(&'a ByteRecord),
-    /// Where each begins and ends in some rows.
-    Plain(&'a str, &'a [(usize, usize)]),
+/// Some rows that stand below each other, as texts. Going through one column after the other is faster than row by row.
+struct Rows<'a> {
+    /// The number of the first, from 1 below the header.
+    first: u64,
+    texts: Texts<'a>,
 }
 
-impl<'a> Fields<'a> {
-    fn get(&self, i: usize) -> Cow<'a, str> {
-        match self {
-            Self::Record(record) => field(&record[i]),
-            Self::Plain(rows, places) => Cow::Borrowed(&rows[places[i].0..places[i].1]),
+enum Texts<'a> {
+    /// A single row.
+    Record(&'a ByteRecord),
+    /// Where each begins and ends in some text, `wide` of them in a row.
+    Plain { text: &'a str, places: &'a [(u32, u32)], wide: usize },
+}
+
+impl Rows<'_> {
+    /// Hands on the texts of a column, each with the number of its row and whether it was no UTF-8.
+    #[inline]
+    fn column(&self, i: usize, mut each: impl FnMut(u64, &str, bool)) {
+        match self.texts {
+            Texts::Record(record) => {
+                let text = field(&record[i]);
+                each(self.first, &text, matches!(text, Cow::Owned(_)));
+            }
+            Texts::Plain { text, places, wide } => {
+                for (at, row) in (self.first..).zip(places.chunks_exact(wide)) {
+                    let (from, to) = row[i];
+                    each(at, &text[from as usize..to as usize], false);
+                }
+            }
         }
     }
 }
@@ -299,45 +318,179 @@ fn rows(
     Ok(count)
 }
 
+/// The same with the delimiter that the file uses.
+fn marked(file: &Path, source: &SourceFile) -> Result<SourceFile, Unread> {
+    let mut source = source.clone();
+    if source.delimiter.is_none() {
+        let found = sniff(file, &source)?;
+        source.delimiter = (found != delimiter(&source)).then_some(found);
+    }
+    Ok(source)
+}
+
 pub fn discover(
     file: &Path,
     source: &SourceFile,
     empty: &[String],
     least: u64,
 ) -> Result<Found, Unread> {
-    let mut source = source.clone();
-    if source.delimiter.is_none() {
-        let found = sniff(file, &source)?;
-        source.delimiter = (found != delimiter(&source)).then_some(found);
-    }
+    let source = marked(file, source)?;
     let (mut csv, headers) = begin(file, &source)?;
-    let look = |from: From| {
-        let mut columns = vec![Inference::new(source.decimal); headers.len()];
-        let mut foreign = false;
-        let count = from.rows(&source, headers.len(), |_, fields| {
-            for (i, column) in columns.iter_mut().enumerate() {
-                let text = fields.get(i);
-                foreign |= matches!(text, Cow::Owned(_));
-                column.see(&text, empty);
-            }
-        })?;
-        Ok::<_, Unread>((columns, foreign, count))
-    };
+    let look = |from: From| look(from, &source, headers.len(), empty);
     let parts = in_parts(file, &source, headers.len(), least, |from| look(from).ok());
-    let parts = parts.unwrap_or_default().into_iter().reduce(|mut all, next| {
+    let looked = joined(parts.unwrap_or_default()).map_or_else(|| look(From::Csv(&mut csv)), Ok)?;
+    Ok(found(&source, &headers, looked))
+}
+
+/// What some rows show of the columns, whether they have texts that are not UTF-8, and how many rows there are.
+type Looked = (Vec<Inference>, bool, u64);
+
+fn look(from: From, source: &SourceFile, wide: usize, empty: &[String]) -> Result<Looked, Unread> {
+    let mut columns = vec![Inference::new(source.decimal); wide];
+    let mut foreign = false;
+    let count = from.rows(source, wide, |rows| {
+        for (i, column) in columns.iter_mut().enumerate() {
+            rows.column(i, |_, text, is_foreign| {
+                foreign |= is_foreign;
+                column.see(text, empty);
+            });
+        }
+    })?;
+    Ok((columns, foreign, count))
+}
+
+fn joined(parts: Vec<Looked>) -> Option<Looked> {
+    parts.into_iter().reduce(|mut all, next| {
         all.0.iter_mut().zip(next.0).for_each(|(own, next)| own.follow(next));
         (all.0, all.1 | next.1, all.2 + next.2)
-    });
-    let (mut columns, foreign, count) = parts.map_or_else(|| look(From::Csv(&mut csv)), Ok)?;
+    })
+}
+
+fn found(source: &SourceFile, headers: &[String], (mut columns, foreign, rows): Looked) -> Found {
     Inference::settle_marks(&mut columns);
-    let columns = headers.into_iter().zip(columns.into_iter().map(Inference::finish)).collect();
+    let columns = columns.into_iter().map(Inference::finish);
     let mut notes = Vec::new();
     if foreign {
         notes.push(
             "The file is not UTF-8, so it was read as Windows-1252. Check its accents.".into(),
         );
     }
-    Ok(Found { source, columns, rows: count, notes })
+    let columns = headers.iter().cloned().zip(columns).collect();
+    Found { source: source.clone(), columns, rows, notes }
+}
+
+/// How many bytes of each part are looked at before all of them are read.
+const GLANCE: u64 = 1 << 16;
+
+/// What a text came to when it was read for the first time.
+#[derive(Clone, Copy)]
+enum Once {
+    /// Its place in a list, which keeps what is known of a text small.
+    Value(u32),
+    Again(u32),
+}
+
+/// `discover` and `scan_parts` in one go, the second by what a glance at each part shows of the columns. Whoever calls it
+/// has to see whether that was right. Nothing when the file has to be read from start to end.
+pub fn discover_and_scan<T: Send>(
+    file: &Path,
+    source: &SourceFile,
+    empty: &[String],
+    least: u64,
+    settle: &impl Fn(Found) -> Reads,
+    start: &(impl Fn(&Reads) -> T + Sync),
+    cell: &(impl Fn(&mut T, usize, Cell) -> u32 + Sync),
+) -> Option<(Found, Reads, Vec<Part<T>>)> {
+    let source = marked(file, source).ok()?;
+    let (_, headers) = begin(file, &source).ok()?;
+    let wide = headers.len();
+    let glances = parts(file, &source, least).ok().flatten()?;
+    let glances = glances
+        .into_iter()
+        .skip(1)
+        .map(|part| look(From::Plain(file, glance(file, part)?), &source, wide, empty).ok());
+    let from = settle(found(&source, &headers, joined(glances.collect::<Option<_>>()?)?));
+    let names: Vec<String> = from.columns.iter().map(|column| column.name.clone()).collect();
+    let wanted = wanted_of(&from, &names).ok()?;
+    let places = places(&source.path, headers.clone(), &wanted).ok()?;
+    // All columns, each at its own place.
+    if places.iter().copied().ne(0..wide) {
+        return None;
+    }
+    let parts = in_parts(file, &source, wide, least, |part| {
+        let (mut made, mut columns) = (start(&from), wanted.clone());
+        let mut looks = vec![Inference::new(source.decimal); wide];
+        let mut values: Vec<Datum<'static>> = Vec::new();
+        let mut known: Vec<Memo<(Seen, Once)>> = vec![Memo::default(); wide];
+        let mut foreign = false;
+        // Whether a plain number stands for just that.
+        let is_plain = |column: &Wanted| {
+            column.reading.kind == DataType::Number
+                && column.reading.decimal == '.'
+                && source.decimal.is_none_or(|mark| mark == '.')
+                && [empty, &from.empty, &column.empty].iter().all(|list| list.is_empty())
+        };
+        let plain: Vec<bool> = columns.iter().map(is_plain).collect();
+        let rows = part.rows(&source, wide, |rows| {
+            for (i, column) in columns.iter_mut().enumerate() {
+                rows.column(i, |at, text, is_foreign| {
+                    foreign |= is_foreign;
+                    if plain[i]
+                        && let Some(number) = canvas_data::text::plain(text)
+                    {
+                        looks[i].see_plain(text, &number);
+                        cell(&mut made, i, Cell::Value(Datum::Number(number.value)));
+                        return;
+                    }
+                    if let Some((seen, once)) = known[i].get(text) {
+                        looks[i].see_again(seen);
+                        cell(
+                            &mut made,
+                            i,
+                            match once {
+                                Once::Value(place) => Cell::Value(values[place as usize]),
+                                Once::Again(text) => Cell::Again(text),
+                            },
+                        );
+                        return;
+                    }
+                    let seen = looks[i].see_first(text, empty);
+                    let value = column.text(at, text, &from.empty);
+                    let given = cell(&mut made, i, Cell::Value(value));
+                    let value = match value {
+                        Datum::Text(_) => {
+                            known[i].put(text, (seen, Once::Again(given)));
+                            return;
+                        }
+                        Datum::Number(n) => Datum::Number(n),
+                        Datum::Bool(b) => Datum::Bool(b),
+                        Datum::Blank => Datum::Blank,
+                        // Each of these is counted.
+                        Datum::Error(_) => return,
+                    };
+                    if known[i].put(text, (seen, Once::Value(values.len() as u32))) {
+                        values.push(value);
+                    }
+                });
+            }
+        });
+        let rows = rows.ok()?;
+        Some(((looks, foreign, rows), Part { made, columns, rows }))
+    })?;
+    let (looked, parts): (Vec<_>, Vec<_>) = parts.into_iter().unzip();
+    Some((found(&source, &headers, joined(looked)?), from, parts))
+}
+
+/// The first whole rows of a part.
+fn glance(file: &Path, (from, to): Bytes) -> Option<Bytes> {
+    if to - from <= GLANCE {
+        return Some((from, to));
+    }
+    let mut start = vec![0; GLANCE as usize];
+    let mut raw = File::open(file).ok()?;
+    raw.seek(SeekFrom::Start(from)).ok()?;
+    raw.read_exact(&mut start).ok()?;
+    Some((from, from + memrchr(b'\n', &start)? as u64 + 1))
 }
 
 pub fn scan(file: &Path, from: &Reads, columns: &mut [Wanted], row: Row) -> Result<(), Unread> {
@@ -368,10 +521,11 @@ pub fn scan_parts<T: Send>(
     let places = places(&from.source.path, headers, columns).ok()?;
     in_parts(file, &from.source, wide, least, |part| {
         let (mut made, mut columns) = (start(), columns.to_vec());
-        let rows = part.rows(&from.source, wide, |at, fields| {
+        let rows = part.rows(&from.source, wide, |rows| {
             for (i, (column, place)) in columns.iter_mut().zip(&places).enumerate() {
-                let text = fields.get(*place);
-                cell(&mut made, i, Cell::Value(column.text(at, &text, &from.empty)));
+                rows.column(*place, |at, text, _| {
+                    cell(&mut made, i, Cell::Value(column.text(at, text, &from.empty)));
+                });
             }
         });
         Some(Part { made, columns, rows: rows.ok()? })
@@ -390,21 +544,79 @@ impl From<'_> {
         self,
         source: &SourceFile,
         wide: usize,
-        mut row: impl FnMut(u64, &Fields),
+        mut some: impl FnMut(&Rows),
     ) -> Result<u64, Unread> {
         match self {
             Self::Csv(csv) => rows(csv, source, wide, |at, record| {
-                row(at, &Fields::Record(record));
+                some(&Rows { first: at, texts: Texts::Record(record) });
                 true
             }),
-            Self::Plain(file, part) => plain_rows(file, part, delimiter(source), wide, row)
+            Self::Plain(file, part) => plain_rows(file, part, delimiter(source), wide, some)
                 .ok_or_else(|| Unread::new("it is not plain")),
         }
     }
 }
 
+/// Where any of three signs stand in some bytes. They stand close together, so eight bytes are looked at in one go and no
+/// more.
+struct Marks<'a> {
+    signs: [u64; 3],
+    bytes: &'a [u8],
+    /// Where the eight bytes begin, and the highest bit of each byte there that is a sign.
+    at: usize,
+    found: u64,
+}
+
+impl<'a> Marks<'a> {
+    fn of(bytes: &'a [u8], signs: [u8; 3]) -> Self {
+        let mut all =
+            Self { signs: signs.map(|sign| u64::from_le_bytes([sign; 8])), bytes, at: 0, found: 0 };
+        all.look();
+        all
+    }
+
+    fn look(&mut self) {
+        const LOW: u64 = u64::from_le_bytes([0x7f; 8]);
+        let rest = self.bytes.get(self.at..).unwrap_or_default();
+        let (eight, own) = match rest.first_chunk::<8>() {
+            Some(eight) => (*eight, u64::MAX),
+            None => {
+                let mut eight = [0; 8];
+                eight[..rest.len()].copy_from_slice(rest);
+                (eight, (1 << (8 * rest.len())) - 1)
+            }
+        };
+        let eight = u64::from_le_bytes(eight);
+        // A byte that is the sign becomes 0, and only then its highest bit stays clear.
+        let other = |sign| {
+            let off = eight ^ sign;
+            ((off & LOW) + LOW) | off | LOW
+        };
+        let [a, b, c] = self.signs.map(other);
+        self.found = !(a & b & c) & own;
+    }
+}
+
+impl Iterator for Marks<'_> {
+    type Item = usize;
+
+    #[inline]
+    fn next(&mut self) -> Option<usize> {
+        while self.found == 0 {
+            self.at += 8;
+            if self.at >= self.bytes.len() {
+                return None;
+            }
+            self.look();
+        }
+        let at = self.at + self.found.trailing_zeros() as usize / 8;
+        self.found &= self.found - 1;
+        Some(at)
+    }
+}
+
 /// How much of a file is looked at in one go.
-const BLOCK: usize = 1 << 20;
+const BLOCK: usize = 1 << 18;
 
 /// The rows of a part in which every text is UTF-8 and none has a quote in it. Nothing when that is not so, or when a row
 /// has a value too few or too many.
@@ -413,14 +625,15 @@ fn plain_rows(
     (from, to): Bytes,
     delimiter: char,
     wide: usize,
-    mut row: impl FnMut(u64, &Fields),
+    mut some: impl FnMut(&Rows),
 ) -> Option<u64> {
     let delimiter = u8::try_from(delimiter).ok()?;
     let mut raw = File::open(file).ok()?;
     raw.seek(SeekFrom::Start(from)).ok()?;
     let mut raw = raw.take(to - from);
     let mut block = Vec::with_capacity(2 * BLOCK);
-    let mut places = Vec::with_capacity(wide);
+    // Where the values are, those of a whole row up to `done`.
+    let mut places: Vec<(u32, u32)> = Vec::new();
     let mut count = 0;
     loop {
         let more = raw.by_ref().take(BLOCK as u64).read_to_end(&mut block).ok()?;
@@ -436,10 +649,10 @@ fn plain_rows(
         let rows = &block[..whole];
         let returns = memchr(b'\r', rows).is_some();
         let text = std::str::from_utf8(rows).ok()?;
-        let (mut first, mut start) = (0, 0);
+        let (mut first, mut start, mut done) = (0, 0, 0);
         // Whether the value began with a quote, and where that closed.
         let (mut quoted, mut closed) = (false, None);
-        for at in memchr3_iter(delimiter, b'\n', b'"', rows) {
+        for at in Marks::of(rows, [delimiter, b'\n', b'"']) {
             if rows[at] == b'"' {
                 if quoted && closed.is_none() {
                     closed = Some(at);
@@ -465,28 +678,36 @@ fn plain_rows(
                 }
             }
             match closed.take() {
-                Some(quote) if quote + 1 == end => places.push((start + 1, quote)),
+                Some(quote) if quote + 1 == end => {
+                    places.push((start as u32 + 1, quote as u32));
+                }
                 Some(_) => return None,
-                None => places.push((start, end)),
+                None => places.push((start as u32, end as u32)),
             }
             start = at + 1;
             if ends {
+                let row = &places[done..];
                 // A line with nothing on it is no row.
-                if places.len() > 1 || quoted || places[0].0 < places[0].1 {
-                    let extra = places.get(wide..).unwrap_or_default().iter().any(|(a, b)| a < b);
-                    if places.len() < wide || extra {
+                if row.len() > 1 || quoted || row[0].0 < row[0].1 {
+                    let extra = row.get(wide..).unwrap_or_default().iter().any(|(a, b)| a < b);
+                    if row.len() < wide || extra {
                         return None;
                     }
-                    count += 1;
-                    row(count, &Fields::Plain(text, &places));
+                    done += wide;
                 }
-                places.clear();
+                places.truncate(done);
                 first = start;
             }
             quoted = false;
         }
         // A row that goes on in the next block is read again with it. Within quotes that never close, there is none.
-        places.clear();
+        places.truncate(done);
+        if done > 0 {
+            let texts = Texts::Plain { text, places: &places, wide };
+            some(&Rows { first: count + 1, texts });
+            count += (done / wide) as u64;
+            places.clear();
+        }
         if first == 0 && (more == 0 || block.len() > MOST_QUOTED) {
             return None;
         }

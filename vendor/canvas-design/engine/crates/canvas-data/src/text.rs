@@ -50,11 +50,57 @@ pub struct Number {
     pub currency: Option<char>,
 }
 
+/// A number as most files write them: digits, with a point among them or not, and a minus or not.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Plain {
+    pub value: f64,
+    /// How many digits stand before the point, and how many after it when there is one.
+    pub whole: usize,
+    pub places: Option<usize>,
+    pub starts_with_zero: bool,
+}
+
+/// Reads a number of up to 15 digits such as `59.28` or `-1200`. Nothing for any other text.
+pub fn plain(text: &str) -> Option<Plain> {
+    // Up to this power of ten, one division of two exact numbers gives the nearest number there is.
+    const TENS: [f64; 16] =
+        [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15];
+    let bytes = text.as_bytes();
+    let (negative, bytes) = match bytes {
+        [b'-', rest @ ..] => (true, rest),
+        _ => (false, bytes),
+    };
+    if bytes.is_empty() || bytes.len() > 16 {
+        return None;
+    }
+    let (mut digits, mut point) = (0u64, None);
+    for (at, byte) in bytes.iter().enumerate() {
+        match byte {
+            b'0'..=b'9' => digits = digits * 10 + u64::from(byte - b'0'),
+            b'.' if point.is_none() => point = Some(at),
+            _ => return None,
+        }
+    }
+    let whole = point.unwrap_or(bytes.len());
+    let places = point.map(|at| bytes.len() - at - 1);
+    if whole == 0 || places == Some(0) || whole + places.unwrap_or(0) > 15 {
+        return None;
+    }
+    let value = digits as f64 / TENS[places.unwrap_or(0)];
+    let value = if negative { -value } else { value };
+    Some(Plain { value, whole, places, starts_with_zero: bytes[0] == b'0' })
+}
+
 /// Reads `1200`, `-1,200.50`, `$1,200`, `(35)`, `12%` or `1.2e9`. With a comma as the decimal mark,
 /// a point or a space stands between thousands.
 pub fn number(text: &str, decimal: char) -> Option<Number> {
-    let mut rest = text.trim();
     // Most numbers are plain, and this is the way to read them fast.
+    if decimal == '.'
+        && let Some(Plain { value, .. }) = plain(text)
+    {
+        return Some(Number { value, percent: false, currency: None });
+    }
+    let mut rest = text.trim();
     let plain = |b: u8| b.is_ascii_digit() || matches!(b, b'-' | b'.');
     if decimal == '.' && rest.bytes().all(plain) && rest.bytes().any(|b| b.is_ascii_digit()) {
         let value = rest.parse().ok()?;
@@ -301,6 +347,31 @@ fn clock(text: &str) -> Option<(u32, i32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plain_numbers_are_the_nearest_there_are() {
+        let mut n = 1u64;
+        for i in 0..200_000 {
+            n = n.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            let digits = (n >> 12) % 10u64.pow(1 + (n >> 60) as u32 % 15);
+            let mut text = digits.to_string();
+            let point = 1 + (n >> 40) as usize % text.len();
+            if point < text.len() {
+                text.insert(point, '.');
+            }
+            if i % 3 == 0 {
+                text.insert(0, '-');
+            }
+            let read: f64 = text.parse().unwrap();
+            assert_eq!(plain(&text).map(|n| n.value.to_bits()), Some(read.to_bits()), "{text}");
+        }
+        assert_eq!(plain("-0").map(|n| n.value.to_bits()), Some((-0.0f64).to_bits()));
+        for other in
+            ["", "-", ".5", "5.", "1.2.3", "--1", "1-2", " 5", "+5", "1e3", "1234567890123456", "٣"]
+        {
+            assert_eq!(plain(other), None, "{other}");
+        }
+    }
 
     #[test]
     fn numbers_read_as_people_and_systems_write_them() {
